@@ -1,0 +1,115 @@
+{
+  "updated_at": "2026-11-24T21:47:28",
+  "total_articles": 643,
+  "verified_segmented": 643,
+  "volumes": {
+    "1a": {
+      "volume": "一年级上册",
+      "done": 31,
+      "total": 31,
+      "remaining_ids": []
+    },
+    "1b": {
+      "volume": "一年级下册",
+      "done": 34,
+      "total": 34,
+      "remaining_ids": []
+    },
+    "2a": {
+      "volume": "二年级上册",
+      "done": 33,
+      "total": 33,
+      "remaining_ids": []
+    },
+    "2b": {
+      "volume": "二年级下册",
+      "done": 35,
+      "total": 35,
+      "remaining_ids": []
+    },
+    "3a": {
+      "volume": "三年级上册",
+      "done": 34,
+      "total": 34,
+      "remaining_ids": []
+    },
+    "3b": {
+      "volume": "三年级下册",
+      "done": 32,
+      "total": 32,
+      "remaining_ids": []
+    },
+    "4a": {
+      "volume": "四年级上册",
+      "done": 35,
+      "total": 35,
+      "remaining_ids": []
+    },
+    "4b": {
+      "volume": "四年级下册",
+      "done": 37,
+      "total": 37,
+      "remaining_ids": []
+    },
+    "5a": {
+      "volume": "五年级上册",
+      "done": 33,
+      "total": 33,
+      "remaining_ids": []
+    },
+    "5b": {
+      "volume": "五年级下册",
+      "done": 29,
+      "total": 29,
+      "remaining_ids": []
+    },
+    "6a": {
+      "volume": "六年级上册",
+      "done": 35,
+      "total": 35,
+      "remaining_ids": []
+    },
+    "6b": {
+      "volume": "六年级下册",
+      "done": 34,
+      "total": 34,
+      "remaining_ids": []
+    },
+    "7a": {
+      "volume": "七年级上册",
+      "done": 38,
+      "total": 38,
+      "remaining_ids": []
+    },
+    "7b": {
+      "volume": "七年级下册",
+      "done": 39,
+      "total": 39,
+      "remaining_ids": []
+    },
+    "8a": {
+      "volume": "八年级上册",
+      "done": 47,
+      "total": 47,
+      "remaining_ids": []
+    },
+    "8b": {
+      "volume": "八年级下册",
+      "done": 38,
+      "total": 38,
+      "remaining_ids": []
+    },
+    "9a": {
+      "volume": "九年级上册",
+      "done": 35,
+      "total": 35,
+      "remaining_ids": []
+    },
+    "9b": {
+      "volume": "九年级下册",
+      "done": 44,
+      "total": 44,
+      "remaining_ids": []
+    }
+  }
+}

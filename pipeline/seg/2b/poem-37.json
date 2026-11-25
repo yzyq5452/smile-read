@@ -1,0 +1,43 @@
+{
+  "id": "poem-37",
+  "volume": "二年级下册",
+  "slug": "2b",
+  "title": {
+    "words": ["咏柳"],
+    "tts": null
+  },
+  "author": {
+    "words": ["贺知章"],
+    "tts": null
+  },
+  "author_meta": "贺知章",
+  "source_text": "碧玉妆成一树高，万条垂下绿丝绦。\n不知细叶谁裁出，二月春风似剪刀。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["碧玉", "妆成", "一树", "高，"],
+          "tts": null
+        },
+        {
+          "words": ["万条", "垂下", "绿丝绦。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["不知", "细叶", "谁", "裁出，"],
+          "tts": null
+        },
+        {
+          "words": ["二月", "春风", "似", "剪刀。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

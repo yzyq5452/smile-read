@@ -1,0 +1,43 @@
+{
+  "id": "pep-g2-027",
+  "volume": "二年级上册",
+  "slug": "2a",
+  "title": {
+    "words": ["夜宿", "山寺"],
+    "tts": null
+  },
+  "author": {
+    "words": ["李白"],
+    "tts": null
+  },
+  "author_meta": "李白",
+  "source_text": "危楼高百尺，手可摘星辰。\n不敢高声语，恐惊天上人。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["危楼", "高", "百尺，"],
+          "tts": null
+        },
+        {
+          "words": ["手", "可", "摘", "星辰。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["不敢", "高声", "语，"],
+          "tts": null
+        },
+        {
+          "words": ["恐惊", "天上", "人。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

@@ -1,0 +1,82 @@
+{
+  "id": "tang-110",
+  "volume": "八年级上册",
+  "slug": "8a",
+  "title": {
+    "words": [
+      "月夜"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "杜甫"
+    ],
+    "tts": null
+  },
+  "author_meta": "杜甫",
+  "source_text": "今夜鄜州月，闺中只独看。\n遥怜小儿女，未解忆长安。\n香雾云鬟湿，清辉玉臂寒。\n何时倚虚幌，双照泪痕干？",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "今夜",
+            "鄜州",
+            "月，",
+            "闺中",
+            "只",
+            "独看。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "遥怜",
+            "小儿女，",
+            "未解",
+            "忆",
+            "长安。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "香雾",
+            "云鬟",
+            "湿，",
+            "清辉",
+            "玉臂",
+            "寒。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "何时",
+            "倚",
+            "虚幌，",
+            "双照",
+            "泪痕",
+            "干？"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

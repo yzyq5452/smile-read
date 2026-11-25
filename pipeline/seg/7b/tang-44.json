@@ -1,0 +1,63 @@
+{
+  "id": "tang-44",
+  "volume": "七年级下册",
+  "slug": "7b",
+  "title": {
+    "words": [
+      "竹里馆"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "王维"
+    ],
+    "tts": null
+  },
+  "author_meta": "王维",
+  "source_text": "独坐幽篁里，弹琴复长啸。\n深林人不知，明月来相照。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "独坐",
+            "幽篁",
+            "里，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "弹琴",
+            "复",
+            "长啸。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "深林",
+            "人",
+            "不知，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "明月",
+            "来",
+            "相照。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

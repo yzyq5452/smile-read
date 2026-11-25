@@ -1,0 +1,93 @@
+{
+  "id": "pep-g9-016",
+  "volume": "九年级下册",
+  "slug": "9b",
+  "title": {
+    "words": [
+      "断章"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "卞之琳"
+    ],
+    "tts": null
+  },
+  "author_meta": "卞之琳",
+  "source_text": "你站在桥上看风景，\n看风景人在楼上看你。\n明月装饰了你的窗子，\n你装饰了别人的梦。\n1935年10月",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "你",
+            "站在",
+            "桥上",
+            "看",
+            "风景，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "看风景",
+            "人",
+            "在",
+            "楼上",
+            "看",
+            "你。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "明月",
+            "装饰",
+            "了",
+            "你",
+            "的",
+            "窗子，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "你",
+            "装饰",
+            "了",
+            "别人",
+            "的",
+            "梦。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "1935年",
+            "10月"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

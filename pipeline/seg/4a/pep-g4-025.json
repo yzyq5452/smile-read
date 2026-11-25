@@ -1,0 +1,43 @@
+{
+  "id": "pep-g4-025",
+  "volume": "四年级上册",
+  "slug": "4a",
+  "title": {
+    "words": ["凉州词"],
+    "tts": null
+  },
+  "author": {
+    "words": ["王翰"],
+    "tts": null
+  },
+  "author_meta": "王翰",
+  "source_text": "葡萄美酒夜光杯，欲饮琵琶马上催。\n醉卧沙场君莫笑，古来征战几人回？",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["葡萄", "美酒", "夜光杯，"],
+          "tts": null
+        },
+        {
+          "words": ["欲饮", "琵琶", "马上", "催。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["醉卧", "沙场", "君", "莫笑，"],
+          "tts": null
+        },
+        {
+          "words": ["古来", "征战", "几人", "回？"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

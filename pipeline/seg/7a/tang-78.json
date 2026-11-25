@@ -1,0 +1,64 @@
+{
+  "id": "tang-78",
+  "volume": "七年级上册",
+  "slug": "7a",
+  "title": {
+    "words": [
+      "夜上受降城闻笛"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "李益"
+    ],
+    "tts": null
+  },
+  "author_meta": "李益",
+  "source_text": "回乐烽前沙似雪，受降城外月如霜。\n不知何处吹芦管，一夜征人尽望乡。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "回乐烽",
+            "前",
+            "沙似雪，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "受降城",
+            "外",
+            "月如霜。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "不知",
+            "何处",
+            "吹芦管，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "一夜",
+            "征人",
+            "尽",
+            "望乡。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

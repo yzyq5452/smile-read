@@ -1,0 +1,43 @@
+{
+  "id": "pep-g4-026",
+  "volume": "四年级上册",
+  "slug": "4a",
+  "title": {
+    "words": ["夏日", "绝句"],
+    "tts": null
+  },
+  "author": {
+    "words": ["李清照"],
+    "tts": null
+  },
+  "author_meta": "李清照",
+  "source_text": "生当作人杰，死亦为鬼雄。\n至今思项羽，不肯过江东。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["生", "当作", "人杰，"],
+          "tts": null
+        },
+        {
+          "words": ["死", "亦为", "鬼雄。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["至今", "思", "项羽，"],
+          "tts": null
+        },
+        {
+          "words": ["不肯", "过", "江东。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

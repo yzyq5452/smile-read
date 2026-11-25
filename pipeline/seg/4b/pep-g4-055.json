@@ -1,0 +1,43 @@
+{
+  "id": "pep-g4-055",
+  "volume": "四年级下册",
+  "slug": "4b",
+  "title": {
+    "words": ["墨梅"],
+    "tts": null
+  },
+  "author": {
+    "words": ["王冕"],
+    "tts": null
+  },
+  "author_meta": "王冕",
+  "source_text": "我家洗砚池头树，朵朵花开淡墨痕。\n不要人夸好颜色，只留清气满乾坤。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["我家", "洗砚池", "头", "树，"],
+          "tts": null
+        },
+        {
+          "words": ["朵朵", "花开", "淡墨痕。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["不要", "人夸", "好颜色，"],
+          "tts": null
+        },
+        {
+          "words": ["只留", "清气", "满", "乾坤。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

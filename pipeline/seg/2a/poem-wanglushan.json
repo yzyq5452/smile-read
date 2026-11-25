@@ -1,0 +1,43 @@
+{
+  "id": "poem-wanglushan",
+  "volume": "二年级上册",
+  "slug": "2a",
+  "title": {
+    "words": ["望", "庐山", "瀑布"],
+    "tts": null
+  },
+  "author": {
+    "words": ["李白"],
+    "tts": null
+  },
+  "author_meta": "李白",
+  "source_text": "日照香炉生紫烟，遥看瀑布挂前川。\n飞流直下三千尺，疑是银河落九天。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["日照", "香炉", "生", "紫烟，"],
+          "tts": null
+        },
+        {
+          "words": ["遥看", "瀑布", "挂", "前川。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["飞流", "直下", "三千尺，"],
+          "tts": null
+        },
+        {
+          "words": ["疑是", "银河", "落", "九天。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

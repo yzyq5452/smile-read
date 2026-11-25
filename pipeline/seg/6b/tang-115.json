@@ -1,0 +1,63 @@
+{
+  "id": "tang-115",
+  "volume": "六年级下册",
+  "slug": "6b",
+  "title": {
+    "words": [
+      "寒食"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "韩翃"
+    ],
+    "tts": null
+  },
+  "author_meta": "韩翃",
+  "source_text": "春城无处不飞花，寒食东风御柳斜。\n日暮汉宫传蜡烛，轻烟散入五侯家。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "春城",
+            "无处",
+            "不飞花，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "寒食",
+            "东风",
+            "御柳斜。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "日暮",
+            "汉宫",
+            "传蜡烛，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "轻烟",
+            "散入",
+            "五侯家。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

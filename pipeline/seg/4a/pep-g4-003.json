@@ -1,0 +1,35 @@
+{
+  "id": "pep-g4-003",
+  "volume": "四年级上册",
+  "slug": "4a",
+  "title": {
+    "words": ["秋晚的江上"],
+    "tts": null
+  },
+  "author": {
+    "words": ["刘大白"],
+    "tts": null
+  },
+  "author_meta": "刘大白",
+  "source_text": "归巢的鸟儿，尽管是倦了，还驮着斜阳回去。\n双翅一翻，把斜阳掉在江上；头白的芦苇，也妆成一瞬的红颜了。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["归巢的", "鸟儿，", "尽管", "是倦了，", "还", "驮着", "斜阳", "回去。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["双翅", "一翻，", "把", "斜阳", "掉在", "江上；", "头白的", "芦苇，", "也", "妆成", "一瞬的", "红颜", "了。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

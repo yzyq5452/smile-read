@@ -1,0 +1,43 @@
+{
+  "id": "pep-g2-066",
+  "volume": "二年级下册",
+  "slug": "2b",
+  "title": {
+    "words": ["舟夜", "书所见"],
+    "tts": null
+  },
+  "author": {
+    "words": ["查慎行"],
+    "tts": null
+  },
+  "author_meta": "查慎行",
+  "source_text": "月黑见渔灯，孤光一点萤。\n微微风簇浪，散作满河星。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["月黑", "见", "渔灯，"],
+          "tts": null
+        },
+        {
+          "words": ["孤光", "一点", "萤。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["微微", "风", "簇", "浪，"],
+          "tts": null
+        },
+        {
+          "words": ["散作", "满河", "星。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

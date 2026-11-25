@@ -1,0 +1,43 @@
+{
+  "id": "tang-105",
+  "volume": "五年级上册",
+  "slug": "5a",
+  "title": {
+    "words": ["枫桥", "夜泊"],
+    "tts": null
+  },
+  "author": {
+    "words": ["张继"],
+    "tts": null
+  },
+  "author_meta": "张继",
+  "source_text": "月落乌啼霜满天，江枫渔火对愁眠。\n姑苏城外寒山寺，夜半钟声到客船。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["月落", "乌啼", "霜", "满天，"],
+          "tts": null
+        },
+        {
+          "words": ["江枫", "渔火", "对", "愁眠。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["姑苏", "城外", "寒山寺，"],
+          "tts": null
+        },
+        {
+          "words": ["夜半", "钟声", "到", "客船。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

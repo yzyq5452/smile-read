@@ -1,0 +1,35 @@
+{
+  "id": "pep-g1-033",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["悯农", "（其二）"],
+    "tts": null
+  },
+  "author": {
+    "words": ["李绅"],
+    "tts": null
+  },
+  "author_meta": "李绅",
+  "source_text": "锄禾日当午，汗滴禾下土。\n谁知盘中餐，粒粒皆辛苦。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["锄禾", "日当午，", "汗滴", "禾下土。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["谁知", "盘中餐，", "粒粒", "皆", "辛苦。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

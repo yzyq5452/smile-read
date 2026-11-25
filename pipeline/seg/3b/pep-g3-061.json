@@ -1,0 +1,43 @@
+{
+  "id": "pep-g3-061",
+  "volume": "三年级下册",
+  "slug": "3b",
+  "title": {
+    "words": ["绝句", "（迟日", "江山丽）"],
+    "tts": null
+  },
+  "author": {
+    "words": ["杜甫"],
+    "tts": null
+  },
+  "author_meta": "杜甫",
+  "source_text": "迟日江山丽，春风花草香。\n泥融飞燕子，沙暖睡鸳鸯。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["迟日", "江山", "丽，"],
+          "tts": null
+        },
+        {
+          "words": ["春风", "花草", "香。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["泥融", "飞", "燕子，"],
+          "tts": null
+        },
+        {
+          "words": ["沙暖", "睡", "鸳鸯。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

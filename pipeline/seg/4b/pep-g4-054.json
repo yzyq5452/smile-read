@@ -1,0 +1,43 @@
+{
+  "id": "pep-g4-054",
+  "volume": "四年级下册",
+  "slug": "4b",
+  "title": {
+    "words": ["塞下曲"],
+    "tts": null
+  },
+  "author": {
+    "words": ["卢纶"],
+    "tts": null
+  },
+  "author_meta": "卢纶",
+  "source_text": "月黑雁飞高，单于夜遁逃。\n欲将轻骑逐，大雪满弓刀。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["月黑", "雁", "飞高，"],
+          "tts": null
+        },
+        {
+          "words": ["单于", "夜", "遁逃。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["欲将", "轻骑", "逐，"],
+          "tts": null
+        },
+        {
+          "words": ["大雪", "满", "弓刀。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

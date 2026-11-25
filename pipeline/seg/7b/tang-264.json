@@ -1,0 +1,95 @@
+{
+  "id": "tang-264",
+  "volume": "七年级下册",
+  "slug": "7b",
+  "title": {
+    "words": [
+      "望岳"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "杜甫"
+    ],
+    "tts": null
+  },
+  "author_meta": "杜甫",
+  "source_text": "岱宗夫如何？齐鲁青未了。\n造化钟神秀，阴阳割昏晓。\n荡胸生曾云，决眦入归鸟。\n会当凌绝顶，一览众山小。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "岱宗",
+            "夫如何？"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "齐鲁",
+            "青未了。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "造化",
+            "钟神秀，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "阴阳",
+            "割昏晓。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "荡胸",
+            "生曾云，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "决眦",
+            "入归鸟。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "会当",
+            "凌绝顶，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "一览",
+            "众山小。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

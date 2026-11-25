@@ -1,0 +1,78 @@
+{
+  "id": "pep-g9-052",
+  "volume": "九年级下册",
+  "slug": "9b",
+  "title": {
+    "words": [
+      "月夜"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "沈尹默"
+    ],
+    "tts": null
+  },
+  "author_meta": "沈尹默",
+  "source_text": "霜风呼呼的吹着，\n月光明明的照着。\n我和一株顶高的树并排立着，\n却没有靠着。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "霜风",
+            "呼呼",
+            "的",
+            "吹着，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "月光",
+            "明明",
+            "的",
+            "照着。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "我",
+            "和",
+            "一株",
+            "顶高",
+            "的",
+            "树",
+            "并排",
+            "立着，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "却",
+            "没有",
+            "靠着。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

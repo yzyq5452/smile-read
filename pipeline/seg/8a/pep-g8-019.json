@@ -1,0 +1,102 @@
+{
+  "id": "pep-g8-019",
+  "volume": "八年级上册",
+  "slug": "8a",
+  "title": {
+    "words": [
+      "饮酒",
+      "（其五）"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "陶渊明"
+    ],
+    "tts": null
+  },
+  "author_meta": "陶渊明",
+  "source_text": "结庐在人境，而无车马喧。\n问君何能尔？心远地自偏。\n采菊东篱下，悠然见南山。\n山气日夕佳，飞鸟相与还。\n此中有真意，欲辨已忘言。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "结庐",
+            "在",
+            "人境，",
+            "而无",
+            "车马",
+            "喧。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "问君",
+            "何能",
+            "尔？"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "心远",
+            "地",
+            "自偏。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "采菊",
+            "东篱下，",
+            "悠然",
+            "见",
+            "南山。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "山气",
+            "日夕",
+            "佳，",
+            "飞鸟",
+            "相与",
+            "还。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "此中",
+            "有",
+            "真意，",
+            "欲辨",
+            "已忘言。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

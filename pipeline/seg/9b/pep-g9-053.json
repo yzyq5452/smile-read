@@ -1,0 +1,93 @@
+{
+  "id": "pep-g9-053",
+  "volume": "九年级下册",
+  "slug": "9b",
+  "title": {
+    "words": [
+      "萧红",
+      "墓畔",
+      "口占"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "戴望舒"
+    ],
+    "tts": null
+  },
+  "author_meta": "戴望舒",
+  "source_text": "走六小时寂寞的长途，\n到你头边放一束红山茶，\n我等待着，长夜漫漫，\n你却卧听着海涛闲话。\n1944年11月20日",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "走",
+            "六小时",
+            "寂寞",
+            "的",
+            "长途，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "到",
+            "你",
+            "头边",
+            "放",
+            "一束",
+            "红山茶，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "我",
+            "等待着，",
+            "长夜",
+            "漫漫，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "你",
+            "却",
+            "卧听着",
+            "海涛",
+            "闲话。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "1944年",
+            "11月",
+            "20日"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

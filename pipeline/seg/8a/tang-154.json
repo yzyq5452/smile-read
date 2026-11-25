@@ -1,0 +1,82 @@
+{
+  "id": "tang-154",
+  "volume": "八年级上册",
+  "slug": "8a",
+  "title": {
+    "words": [
+      "春望"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "杜甫"
+    ],
+    "tts": null
+  },
+  "author_meta": "杜甫",
+  "source_text": "国破山河在，城春草木深。\n感时花溅泪，恨别鸟惊心。\n烽火连三月，家书抵万金。\n白头搔更短，浑欲不胜簪。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "国破",
+            "山河",
+            "在，",
+            "城春",
+            "草木",
+            "深。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "感时",
+            "花",
+            "溅泪，",
+            "恨别",
+            "鸟",
+            "惊心。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "烽火",
+            "连",
+            "三月，",
+            "家书",
+            "抵",
+            "万金。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "白头",
+            "搔",
+            "更短，",
+            "浑欲",
+            "不胜簪。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

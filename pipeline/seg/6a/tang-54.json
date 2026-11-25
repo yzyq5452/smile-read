@@ -1,0 +1,43 @@
+{
+  "id": "tang-54",
+  "volume": "六年级上册",
+  "slug": "6a",
+  "title": {
+    "words": ["宿", "建德江"],
+    "tts": null
+  },
+  "author": {
+    "words": ["孟浩然"],
+    "tts": null
+  },
+  "author_meta": "孟浩然",
+  "source_text": "移舟泊烟渚，日暮客愁新。\n野旷天低树，江清月近人。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["移舟", "泊", "烟渚，"],
+          "tts": null
+        },
+        {
+          "words": ["日暮", "客愁", "新。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["野旷", "天", "低", "树，"],
+          "tts": null
+        },
+        {
+          "words": ["江清", "月", "近", "人。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

@@ -1,0 +1,90 @@
+{
+  "id": "pep-g8-009",
+  "volume": "八年级上册",
+  "slug": "8a",
+  "title": {
+    "words": [
+      "庭中",
+      "有",
+      "奇树"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "《古诗十九首》"
+    ],
+    "tts": null
+  },
+  "author_meta": "《古诗十九首》",
+  "source_text": "庭中有奇树，绿叶发华滋。\n攀条折其荣，将以遗所思。\n馨香盈怀袖，路远莫致之。\n此物何足贵？但感别经时。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "庭中",
+            "有",
+            "奇树，",
+            "绿叶",
+            "发",
+            "华滋。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "攀条",
+            "折",
+            "其荣，",
+            "将以",
+            "遗",
+            "所思。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "馨香",
+            "盈",
+            "怀袖，",
+            "路远",
+            "莫",
+            "致之。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "此物",
+            "何足",
+            "贵？"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "但感",
+            "别",
+            "经时。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

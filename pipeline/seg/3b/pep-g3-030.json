@@ -1,0 +1,43 @@
+{
+  "id": "pep-g3-030",
+  "volume": "三年级下册",
+  "slug": "3b",
+  "title": {
+    "words": ["惠崇", "春江", "晚景"],
+    "tts": null
+  },
+  "author": {
+    "words": ["苏轼"],
+    "tts": null
+  },
+  "author_meta": "苏轼",
+  "source_text": "竹外桃花三两枝，春江水暖鸭先知。\n蒌蒿满地芦芽短，正是河豚欲上时。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["竹外", "桃花", "三两枝，"],
+          "tts": null
+        },
+        {
+          "words": ["春江", "水暖", "鸭", "先知。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["蒌蒿", "满地", "芦芽", "短，"],
+          "tts": null
+        },
+        {
+          "words": ["正是", "河豚", "欲上", "时。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

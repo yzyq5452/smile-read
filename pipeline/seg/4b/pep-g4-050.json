@@ -1,0 +1,31 @@
+{
+  "id": "pep-g4-050",
+  "volume": "四年级下册",
+  "slug": "4b",
+  "title": {
+    "words": ["囊萤", "夜读"],
+    "tts": null
+  },
+  "author": {
+    "words": ["晋书"],
+    "tts": null
+  },
+  "author_meta": "晋书",
+  "source_text": "胤恭勤不倦，博学多通。家贫不常得油，夏月则练囊盛数十萤火以照书，以夜继日焉。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["胤", "恭勤", "不倦，", "博学", "多通。"],
+          "tts": null
+        },
+        {
+          "words": ["家贫", "不常", "得油，", "夏月", "则", "练囊", "盛", "数十", "萤火", "以", "照书，", "以夜继日", "焉。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

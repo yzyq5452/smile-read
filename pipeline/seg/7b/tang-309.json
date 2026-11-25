@@ -1,0 +1,61 @@
+{
+  "id": "tang-309",
+  "volume": "七年级下册",
+  "slug": "7b",
+  "title": {
+    "words": [
+      "登",
+      "幽州台歌"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "陈子昂"
+    ],
+    "tts": null
+  },
+  "author_meta": "陈子昂",
+  "source_text": "前不见古人，后不见来者。\n念天地之悠悠，独怆然而涕下！",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "前不见",
+            "古人，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "后不见",
+            "来者。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "念",
+            "天地之",
+            "悠悠，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "独怆然",
+            "而涕下！"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

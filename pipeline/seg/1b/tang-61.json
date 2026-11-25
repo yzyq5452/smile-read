@@ -1,0 +1,43 @@
+{
+  "id": "tang-61",
+  "volume": "一年级下册",
+  "slug": "1b",
+  "title": {
+    "words": ["寻", "隐者", "不遇"],
+    "tts": null
+  },
+  "author": {
+    "words": ["贾岛"],
+    "tts": null
+  },
+  "author_meta": "贾岛",
+  "source_text": "松下问童子，言师采药去。\n只在此山中，云深不知处。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["松下", "问", "童子，"],
+          "tts": null
+        },
+        {
+          "words": ["言", "师", "采药", "去。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["只", "在", "此", "山中，"],
+          "tts": null
+        },
+        {
+          "words": ["云深", "不知", "处。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

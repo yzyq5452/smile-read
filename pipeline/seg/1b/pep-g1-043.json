@@ -1,0 +1,43 @@
+{
+  "id": "pep-g1-043",
+  "volume": "一年级下册",
+  "slug": "1b",
+  "title": {
+    "words": ["赠", "汪伦"],
+    "tts": null
+  },
+  "author": {
+    "words": ["李白"],
+    "tts": null
+  },
+  "author_meta": "李白",
+  "source_text": "李白乘舟将欲行，忽闻岸上踏歌声。\n桃花潭水深千尺，不及汪伦送我情。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["李白", "乘舟", "将", "欲行，"],
+          "tts": null
+        },
+        {
+          "words": ["忽闻", "岸上", "踏歌", "声。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["桃花潭", "水", "深", "千尺，"],
+          "tts": null
+        },
+        {
+          "words": ["不及", "汪伦", "送", "我", "情。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

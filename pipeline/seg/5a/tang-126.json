@@ -1,0 +1,43 @@
+{
+  "id": "tang-126",
+  "volume": "五年级上册",
+  "slug": "5a",
+  "title": {
+    "words": ["山居", "秋暝"],
+    "tts": null
+  },
+  "author": {
+    "words": ["王维"],
+    "tts": null
+  },
+  "author_meta": "王维",
+  "source_text": "空山新雨后，天气晚来秋。明月松间照，清泉石上流。\n竹喧归浣女，莲动下渔舟。随意春芳歇，王孙自可留。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["空山", "新雨后，", "天气", "晚来秋。"],
+          "tts": null
+        },
+        {
+          "words": ["明月", "松间", "照，", "清泉", "石上", "流。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["竹喧", "归", "浣女，", "莲动", "下", "渔舟。"],
+          "tts": null
+        },
+        {
+          "words": ["随意", "春芳", "歇，", "王孙", "自可留。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

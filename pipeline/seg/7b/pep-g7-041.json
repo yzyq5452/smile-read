@@ -1,0 +1,67 @@
+{
+  "id": "pep-g7-041",
+  "volume": "七年级下册",
+  "slug": "7b",
+  "title": {
+    "words": [
+      "春夜",
+      "洛城",
+      "闻笛"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "李白"
+    ],
+    "tts": null
+  },
+  "author_meta": "李白",
+  "source_text": "谁家玉笛暗飞声，散入春风满洛城。\n此夜曲中闻折柳，何人不起故园情。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "谁家",
+            "玉笛",
+            "暗飞声，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "散入",
+            "春风",
+            "满",
+            "洛城。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "此夜",
+            "曲中",
+            "闻",
+            "折柳，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "何人",
+            "不起",
+            "故园情。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

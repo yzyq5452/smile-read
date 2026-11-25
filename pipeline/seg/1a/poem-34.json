@@ -1,0 +1,35 @@
+{
+  "id": "poem-34",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["咏鹅"],
+    "tts": null
+  },
+  "author": {
+    "words": ["骆宾王"],
+    "tts": null
+  },
+  "author_meta": "骆宾王",
+  "source_text": "鹅，鹅，鹅，曲项向天歌。\n白毛浮绿水，红掌拨清波。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["鹅，", "鹅，", "鹅，", "曲项", "向", "天", "歌。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["白毛", "浮", "绿水，", "红掌", "拨", "清波。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

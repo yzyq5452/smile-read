@@ -1,0 +1,43 @@
+{
+  "id": "pep-g6-050",
+  "volume": "六年级下册",
+  "slug": "6b",
+  "title": {
+    "words": ["游园", "不值"],
+    "tts": null
+  },
+  "author": {
+    "words": ["叶绍翁"],
+    "tts": null
+  },
+  "author_meta": "叶绍翁",
+  "source_text": "应怜屐齿印苍苔，小扣柴扉久不开。\n春色满园关不住，一枝红杏出墙来。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["应怜", "屐齿", "印", "苍苔，"],
+          "tts": null
+        },
+        {
+          "words": ["小扣", "柴扉", "久不开。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["春色", "满园", "关不住，"],
+          "tts": null
+        },
+        {
+          "words": ["一枝", "红杏", "出墙来。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

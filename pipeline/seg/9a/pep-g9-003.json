@@ -1,0 +1,234 @@
+{
+  "id": "pep-g9-003",
+  "volume": "九年级上册",
+  "slug": "9a",
+  "title": {
+    "words": [
+      "乡愁"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "余光中"
+    ],
+    "tts": null
+  },
+  "author_meta": "余光中",
+  "source_text": "小时候\n乡愁是一枚小小的邮票\n我在这头\n母亲在那头\n长大后\n乡愁是一张窄窄的船票\n我在这头\n新娘在那头\n后来啊\n乡愁是一方矮矮的坟墓\n我在外头\n母亲在里头\n而现在\n乡愁是一湾浅浅的海峡\n我在这头\n大陆在那头\n1972年1月21日",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "小时候"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "乡愁",
+            "是",
+            "一枚",
+            "小小",
+            "的",
+            "邮票"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "我",
+            "在",
+            "这头"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "母亲",
+            "在",
+            "那头"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "长大",
+            "后"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "乡愁",
+            "是",
+            "一张",
+            "窄窄",
+            "的",
+            "船票"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "我",
+            "在",
+            "这头"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "新娘",
+            "在",
+            "那头"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "后来",
+            "啊"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "乡愁",
+            "是",
+            "一方",
+            "矮矮",
+            "的",
+            "坟墓"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "我",
+            "在",
+            "外头"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "母亲",
+            "在",
+            "里头"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "而",
+            "现在"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "乡愁",
+            "是",
+            "一湾",
+            "浅浅",
+            "的",
+            "海峡"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "我",
+            "在",
+            "这头"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "大陆",
+            "在",
+            "那头"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "1972年",
+            "1月",
+            "21日"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

@@ -1,0 +1,43 @@
+{
+  "id": "pep-g6-037",
+  "volume": "六年级下册",
+  "slug": "6b",
+  "title": {
+    "words": ["马诗"],
+    "tts": null
+  },
+  "author": {
+    "words": ["李贺"],
+    "tts": null
+  },
+  "author_meta": "李贺",
+  "source_text": "大漠沙如雪，燕山月似钩。\n何当金络脑，快走踏清秋。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["大漠", "沙", "如", "雪，"],
+          "tts": null
+        },
+        {
+          "words": ["燕山", "月", "似", "钩。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["何当", "金络脑，"],
+          "tts": null
+        },
+        {
+          "words": ["快走", "踏", "清秋。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

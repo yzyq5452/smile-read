@@ -1,0 +1,43 @@
+{
+  "id": "pep-g1-057",
+  "volume": "一年级下册",
+  "slug": "1b",
+  "title": {
+    "words": ["小池"],
+    "tts": null
+  },
+  "author": {
+    "words": ["杨万里"],
+    "tts": null
+  },
+  "author_meta": "杨万里",
+  "source_text": "泉眼无声惜细流，树阴照水爱晴柔。\n小荷才露尖尖角，早有蜻蜓立上头。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["泉眼", "无声", "惜", "细流，"],
+          "tts": null
+        },
+        {
+          "words": ["树阴", "照水", "爱", "晴柔。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["小荷", "才", "露", "尖尖角，"],
+          "tts": null
+        },
+        {
+          "words": ["早有", "蜻蜓", "立", "上头。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

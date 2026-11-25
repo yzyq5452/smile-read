@@ -1,0 +1,43 @@
+{
+  "id": "pep-g5-010",
+  "volume": "五年级上册",
+  "slug": "5a",
+  "title": {
+    "words": ["示儿"],
+    "tts": null
+  },
+  "author": {
+    "words": ["陆游"],
+    "tts": null
+  },
+  "author_meta": "陆游",
+  "source_text": "死去元知万事空，但悲不见九州同。\n王师北定中原日，家祭无忘告乃翁。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["死去", "元知", "万事空，"],
+          "tts": null
+        },
+        {
+          "words": ["但悲", "不见", "九州", "同。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["王师", "北定", "中原", "日，"],
+          "tts": null
+        },
+        {
+          "words": ["家祭", "无忘", "告", "乃翁。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

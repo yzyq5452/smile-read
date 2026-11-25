@@ -1,0 +1,43 @@
+{
+  "id": "poem-442",
+  "volume": "二年级下册",
+  "slug": "2b",
+  "title": {
+    "words": ["绝句"],
+    "tts": null
+  },
+  "author": {
+    "words": ["杜甫"],
+    "tts": null
+  },
+  "author_meta": "杜甫",
+  "source_text": "两个黄鹂鸣翠柳，一行白鹭上青天。\n窗含西岭千秋雪，门泊东吴万里船。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["两个", "黄鹂", "鸣", "翠柳，"],
+          "tts": null
+        },
+        {
+          "words": ["一行", "白鹭", "上", "青天。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["窗含", "西岭", "千秋雪，"],
+          "tts": null
+        },
+        {
+          "words": ["门泊", "东吴", "万里船。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

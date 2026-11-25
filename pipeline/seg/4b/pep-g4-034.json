@@ -1,0 +1,43 @@
+{
+  "id": "pep-g4-034",
+  "volume": "四年级下册",
+  "slug": "4b",
+  "title": {
+    "words": ["四时", "田园", "杂兴", "（其二十五）"],
+    "tts": null
+  },
+  "author": {
+    "words": ["范成大"],
+    "tts": null
+  },
+  "author_meta": "范成大",
+  "source_text": "梅子金黄杏子肥，麦花雪白菜花稀。\n日长篱落无人过，惟有蜻蜓蛱蝶飞。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["梅子", "金黄", "杏子", "肥，"],
+          "tts": null
+        },
+        {
+          "words": ["麦花", "雪白", "菜花", "稀。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["日长", "篱落", "无人", "过，"],
+          "tts": null
+        },
+        {
+          "words": ["惟有", "蜻蜓", "蛱蝶", "飞。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

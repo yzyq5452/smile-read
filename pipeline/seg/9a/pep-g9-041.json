@@ -1,0 +1,84 @@
+{
+  "id": "pep-g9-041",
+  "volume": "九年级上册",
+  "slug": "9a",
+  "title": {
+    "words": [
+      "商山",
+      "早行"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "温庭筠"
+    ],
+    "tts": null
+  },
+  "author_meta": "温庭筠",
+  "source_text": "晨起动征铎，客行悲故乡。\n鸡声茅店月，人迹板桥霜。\n槲叶落山路，枳花明驿墙。\n因思杜陵梦，凫雁满回塘。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "晨起",
+            "动",
+            "征铎，",
+            "客行",
+            "悲",
+            "故乡。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "鸡声",
+            "茅店",
+            "月，",
+            "人迹",
+            "板桥",
+            "霜。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "槲叶",
+            "落",
+            "山路，",
+            "枳花",
+            "明",
+            "驿墙。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "因思",
+            "杜陵",
+            "梦，",
+            "凫雁",
+            "满",
+            "回塘。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

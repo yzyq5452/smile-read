@@ -1,0 +1,43 @@
+{
+  "id": "pep-g5-028",
+  "volume": "五年级下册",
+  "slug": "5b",
+  "title": {
+    "words": ["稚子", "弄冰"],
+    "tts": null
+  },
+  "author": {
+    "words": ["杨万里"],
+    "tts": null
+  },
+  "author_meta": "杨万里",
+  "source_text": "稚子金盆脱晓冰，彩丝穿取当银钲。\n敲成玉磬穿林响，忽作玻璃碎地声。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["稚子", "金盆", "脱", "晓冰，"],
+          "tts": null
+        },
+        {
+          "words": ["彩丝", "穿取", "当", "银钲。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["敲成", "玉磬", "穿林", "响，"],
+          "tts": null
+        },
+        {
+          "words": ["忽作", "玻璃", "碎地", "声。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

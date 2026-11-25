@@ -1,0 +1,43 @@
+{
+  "id": "pep-g5-036",
+  "volume": "五年级下册",
+  "slug": "5b",
+  "title": {
+    "words": ["秋夜", "将晓", "出", "篱门", "迎凉", "有感"],
+    "tts": null
+  },
+  "author": {
+    "words": ["陆游"],
+    "tts": null
+  },
+  "author_meta": "陆游",
+  "source_text": "三万里河东入海，五千仞岳上摩天。\n遗民泪尽胡尘里，南望王师又一年。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["三万里", "河", "东", "入海，"],
+          "tts": null
+        },
+        {
+          "words": ["五千仞", "岳", "上", "摩天。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["遗民", "泪尽", "胡尘", "里，"],
+          "tts": null
+        },
+        {
+          "words": ["南望", "王师", "又", "一年。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

@@ -1,0 +1,31 @@
+{
+  "id": "pep-g3-026",
+  "volume": "三年级上册",
+  "slug": "3a",
+  "title": {
+    "words": ["司马光"],
+    "tts": null
+  },
+  "author": {
+    "words": ["宋史"],
+    "tts": null
+  },
+  "author_meta": "宋史",
+  "source_text": "群儿戏于庭，一儿登瓮，足跌没水中。众皆弃去，光持石击瓮破之，水迸，儿得活。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["群儿", "戏", "于庭，", "一儿", "登瓮，", "足跌", "没", "水中。"],
+          "tts": null
+        },
+        {
+          "words": ["众", "皆", "弃去，", "光", "持石", "击瓮", "破之，", "水迸，", "儿", "得活。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

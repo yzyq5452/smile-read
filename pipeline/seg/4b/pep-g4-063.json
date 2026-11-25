@@ -1,0 +1,27 @@
+{
+  "id": "pep-g4-063",
+  "volume": "四年级下册",
+  "slug": "4b",
+  "title": {
+    "words": ["繁星", "（七一）"],
+    "tts": null
+  },
+  "author": {
+    "words": ["冰心"],
+    "tts": null
+  },
+  "author_meta": "冰心",
+  "source_text": "这些事——是永不漫灭的回忆：月明的园中，藤萝的叶下，母亲的膝上。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["这些事——", "是", "永不", "漫灭的", "回忆：", "月明的", "园中，", "藤萝的", "叶下，", "母亲的", "膝上。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

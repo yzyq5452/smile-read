@@ -1,0 +1,65 @@
+{
+  "id": "pep-g7-052",
+  "volume": "七年级下册",
+  "slug": "7b",
+  "title": {
+    "words": [
+      "己亥",
+      "杂诗",
+      "（其五）"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "龚自珍"
+    ],
+    "tts": null
+  },
+  "author_meta": "龚自珍",
+  "source_text": "浩荡离愁白日斜，吟鞭东指即天涯。\n落红不是无情物，化作春泥更护花。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "浩荡",
+            "离愁",
+            "白日斜，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "吟鞭",
+            "东指",
+            "即天涯。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "落红",
+            "不是",
+            "无情物，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "化作",
+            "春泥",
+            "更护花。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

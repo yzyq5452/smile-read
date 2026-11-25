@@ -1,0 +1,75 @@
+{
+  "id": "pep-g8-026",
+  "volume": "八年级上册",
+  "slug": "8a",
+  "title": {
+    "words": [
+      "相见欢",
+      "（金陵",
+      "城上",
+      "西楼）"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "朱敦儒"
+    ],
+    "tts": null
+  },
+  "author_meta": "朱敦儒",
+  "source_text": "金陵城上西楼，倚清秋。万里夕阳垂地大江流。\n中原乱，簪缨散，几时收？试倩悲风吹泪过扬州。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "金陵",
+            "城上",
+            "西楼，",
+            "倚",
+            "清秋。"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "万里",
+            "夕阳",
+            "垂地",
+            "大江",
+            "流。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "中原",
+            "乱，",
+            "簪缨",
+            "散，",
+            "几时",
+            "收？"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "试倩",
+            "悲风",
+            "吹泪",
+            "过",
+            "扬州。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

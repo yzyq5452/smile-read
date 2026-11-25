@@ -1,0 +1,248 @@
+{
+  "id": "pep-g7-058",
+  "volume": "九年级下册",
+  "slug": "9b",
+  "title": {
+    "words": [
+      "梅岭",
+      "三章"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "陈毅"
+    ],
+    "tts": null
+  },
+  "author_meta": "陈毅",
+  "source_text": "一九三六年冬，梅山被围。余伤病伏丛莽间二十余日，虑不得脱，得诗三首留衣底。旋围解。\n一\n断头今日意如何？\n创业艰难百战多。\n此去泉台招旧部，\n旌旗十万斩阎罗。\n二\n南国烽烟正十年，\n此头须向国门悬。\n后死诸君多努力，\n捷报飞来当纸钱。\n三\n投身革命即为家，\n血雨腥风应有涯。\n取义成仁今日事，\n人间遍种自由花。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "一九三六年",
+            "冬，",
+            "梅山",
+            "被围。"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "余",
+            "伤病",
+            "伏",
+            "丛莽",
+            "间",
+            "二十余日，",
+            "虑",
+            "不得",
+            "脱，",
+            "得诗",
+            "三首",
+            "留",
+            "衣底。"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "旋",
+            "围解。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "一"
+          ],
+          "tts": null
+        }
+      ],
+      "role": "subheading"
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "断头",
+            "今日",
+            "意",
+            "如何？"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "创业",
+            "艰难",
+            "百战",
+            "多。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "此去",
+            "泉台",
+            "招",
+            "旧部，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "旌旗",
+            "十万",
+            "斩",
+            "阎罗。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "二"
+          ],
+          "tts": null
+        }
+      ],
+      "role": "subheading"
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "南国",
+            "烽烟",
+            "正",
+            "十年，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "此头",
+            "须向",
+            "国门",
+            "悬。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "后死",
+            "诸君",
+            "多",
+            "努力，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "捷报",
+            "飞来",
+            "当",
+            "纸钱。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "三"
+          ],
+          "tts": null
+        }
+      ],
+      "role": "subheading"
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "投身",
+            "革命",
+            "即",
+            "为家，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "血雨腥风",
+            "应",
+            "有涯。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "取义成仁",
+            "今日",
+            "事，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "人间",
+            "遍种",
+            "自由花。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

@@ -1,0 +1,68 @@
+{
+  "id": "pep-g7-003",
+  "volume": "七年级上册",
+  "slug": "7a",
+  "title": {
+    "words": [
+      "闻",
+      "王昌龄",
+      "左迁",
+      "龙标",
+      "遥有",
+      "此寄"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "李白"
+    ],
+    "tts": null
+  },
+  "author_meta": "李白",
+  "source_text": "杨花落尽子规啼，闻道龙标过五溪。\n我寄愁心与明月，随君直到夜郎西。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "杨花",
+            "落尽",
+            "子规啼，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "闻道",
+            "龙标",
+            "过五溪。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "我寄",
+            "愁心",
+            "与明月，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "随君",
+            "直到",
+            "夜郎西。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

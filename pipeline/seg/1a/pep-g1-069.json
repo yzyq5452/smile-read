@@ -1,0 +1,32 @@
+{
+  "id": "pep-g1-069",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["日月", "水火"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "识字课文",
+  "source_text": "日月水火\n山石田禾",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["日", "月", "水", "火"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["山", "石", "田", "禾"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

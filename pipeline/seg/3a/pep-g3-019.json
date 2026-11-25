@@ -1,0 +1,43 @@
+{
+  "id": "pep-g3-019",
+  "volume": "三年级上册",
+  "slug": "3a",
+  "title": {
+    "words": ["望", "洞庭"],
+    "tts": null
+  },
+  "author": {
+    "words": ["刘禹锡"],
+    "tts": null
+  },
+  "author_meta": "刘禹锡",
+  "source_text": "湖光秋月两相和，潭面无风镜未磨。\n遥望洞庭山水翠，白银盘里一青螺。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["湖光", "秋月", "两", "相和，"],
+          "tts": null
+        },
+        {
+          "words": ["潭面", "无风", "镜", "未磨。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["遥望", "洞庭", "山水", "翠，"],
+          "tts": null
+        },
+        {
+          "words": ["白银", "盘里", "一", "青螺。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

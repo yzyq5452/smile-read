@@ -1,0 +1,43 @@
+{
+  "id": "tang-70",
+  "volume": "三年级下册",
+  "slug": "3b",
+  "title": {
+    "words": ["九月", "九日", "忆", "山东", "兄弟"],
+    "tts": null
+  },
+  "author": {
+    "words": ["王维"],
+    "tts": null
+  },
+  "author_meta": "王维",
+  "source_text": "独在异乡为异客，每逢佳节倍思亲。\n遥知兄弟登高处，遍插茱萸少一人。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["独在", "异乡", "为", "异客，"],
+          "tts": null
+        },
+        {
+          "words": ["每逢", "佳节", "倍", "思亲。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["遥知", "兄弟", "登高", "处，"],
+          "tts": null
+        },
+        {
+          "words": ["遍插", "茱萸", "少", "一人。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

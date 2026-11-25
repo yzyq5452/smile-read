@@ -1,0 +1,43 @@
+{
+  "id": "poem-493",
+  "volume": "五年级上册",
+  "slug": "5a",
+  "title": {
+    "words": ["题", "临安邸"],
+    "tts": null
+  },
+  "author": {
+    "words": ["林升"],
+    "tts": null
+  },
+  "author_meta": "林升",
+  "source_text": "山外青山楼外楼，西湖歌舞几时休？\n暖风熏得游人醉，直把杭州作汴州。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["山外", "青山", "楼外楼，"],
+          "tts": null
+        },
+        {
+          "words": ["西湖", "歌舞", "几时", "休？"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["暖风", "熏得", "游人", "醉，"],
+          "tts": null
+        },
+        {
+          "words": ["直把", "杭州", "作", "汴州。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

@@ -1,0 +1,43 @@
+{
+  "id": "pep-g1-056",
+  "volume": "一年级下册",
+  "slug": "1b",
+  "title": {
+    "words": ["池上"],
+    "tts": null
+  },
+  "author": {
+    "words": ["白居易"],
+    "tts": null
+  },
+  "author_meta": "白居易",
+  "source_text": "小娃撑小艇，偷采白莲回。\n不解藏踪迹，浮萍一道开。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["小娃", "撑", "小艇，"],
+          "tts": null
+        },
+        {
+          "words": ["偷采", "白莲", "回。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["不解", "藏", "踪迹，"],
+          "tts": null
+        },
+        {
+          "words": ["浮萍", "一道", "开。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

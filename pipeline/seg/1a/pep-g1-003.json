@@ -1,0 +1,40 @@
+{
+  "id": "pep-g1-003",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["我", "爱", "学语文"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "统编教材",
+  "source_text": "读书 写字\n讲故事 听故事",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["读书"],
+          "tts": null
+        },
+        {
+          "words": ["写字"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["讲故事"],
+          "tts": null
+        },
+        {
+          "words": ["听故事"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

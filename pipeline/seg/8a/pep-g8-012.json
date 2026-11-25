@@ -1,0 +1,82 @@
+{
+  "id": "pep-g8-012",
+  "volume": "八年级上册",
+  "slug": "8a",
+  "title": {
+    "words": [
+      "梁甫行"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "曹植"
+    ],
+    "tts": null
+  },
+  "author_meta": "曹植",
+  "source_text": "八方各异气，千里殊风雨。\n剧哉边海民，寄身于草野。\n妻子象禽兽，行止依林阻。\n柴门何萧条，狐兔翔我宇。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "八方",
+            "各",
+            "异气，",
+            "千里",
+            "殊",
+            "风雨。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "剧哉",
+            "边海民，",
+            "寄身",
+            "于",
+            "草野。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "妻子",
+            "象",
+            "禽兽，",
+            "行止",
+            "依",
+            "林阻。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "柴门",
+            "何",
+            "萧条，",
+            "狐兔",
+            "翔",
+            "我宇。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

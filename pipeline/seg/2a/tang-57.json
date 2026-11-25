@@ -1,0 +1,43 @@
+{
+  "id": "tang-57",
+  "volume": "二年级上册",
+  "slug": "2a",
+  "title": {
+    "words": ["江雪"],
+    "tts": null
+  },
+  "author": {
+    "words": ["柳宗元"],
+    "tts": null
+  },
+  "author_meta": "柳宗元",
+  "source_text": "千山鸟飞绝，万径人踪灭。\n孤舟蓑笠翁，独钓寒江雪。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["千山", "鸟", "飞绝，"],
+          "tts": null
+        },
+        {
+          "words": ["万径", "人踪", "灭。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["孤舟", "蓑笠翁，"],
+          "tts": null
+        },
+        {
+          "words": ["独钓", "寒江雪。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

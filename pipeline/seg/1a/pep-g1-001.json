@@ -1,0 +1,24 @@
+{
+  "id": "pep-g1-001",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["我", "是", "中国人"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "统编教材",
+  "source_text": "我是中国人",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["我", "是", "中国人"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

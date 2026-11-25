@@ -1,0 +1,32 @@
+{
+  "id": "pep-g1-015",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["画"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "识字课文",
+  "source_text": "远看山有色，近听水无声。\n春去花还在，人来鸟不惊。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["远看", "山", "有色，", "近听", "水", "无声。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["春去", "花", "还在，", "人来", "鸟", "不惊。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

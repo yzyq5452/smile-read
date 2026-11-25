@@ -1,0 +1,31 @@
+{
+  "id": "fable-10",
+  "volume": "四年级上册",
+  "slug": "4a",
+  "title": {
+    "words": ["精卫", "填海"],
+    "tts": null
+  },
+  "author": {
+    "words": ["山海经"],
+    "tts": null
+  },
+  "author_meta": "山海经",
+  "source_text": "炎帝之少女，名曰女娃。女娃游于东海，溺而不返，故为精卫，常衔西山之木石，以堙于东海。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["炎帝", "之", "少女，", "名", "曰", "女娃。"],
+          "tts": null
+        },
+        {
+          "words": ["女娃", "游", "于", "东海，", "溺", "而", "不返，", "故", "为", "精卫，", "常", "衔", "西山", "之", "木石，", "以", "堙", "于", "东海。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

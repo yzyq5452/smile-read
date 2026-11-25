@@ -1,0 +1,43 @@
+{
+  "id": "pep-g2-034",
+  "volume": "二年级下册",
+  "slug": "2b",
+  "title": {
+    "words": ["村居"],
+    "tts": null
+  },
+  "author": {
+    "words": ["高鼎"],
+    "tts": null
+  },
+  "author_meta": "高鼎",
+  "source_text": "草长莺飞二月天，拂堤杨柳醉春烟。\n儿童散学归来早，忙趁东风放纸鸢。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["草长", "莺飞", "二月天，"],
+          "tts": null
+        },
+        {
+          "words": ["拂堤", "杨柳", "醉", "春烟。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["儿童", "散学", "归来早，"],
+          "tts": null
+        },
+        {
+          "words": ["忙趁", "东风", "放", "纸鸢。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

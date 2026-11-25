@@ -1,0 +1,68 @@
+{
+  "id": "pep-g1-018",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["小书包"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "统编教材",
+  "source_text": "橡皮 尺子 作业本\n笔袋 铅笔 转笔刀\n我的小书包，宝贝真不少。课本作业本，铅笔转笔刀。上课静悄悄，下课不乱跑。天天起得早，陪我去学校。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["橡皮"],
+          "tts": null
+        },
+        {
+          "words": ["尺子"],
+          "tts": null
+        },
+        {
+          "words": ["作业本"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["笔袋"],
+          "tts": null
+        },
+        {
+          "words": ["铅笔"],
+          "tts": null
+        },
+        {
+          "words": ["转笔刀"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["我的", "小书包，", "宝贝", "真不少。"],
+          "tts": null
+        },
+        {
+          "words": ["课本", "作业本，", "铅笔", "转笔刀。"],
+          "tts": null
+        },
+        {
+          "words": ["上课", "静悄悄，", "下课", "不乱跑。"],
+          "tts": null
+        },
+        {
+          "words": ["天天", "起得早，", "陪我", "去学校。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

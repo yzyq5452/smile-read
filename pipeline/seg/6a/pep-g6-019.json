@@ -1,0 +1,43 @@
+{
+  "id": "pep-g6-019",
+  "volume": "六年级上册",
+  "slug": "6a",
+  "title": {
+    "words": ["书", "湖阴先生", "壁"],
+    "tts": null
+  },
+  "author": {
+    "words": ["王安石"],
+    "tts": null
+  },
+  "author_meta": "王安石",
+  "source_text": "茅檐长扫净无苔，花木成畦手自栽。\n一水护田将绿绕，两山排闼送青来。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["茅檐", "长扫", "净", "无苔，"],
+          "tts": null
+        },
+        {
+          "words": ["花木", "成畦", "手", "自栽。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["一水", "护田", "将绿绕，"],
+          "tts": null
+        },
+        {
+          "words": ["两山", "排闼", "送青来。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

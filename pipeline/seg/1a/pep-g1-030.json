@@ -1,0 +1,35 @@
+{
+  "id": "pep-g1-030",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["古朗月行", "（节选）"],
+    "tts": null
+  },
+  "author": {
+    "words": ["李白"],
+    "tts": null
+  },
+  "author_meta": "李白",
+  "source_text": "小时不识月，呼作白玉盘。\n又疑瑶台镜，飞在青云端。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["小时", "不识", "月，", "呼作", "白玉盘。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["又疑", "瑶台镜，", "飞在", "青云端。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

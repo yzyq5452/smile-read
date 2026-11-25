@@ -1,0 +1,43 @@
+{
+  "id": "pep-g3-006",
+  "volume": "三年级上册",
+  "slug": "3a",
+  "title": {
+    "words": ["夜书", "所见"],
+    "tts": null
+  },
+  "author": {
+    "words": ["叶绍翁"],
+    "tts": null
+  },
+  "author_meta": "叶绍翁",
+  "source_text": "萧萧梧叶送寒声，江上秋风动客情。\n知有儿童挑促织，夜深篱落一灯明。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["萧萧", "梧叶", "送", "寒声，"],
+          "tts": null
+        },
+        {
+          "words": ["江上", "秋风", "动", "客情。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["知有", "儿童", "挑", "促织，"],
+          "tts": null
+        },
+        {
+          "words": ["夜深", "篱落", "一", "灯明。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

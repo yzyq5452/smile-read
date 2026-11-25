@@ -1,0 +1,67 @@
+{
+  "id": "pep-g7-057",
+  "volume": "七年级下册",
+  "slug": "7b",
+  "title": {
+    "words": [
+      "约客"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "赵师秀"
+    ],
+    "tts": null
+  },
+  "author_meta": "赵师秀",
+  "source_text": "黄梅时节家家雨，青草池塘处处蛙。\n有约不来过夜半，闲敲棋子落灯花。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "黄梅",
+            "时节",
+            "家家",
+            "雨，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "青草",
+            "池塘",
+            "处处",
+            "蛙。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "有约",
+            "不来",
+            "过",
+            "夜半，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "闲敲",
+            "棋子",
+            "落",
+            "灯花。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

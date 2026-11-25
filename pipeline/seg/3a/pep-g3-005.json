@@ -1,0 +1,43 @@
+{
+  "id": "pep-g3-005",
+  "volume": "三年级上册",
+  "slug": "3a",
+  "title": {
+    "words": ["赠", "刘景文"],
+    "tts": null
+  },
+  "author": {
+    "words": ["苏轼"],
+    "tts": null
+  },
+  "author_meta": "苏轼",
+  "source_text": "荷尽已无擎雨盖，菊残犹有傲霜枝。\n一年好景君须记，最是橙黄橘绿时。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["荷尽", "已无", "擎雨盖，"],
+          "tts": null
+        },
+        {
+          "words": ["菊残", "犹有", "傲霜枝。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["一年", "好景", "君", "须记，"],
+          "tts": null
+        },
+        {
+          "words": ["最是", "橙黄", "橘绿时。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

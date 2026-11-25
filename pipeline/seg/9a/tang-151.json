@@ -1,0 +1,87 @@
+{
+  "id": "tang-151",
+  "volume": "九年级上册",
+  "slug": "9a",
+  "title": {
+    "words": [
+      "月夜",
+      "忆",
+      "舍弟"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "杜甫"
+    ],
+    "tts": null
+  },
+  "author_meta": "杜甫",
+  "source_text": "戍鼓断人行，边秋一雁声。\n露从今夜白，月是故乡明。\n有弟皆分散，无家问死生。\n寄书长不达，况乃未休兵。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "戍鼓",
+            "断",
+            "人行，",
+            "边秋",
+            "一",
+            "雁声。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "露",
+            "从",
+            "今夜",
+            "白，",
+            "月",
+            "是",
+            "故乡",
+            "明。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "有弟",
+            "皆",
+            "分散，",
+            "无家",
+            "问",
+            "死生。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "寄书",
+            "长",
+            "不达，",
+            "况乃",
+            "未",
+            "休兵。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

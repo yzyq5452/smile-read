@@ -1,0 +1,40 @@
+{
+  "id": "pep-g1-014",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["对韵歌"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "识字课文",
+  "source_text": "云对雨，雪对风。\n花对树，鸟对虫。\n山清对水秀，柳绿对桃红。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["云", "对", "雨，", "雪", "对", "风。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["花", "对", "树，", "鸟", "对", "虫。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["山清", "对", "水秀，", "柳绿", "对", "桃红。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

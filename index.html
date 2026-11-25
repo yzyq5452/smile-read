@@ -1,0 +1,4341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>微笑伴读 · 专注阅读器</title>
+  <!-- 品牌名称：微笑伴读 · 少儿专注伴读系统 -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233E6B5E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20'/%3E%3Cpath d='M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z'/%3E%3C/svg%3E">
+  <script>
+    try {
+      if (localStorage.getItem('starread_theme_dark') === 'true') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="./starread_data/vendor/tailwind.css">
+  <script src="./starread_data/quotes.js" defer onerror="console.log('名句库加载兜底')"></script>
+  <script src="./starread_data/corpus.js" defer onerror="console.log('内置文库')"></script>
+  <script src="./starread_data/config.js" defer onerror="console.log('使用默认音频配置')"></script>
+  <script src="./starread_data/audio_manifest.js" defer onerror="console.log('暂无本地配音清单')"></script>
+
+  <style>
+    :root {
+      --page-bg: #F7F4ED;
+      --surface-bg: #FCFBF7;
+      --surface-subtle: #EFECE3;
+      --glyph-color: #1F1D1A;
+      --muted-ink: #645D53;
+      --hairline: rgba(31, 29, 26, 0.10);
+      --hairline-strong: rgba(31, 29, 26, 0.22);
+      --accent: #3E6B5E;
+      --accent-soft: rgba(62, 107, 94, 0.12);
+      --accent-ring: rgba(62, 107, 94, 0.42);
+      --rad-color: #C83E2B;
+      --stroke-rad-fill: #1F1D1A;
+      --sent-active-bg: rgba(62, 107, 94, 0.12);
+    }
+
+    html {
+      overflow-y: scroll;
+      scrollbar-gutter: stable both-edges;
+    }
+
+    html.dark {
+      --page-bg: #171716;
+      --surface-bg: #22211F;
+      --surface-subtle: #2C2A27;
+      --glyph-color: #E0DAD0;
+      --muted-ink: #A39C8E;
+      --hairline: rgba(224, 218, 208, 0.12);
+      --hairline-strong: rgba(224, 218, 208, 0.24);
+      --accent: #6FA393;
+      --accent-soft: rgba(111, 163, 147, 0.16);
+      --accent-ring: rgba(111, 163, 147, 0.48);
+      --rad-color: #F27461;
+      --stroke-rad-fill: #E0DAD0;
+      --sent-active-bg: rgba(111, 163, 147, 0.17);
+    }
+
+    .radical-active {
+      --stroke-rad-fill: var(--rad-color);
+    }
+
+    html.theme-switching,
+    html.theme-switching *,
+    html.theme-switching *::before,
+    html.theme-switching *::after {
+      transition: none !important;
+    }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 0.24s;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      background-color: var(--page-bg);
+      color: var(--glyph-color);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* 物理结构确保拼音 100% 居于文字上方，居中对齐，绝不沉底 */
+    .char-unit {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      vertical-align: bottom;
+      margin: 0;
+      padding: 0 2px;
+      user-select: none;
+      line-height: 1;
+      position: relative;
+    }
+
+    .pinyin-top {
+      font-size: 13px;
+      line-height: 1.15;
+      font-weight: 500;
+      color: var(--muted-ink);
+      letter-spacing: 0;
+      margin-bottom: 2.5px;
+      height: 20px;
+      max-height: 20px;
+      overflow: hidden;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transform-origin: bottom center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5px;
+    }
+    .pinyin-top.is-empty-pinyin {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #story-content .char-unit {
+      padding: 0 0.03em;
+    }
+    #story-content .pinyin-top {
+      font-size: 12px;
+      letter-spacing: -0.02em;
+      padding: 0 1.5px;
+    }
+
+    /* 拼音显隐平滑过渡中间态：仅使用 GPU 合成属性 (opacity + transform)，零重排 60fps */
+    .pinyin-anim-hidden .pinyin-top,
+    #story-title-label.pinyin-anim-hidden .pinyin-top {
+      opacity: 0 !important;
+      transform: translateY(5px) scale(0.92) !important;
+      pointer-events: none !important;
+    }
+
+    /* 隐藏拼音终态：动画结束后单帧收起占位，使句级悬停/朗读底框贴合汉字 */
+    .hide-pinyin .pinyin-top,
+    .hide-pinyin #story-title-label .pinyin-top,
+    #story-title-label.hide-pinyin .pinyin-top {
+      height: 0 !important;
+      max-height: 0 !important;
+      opacity: 0 !important;
+      margin-bottom: 0 !important;
+      visibility: hidden !important;
+      transform: translateY(5px) scale(0.92) !important;
+      pointer-events: none !important;
+    }
+
+    /* 交互触控优化 */
+    .sentence-unit, button, .story-paragraph, .grade-pill, .vol-pill {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .sentence-unit {
+      display: inline;
+      position: relative;
+      border-radius: 0;
+      background-color: transparent !important;
+      box-shadow: none !important;
+    }
+
+    .has-story-audio #story-title-label,
+    .has-story-audio #story-title-label .sentence-unit,
+    .has-story-audio .sentence-unit {
+      cursor: pointer;
+    }
+    #story-content .sentence-unit:hover > .chunk-group,
+    #story-content .sentence-unit.sentence-reading-active > .chunk-group {
+      background-color: var(--sent-active-bg) !important;
+    }
+    #story-title-label .sentence-unit:hover,
+    #story-author-label.sentence-unit:hover,
+    #story-title-label .sentence-unit.sentence-reading-active,
+    #story-author-label.sentence-unit.sentence-reading-active {
+      background-color: var(--sent-active-bg) !important;
+    }
+
+    .hanzi-glyph {
+      font-size: inherit;
+      line-height: 1;
+      font-weight: 400;
+      font-synthesis: none;
+      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", serif !important;
+      color: var(--glyph-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 1.12em;
+      position: relative;
+    }
+
+    #story-title-label {
+      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", serif !important;
+      font-weight: 400;
+      font-synthesis: none;
+    }
+    #story-title-label .sentence-unit {
+      display: inline-flex;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      line-height: 1;
+      padding: 3px 5px;
+      border-radius: 6px;
+      transition: background-color 0.18s ease;
+    }
+    #story-author-label.sentence-unit {
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: background-color 0.18s ease;
+    }
+    #story-title-label .chunk-group,
+    #story-title-label .word-chunk {
+      margin-right: 0 !important;
+      margin-left: 0 !important;
+    }
+    #story-title-label .title-char-unit {
+      margin: 0 2px !important;
+      vertical-align: bottom;
+      min-height: calc(1.12em + 22px);
+    }
+    #story-title-label .pinyin-top {
+      font-size: 13px !important;
+      height: 20px !important;
+      max-height: 20px !important;
+      margin-bottom: 2px !important;
+      overflow: hidden;
+      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #story-title-label .stroke-glyph {
+      display: block;
+      width: 1em;
+      height: 1em;
+      vertical-align: 0;
+      pointer-events: none;
+    }
+
+    .font-kaiti, .reading-text, #story-content {
+      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", serif !important;
+    }
+
+    .stroke-glyph {
+      display: block;
+      width: 1em;
+      height: 1em;
+      vertical-align: 0;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    /* 标点符号避头尾一体化容器：绝对杜绝句号、逗号、问号、叹号等收束标点单独掉落行首 */
+    .chunk-group {
+      display: inline-flex;
+      vertical-align: bottom;
+      align-items: flex-end;
+      white-space: nowrap;
+      break-inside: avoid;
+      line-height: 1;
+      position: relative;
+      padding: 3px 0;
+      margin: 0;
+      border-radius: 0;
+      transition: background-color 0.18s ease;
+    }
+    .sentence-unit > .chunk-group:first-child {
+      padding-left: 4px;
+      border-top-left-radius: 6px;
+      border-bottom-left-radius: 6px;
+    }
+    .sentence-unit > .chunk-group:last-child {
+      padding-right: 4px;
+      border-top-right-radius: 6px;
+      border-bottom-right-radius: 6px;
+    }
+
+    /* 标点符号专用基线单元：字形规范清晰、对齐文字基线，杜绝毛躁与出戏变形 */
+    .punct-unit {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      vertical-align: bottom;
+      user-select: none;
+      line-height: 1;
+      margin: 0 !important;
+      padding: 0 !important;
+      white-space: nowrap;
+      position: relative;
+    }
+    .punct-unit .pinyin-spacer {
+      font-size: 13px;
+      line-height: 1.15;
+      margin-bottom: 2.5px;
+      height: 20px;
+      max-height: 20px;
+      overflow: hidden;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .hide-pinyin .punct-unit .pinyin-spacer {
+      height: 0 !important;
+      max-height: 0 !important;
+      margin-bottom: 0 !important;
+      pointer-events: none !important;
+    }
+    .punct-glyph {
+      font-size: 1em;
+      height: 1.12em;
+      padding: 0.06em 0;
+      box-sizing: border-box;
+      line-height: 1 !important;
+      transform: translateY(-0.08em);
+      font-weight: 400;
+      font-synthesis: none;
+      color: var(--glyph-color);
+      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", serif !important;
+      display: inline-flex;
+      align-items: center;
+      letter-spacing: normal;
+      vertical-align: baseline;
+    }
+    .punct-glyph.has-punct-sub {
+      transform: none !important;
+      display: inline-flex;
+      align-items: center;
+    }
+    .punct-sub {
+      display: inline-block;
+      line-height: 1 !important;
+      font-weight: 400;
+      font-synthesis: none;
+      vertical-align: baseline;
+    }
+    .punct-sub.glyph-is-default {
+      transform: translateY(0.02em);
+    }
+    .punct-glyph.glyph-is-dash,
+    .punct-sub.glyph-is-dash {
+      font-size: 0.78em;
+      transform: translateY(0.02em) scaleY(0.66) !important;
+      transform-origin: center;
+      line-height: 1 !important;
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif !important;
+      font-weight: 600 !important;
+      font-synthesis: none;
+      letter-spacing: -0.14em;
+      margin: 0 0.03em;
+    }
+    .punct-glyph.glyph-is-quote,
+    .punct-sub.glyph-is-quote {
+      font-family: "STSong", "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif !important;
+      font-weight: 400 !important;
+      font-synthesis: none;
+      font-size: 0.94em;
+      transform: translateY(-0.04em);
+      opacity: 0.88;
+    }
+    .punct-glyph.glyph-is-colon,
+    .punct-sub.glyph-is-colon {
+      transform: translateY(0.03em);
+    }
+    .punct-glyph.glyph-is-semicolon,
+    .punct-sub.glyph-is-semicolon {
+      transform: translateY(-0.05em);
+    }
+    .punct-glyph.glyph-is-exclaim,
+    .punct-sub.glyph-is-exclaim {
+      transform: translateY(0.03em);
+    }
+    .punct-glyph.glyph-is-comma,
+    .punct-sub.glyph-is-comma {
+      transform: translateY(-0.08em);
+      letter-spacing: -0.02em;
+    }
+    .punct-glyph.glyph-is-period,
+    .punct-sub.glyph-is-period {
+      transform: translateY(0.02em);
+      letter-spacing: -0.02em;
+    }
+    .punct-glyph.glyph-is-question,
+    .punct-sub.glyph-is-question {
+      transform: translateY(0.04em);
+    }
+    .punct-glyph.glyph-is-dunhao,
+    .punct-sub.glyph-is-dunhao {
+      transform: translateY(0.01em);
+      letter-spacing: -0.02em;
+    }
+    /* 句末标点紧接后引号（如 。” ！” ？” ，”）收束多余空白 */
+    .punct-sub.glyph-is-period + .punct-sub.glyph-is-quote,
+    .punct-sub.glyph-is-comma + .punct-sub.glyph-is-quote,
+    .punct-sub.glyph-is-exclaim + .punct-sub.glyph-is-quote,
+    .punct-sub.glyph-is-question + .punct-sub.glyph-is-quote {
+      margin-left: -0.32em;
+    }
+
+    /* 连续标点（如：“ 或 ”。）紧凑贴合，消除异常空隙 */
+    .punct-unit + .punct-unit {
+      margin-left: -2px;
+      margin-right: 0;
+    }
+
+    /* 说话引语连用标点（：“）专业排版标点挤压与黄金对齐 (GB/T 15834-2011 规范) */
+    .punct-speech-colon .punct-glyph {
+      margin-right: 0 !important;
+    }
+    .punct-speech-colon .punct-glyph:not(.has-punct-sub) {
+      transform: translateY(-0.10em) !important;
+    }
+    .punct-speech-quote .punct-glyph {
+      margin-left: -0.18em !important;
+      letter-spacing: -0.04em !important;
+    }
+    .punct-speech-quote .punct-glyph:not(.has-punct-sub) {
+      transform: translateY(-0.06em) !important;
+    }
+    .chunk-group.has-speech-lead {
+      margin-left: -0.10em !important;
+    }
+    .punct-glyph.glyph-is-colon-quote:not(.has-punct-sub) {
+      letter-spacing: -0.32em !important;
+      transform: translateY(-0.08em) !important;
+      display: inline-block;
+    }
+    .punct-glyph.has-punct-sub.glyph-is-colon-quote .punct-sub.glyph-is-quote {
+      margin-left: -0.28em;
+    }
+
+    /* 后置全角标点收束多余内置空白，使句尾与句首左右留白对称紧凑 */
+    .chunk-group.has-trailing-punct .punct-unit.punct-compact-trail {
+      margin-right: -0.26em !important;
+    }
+    .chunk-group.has-trailing-punct .punct-unit.punct-compact-trail.punct-speech-colon {
+      margin-right: -0.44em !important;
+    }
+    /* 段首开标点收束左侧内置空白，使段首与普通汉字段落精确左对齐 */
+    .punct-unit.is-para-lead-punct {
+      margin-left: -0.44em !important;
+    }
+
+    /* 词块与附着标点：自然呼吸微间距，消除过度逼近压迫感 */
+    .word-chunk + .punct-unit {
+      margin-left: -0.06em !important;
+      padding-left: 0 !important;
+    }
+    .punct-unit + .word-chunk {
+      margin-left: -0.05em !important;
+    }
+    .word-chunk > .char-unit:last-child {
+      margin-right: 0 !important;
+      letter-spacing: normal !important;
+    }
+
+    /* 词组分词基础结构：无边框无悬停底色 */
+    .word-chunk {
+      display: inline-flex;
+      align-items: flex-end;
+      border: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      outline: none !important;
+      box-shadow: none !important;
+      position: relative;
+    }
+
+    #story-title-label .chunk-group {
+      margin-right: 0 !important;
+      margin-left: 0 !important;
+    }
+
+    #story-content {
+      transform: none;
+      line-height: max(2.65em, calc(1.12em + 46px)) !important;
+    }
+    /* 段落排版基线结构：确保段落宽度与外框稳定，散文首行缩进，古诗不缩进 */
+    .story-paragraph {
+      width: 100%;
+      position: relative;
+      box-sizing: border-box;
+      text-align: left;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      contain: layout style;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 120px;
+    }
+    #story-content:not(.is-poem-story) .story-paragraph {
+      text-indent: 1.5em;
+    }
+    #story-content.is-sentence-line-story .story-paragraph {
+      text-indent: 0;
+    }
+    #story-content:not(.is-poem-story) > .story-paragraph + .story-paragraph {
+      margin-top: 1.05em !important;
+    }
+    #story-content.is-poem-story .story-paragraph {
+      text-indent: 0;
+      text-align: center;
+    }
+    .story-paragraph .verse-line {
+      display: block;
+      text-indent: 0;
+    }
+    .story-paragraph .verse-line + .verse-line {
+      margin-top: 0.14em;
+    }
+    #story-content.measuring-verse-lines {
+      overflow: hidden;
+    }
+    #story-content.measuring-verse-lines .story-paragraph {
+      content-visibility: visible !important;
+    }
+    #story-content.measuring-verse-lines .verse-line {
+      width: max-content !important;
+      white-space: nowrap !important;
+    }
+    .story-paragraph .sentence-unit,
+    .story-paragraph .chunk-group,
+    .story-paragraph .char-unit,
+    .story-paragraph .punct-unit,
+    .story-paragraph .hanzi-glyph,
+    .story-paragraph .pinyin-top {
+      text-indent: 0;
+    }
+
+    .punct-bound, .lead-punct-bound, .atomic-punct-bound {
+      display: inline-flex;
+      vertical-align: bottom;
+      align-items: flex-end;
+      white-space: nowrap;
+      break-inside: avoid;
+    }
+
+    /* 分词视觉方案：纯净微间隔·无框流式导读（字内 < 词间 ≤ 分句标点 < 句间，保持标点附着与 FLIP 过渡稳定） */
+    #story-content.segmented-active .sentence-unit > .chunk-group:not(:last-child):not(.has-trailing-punct):not(.before-leading-punct) {
+      padding-right: 0.58em;
+    }
+    #story-content.segmented-active .sentence-unit > .chunk-group.has-trailing-punct:not(:last-child):not(.before-leading-punct) {
+      padding-right: 0.24em;
+    }
+    #story-content.segmented-active .sentence-unit:not(:last-child) > .chunk-group:last-child:not(.has-trailing-punct):not(.before-leading-punct) {
+      margin-right: 0.58em;
+    }
+    #story-content.segmented-active .sentence-unit:not(:last-child) > .chunk-group:last-child.has-trailing-punct:not(.before-leading-punct) {
+      margin-right: 0.26em;
+    }
+    /* 方案 B：居中章节小标（与正文/标题同色、略大字号、无侧线、不用分词、段前留白充足） */
+    #story-content .story-paragraph.story-subheading {
+      display: block;
+      text-indent: 0 !important;
+      text-align: center !important;
+      margin-top: 52px !important;
+      margin-bottom: 12px !important;
+      font-size: 1.08em;
+    }
+    #story-content:not(.is-poem-story) > .story-paragraph + .story-paragraph.story-subheading,
+    #story-content > .story-paragraph + .story-paragraph.story-subheading {
+      margin-top: 52px !important;
+    }
+    #story-content .story-paragraph.story-subheading:first-child {
+      margin-top: 4px !important;
+      margin-bottom: 14px !important;
+    }
+    #story-content:not(.is-poem-story) > .story-paragraph.story-subheading + .story-paragraph.story-subheading,
+    #story-content > .story-paragraph.story-subheading + .story-paragraph.story-subheading {
+      margin-top: 14px !important;
+    }
+    #story-content:not(.is-poem-story) > .story-paragraph.story-subheading + .story-paragraph:not(.story-subheading) {
+      margin-top: 14px !important;
+    }
+    #story-content.segmented-active .story-subheading .sentence-unit > .chunk-group:not(:last-child) {
+      padding-right: 0 !important;
+    }
+    #story-content.segmented-active .story-subheading .sentence-unit:not(:last-child) > .chunk-group:last-child {
+      margin-right: 0 !important;
+    }
+    .segmented-active .word-chunk {
+      border-radius: 6px;
+      background: transparent !important;
+    }
+
+    /* 隐藏滚动条 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* =========================================================================
+       方案 B「侧栏·卷轴」极简沉浸布局与轻量圆形按钮体系
+       ========================================================================= */
+    #reading-progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--hairline);
+      z-index: 40;
+      pointer-events: none;
+    }
+    #reading-progress-track.hidden {
+      display: none !important;
+    }
+    #reading-progress-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.12s linear;
+      will-change: transform;
+    }
+
+    .quiet-topbar {
+      width: 100%;
+      max-width: 1120px;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 24px 28px 0;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .quiet-brand {
+      font-size: 20px;
+      letter-spacing: 0.14em;
+      color: var(--muted-ink);
+      user-select: none;
+    }
+    .quiet-orb-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .quiet-orb-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: 1px solid var(--hairline);
+      background: transparent;
+      color: var(--muted-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+    .quiet-orb-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--hairline-strong);
+      color: var(--glyph-color);
+    }
+    .quiet-orb-btn:active {
+      transform: scale(0.95);
+    }
+
+    .welcome-stage {
+      width: 100%;
+      min-height: 100vh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .welcome-center {
+      width: 100%;
+      max-width: 720px;
+      margin: auto;
+      padding: 40px 28px 72px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .welcome-quote-row {
+      display: flex;
+      align-items: stretch;
+      gap: 24px;
+      width: 100%;
+      height: 152px;
+      margin-bottom: 36px;
+      box-sizing: border-box;
+    }
+    .welcome-vert-bar {
+      width: 2.5px;
+      height: 100%;
+      border-radius: 9999px;
+      background: var(--accent);
+      opacity: 0.72;
+      flex-shrink: 0;
+    }
+    .quote-box {
+      border-radius: 12px;
+      padding: 4px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      text-align: left;
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.15s ease;
+      width: 100%;
+      flex: 1;
+      min-width: 0;
+      height: 152px;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    @media (min-width: 640px) {
+      .welcome-quote-row {
+        height: 176px;
+      }
+      .quote-box {
+        height: 176px;
+      }
+    }
+    .quote-box:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 6px;
+    }
+    .quote-box:active {
+      opacity: 0.8;
+    }
+    #daily-quote-text {
+      font-size: 21px;
+      line-height: 1.54;
+      letter-spacing: 0.03em;
+      color: var(--glyph-color);
+      font-weight: 400;
+      font-synthesis: none;
+    }
+    @media (min-width: 640px) {
+      #daily-quote-text {
+        font-size: 26px;
+      }
+    }
+    @media (min-width: 768px) {
+      #daily-quote-text {
+        font-size: 28px;
+      }
+    }
+    .quote-dash-inline {
+      font-family: "STSong", "Songti SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: -0.12em;
+      margin-right: 4px;
+    }
+    #daily-quote-source {
+      font-size: 13px;
+      margin-top: 10px;
+      letter-spacing: 0.12em;
+      color: var(--muted-ink);
+      font-weight: 400;
+      font-synthesis: none;
+    }
+    @media (min-width: 640px) {
+      #daily-quote-source {
+        font-size: 15px;
+        margin-top: 12px;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .welcome-actions-row {
+        margin-left: 0 !important;
+      }
+      .welcome-quote-row {
+        gap: 16px;
+      }
+    }
+
+    /* 顶隅左侧滑出内联搜索条 (#inline-search-wrap) */
+    .inline-search-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      z-index: 50;
+    }
+    #search-container.inline-search-bar {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: 1px solid var(--hairline);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      overflow: hidden;
+      box-sizing: border-box;
+      transform-origin: right center;
+      transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.25s ease,
+                  border-color 0.25s ease,
+                  box-shadow 0.3s ease;
+    }
+    .inline-search-wrap:not(.is-open) #search-container.inline-search-bar:hover {
+      background: var(--surface-subtle);
+      border-color: var(--hairline-strong);
+    }
+    .inline-search-wrap:not(.is-open) #search-container.inline-search-bar:hover .inline-search-orb {
+      color: var(--glyph-color);
+    }
+    .inline-search-wrap.is-open #search-container.inline-search-bar {
+      width: min(320px, calc(100vw - 148px));
+      background: var(--surface-bg);
+      border-color: var(--accent-ring);
+      box-shadow: 0 6px 22px rgba(31, 29, 26, 0.08);
+    }
+    @media (max-width: 639px) {
+      .quiet-topbar,
+      .reading-crumb-bar {
+        padding-left: 16px;
+        padding-right: 16px;
+        gap: 8px;
+      }
+      .quiet-brand {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+      .quiet-orb-group {
+        gap: 8px;
+      }
+      .inline-search-wrap.is-open #search-container.inline-search-bar {
+        width: min(260px, calc(100vw - 182px));
+      }
+      .inline-search-wrap.is-open .inline-search-input-clip {
+        padding-left: 11px;
+      }
+      #search-input {
+        font-size: 11.5px;
+      }
+    }
+    html.dark .inline-search-wrap.is-open #search-container.inline-search-bar {
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42);
+    }
+    .inline-search-wrap.is-open #search-container.inline-search-bar:focus-within {
+      border-color: var(--accent);
+    }
+    .inline-search-input-clip {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow: hidden;
+      padding-left: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: padding-left 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    }
+    .inline-search-wrap.is-open .inline-search-input-clip {
+      padding-left: 16px;
+      opacity: 1;
+      pointer-events: auto;
+      transition: padding-left 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+    }
+    #search-input {
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--glyph-color);
+      transform: translateX(18px);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    }
+    .inline-search-wrap.is-open #search-input {
+      transform: translateX(0);
+      opacity: 1;
+      transition: transform 0.40s cubic-bezier(0.22, 1, 0.36, 1) 0.08s, opacity 0.30s ease 0.10s;
+    }
+    #search-input::placeholder {
+      color: var(--muted-ink);
+      opacity: 0.8;
+    }
+    .inline-search-clear {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      border-radius: 9999px;
+      border: none;
+      background: transparent;
+      color: var(--muted-ink);
+      opacity: 0.78;
+      font-size: 11px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+    }
+    .inline-search-clear:hover {
+      background: var(--surface-subtle);
+      color: var(--glyph-color);
+      opacity: 1;
+    }
+    .inline-search-clear.hidden {
+      display: none !important;
+    }
+    .inline-search-orb {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 9999px;
+      border: none;
+      background: transparent;
+      color: var(--muted-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .inline-search-orb:active {
+      transform: scale(0.94);
+    }
+    .inline-search-wrap.is-open .inline-search-orb {
+      color: var(--accent);
+    }
+    @keyframes inlineSearchDropIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    #search-dropdown.inline-search-dropdown {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: min(380px, calc(100vw - 32px));
+      max-height: min(56vh, 420px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--hairline-strong) transparent;
+      background-color: var(--surface-bg);
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      padding: 8px;
+      color: var(--glyph-color);
+      box-shadow: 0 16px 40px rgba(31, 29, 26, 0.14);
+      box-sizing: border-box;
+      z-index: 60;
+      animation: inlineSearchDropIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.dark #search-dropdown.inline-search-dropdown {
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52);
+    }
+    #search-dropdown.hidden {
+      display: none !important;
+    }
+    #search-results-list > div {
+      border-radius: 12px;
+      transition: background-color 0.16s ease;
+    }
+    #search-results-list > div:hover,
+    #search-results-list > div.is-kbd-active {
+      background-color: var(--surface-subtle);
+    }
+
+    .welcome-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      margin-left: 0;
+    }
+    .welcome-pill-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10.5px 24px 10.5px 21px;
+      border-radius: 2px 6px 6px 2px;
+      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", serif;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      line-height: 1.25;
+      background: rgba(62, 107, 94, 0.10);
+      color: #25463C;
+      border: 1px solid rgba(62, 107, 94, 0.32);
+      border-left: 3.5px solid var(--accent);
+      box-shadow: 0 2px 10px rgba(62, 107, 94, 0.08);
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    .welcome-pill-primary:hover {
+      background: rgba(62, 107, 94, 0.16);
+      border-color: rgba(62, 107, 94, 0.48);
+      border-left-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(62, 107, 94, 0.13);
+    }
+    html.dark .welcome-pill-primary {
+      background: rgba(111, 163, 147, 0.15);
+      color: #D4E8E1;
+      border-color: rgba(111, 163, 147, 0.36);
+      border-left-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+    html.dark .welcome-pill-primary:hover {
+      background: rgba(111, 163, 147, 0.22);
+      border-color: rgba(111, 163, 147, 0.52);
+      border-left-color: var(--accent);
+    }
+    .welcome-pill-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10.5px 14px;
+      border-radius: 4px;
+      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", serif;
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.10em;
+      line-height: 1.25;
+      background: transparent;
+      color: var(--muted-ink);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+    .welcome-pill-secondary:hover {
+      background: var(--surface-subtle);
+      color: var(--glyph-color);
+      border-color: var(--hairline);
+    }
+    .welcome-pill-primary:active,
+    .welcome-pill-secondary:active {
+      transform: scale(0.97);
+    }
+    .welcome-pill-primary:focus-visible,
+    .welcome-pill-secondary:focus-visible,
+    .quiet-orb-btn:focus-visible,
+    .rail-btn:focus-visible .rail-orb {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* 阅读视图：无外框通铺书卷 + 右侧独立圆形悬浮工具栏 */
+    .reading-column {
+      width: 100%;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 24px 20px 116px;
+      box-sizing: border-box;
+    }
+    @media (min-width: 640px) {
+      .reading-column {
+        padding: 28px 32px 116px;
+      }
+    }
+    @media (min-width: 1024px) and (max-width: 1240px) {
+      .reading-column {
+        max-width: min(800px, calc(100% - 144px));
+      }
+      #reading-rail {
+        right: 18px;
+      }
+    }
+    .reading-crumb-bar {
+      width: 100%;
+      max-width: 1120px;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 24px 28px 0;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted-ink);
+    }
+    .reading-crumb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    #story-volume-crumb {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .crumb-home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px 4px 6px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted-ink);
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    .crumb-home-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--hairline);
+      color: var(--glyph-color);
+    }
+    .reading-article-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      gap: 6px;
+    }
+    .reading-article-header #story-title-label {
+      width: 100%;
+      text-align: center;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      min-height: calc(1.12em + 28px);
+    }
+    .reading-article-header #story-title-label .sentence-unit {
+      justify-content: center;
+    }
+    .reading-article-header #story-author-label {
+      align-self: flex-end !important;
+      margin-top: 2px;
+    }
+    .scroll-dot-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px -10px 18px;
+    }
+    @media (min-width: 640px) {
+      .scroll-dot-divider {
+        margin: 16px -24px 18px;
+      }
+    }
+    .scroll-dot-divider span {
+      flex: 1;
+      height: 1px;
+      background: var(--hairline);
+    }
+    .scroll-dot-divider i {
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: var(--accent);
+      opacity: 0.72;
+      display: block;
+    }
+    .scroll-bottom-divider {
+      height: 1px;
+      background: var(--hairline);
+      margin: 42px -10px 22px;
+    }
+    @media (min-width: 640px) {
+      .scroll-bottom-divider {
+        margin: 42px -24px 22px;
+      }
+    }
+    .reading-footer-nav {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted-ink);
+    }
+    .foot-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      line-height: 1.35;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted-ink);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    .foot-nav-random {
+      transform: translateY(1px);
+    }
+    .foot-nav-icon {
+      width: 13.5px;
+      height: 13.5px;
+      flex-shrink: 0;
+      transform: translateY(0.5px);
+    }
+    .foot-nav-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--hairline);
+      color: var(--glyph-color);
+    }
+
+    #reading-rail {
+      position: fixed;
+      right: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+    }
+    #reading-rail.hidden {
+      display: none !important;
+    }
+    .rail-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      color: var(--muted-ink);
+      transition: color 0.2s ease, transform 0.15s ease;
+    }
+    .rail-btn.hidden {
+      display: none !important;
+    }
+    .rail-btn:active .rail-orb {
+      transform: scale(0.93);
+    }
+    .rail-orb {
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-bg);
+      border: 1px solid var(--hairline);
+      color: var(--muted-ink);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    html.dark .rail-orb {
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.34);
+    }
+    .rail-lbl {
+      font-size: 10.5px;
+      line-height: 1;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--muted-ink);
+      transition: color 0.2s ease;
+    }
+    .rail-btn:hover .rail-orb {
+      background: var(--surface-subtle);
+      border-color: var(--hairline-strong);
+      color: var(--glyph-color);
+    }
+    .rail-btn:hover .rail-lbl {
+      color: var(--glyph-color);
+    }
+    .rail-btn.is-active .rail-orb {
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      box-shadow: 0 4px 14px rgba(62, 107, 94, 0.14);
+    }
+    html.dark .rail-btn.is-active .rail-orb {
+      box-shadow: 0 4px 16px rgba(111, 163, 147, 0.18);
+    }
+    .rail-btn.is-active .rail-lbl {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .rail-dot-sep {
+      width: 3px;
+      height: 3px;
+      border-radius: 9999px;
+      background: var(--hairline-strong);
+      margin: 1px 0;
+    }
+
+    @media (max-width: 1023px) {
+      #reading-rail {
+        right: auto;
+        left: 50%;
+        top: auto;
+        bottom: 16px;
+        transform: translateX(-50%);
+        flex-direction: row;
+        gap: 8px;
+        padding: 6px 12px;
+        max-width: calc(100vw - 24px);
+        overflow-x: auto;
+        border-radius: 9999px;
+        background: var(--surface-bg);
+        border: 1px solid var(--hairline);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+        backdrop-filter: blur(10px);
+      }
+      html.dark #reading-rail {
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      }
+      .rail-orb {
+        width: 36px;
+        height: 36px;
+        box-shadow: none;
+      }
+      .rail-lbl {
+        font-size: 9.5px;
+      }
+      .rail-dot-sep {
+        width: 1px;
+        height: 20px;
+        border-radius: 1px;
+        margin: 0 2px;
+      }
+    }
+
+    /* 书库模态窗极简书卷配色与胶囊样式 + 固定宽高 */
+    #library-modal {
+      background-color: rgba(31, 29, 26, 0.34);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    html.dark #library-modal {
+      background-color: rgba(8, 8, 7, 0.68);
+    }
+    #library-modal .lib-modal-card {
+      width: min(92vw, 896px);
+      height: min(86vh, 760px);
+      max-width: min(92vw, 896px);
+      max-height: min(86vh, 760px);
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .lib-modal-card {
+      background-color: var(--page-bg);
+      border: 1px solid var(--hairline-strong);
+      color: var(--glyph-color);
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(31, 29, 26, 0.16);
+    }
+    html.dark .lib-modal-card {
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.62);
+    }
+    .lib-search-box {
+      background-color: var(--surface-bg);
+      border: 1px solid var(--hairline);
+      border-radius: 9999px;
+      color: var(--glyph-color);
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+    }
+    .lib-search-box:hover {
+      border-color: var(--hairline-strong);
+    }
+    .lib-search-box:focus-within {
+      background-color: var(--surface-bg);
+      border-color: var(--accent);
+      box-shadow: 0 4px 16px rgba(31, 29, 26, 0.08);
+    }
+    html.dark .lib-search-box:focus-within {
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
+    }
+    .lib-search-icon {
+      color: var(--muted-ink);
+      opacity: 0.72;
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+    .lib-search-box:focus-within .lib-search-icon {
+      color: var(--accent);
+      opacity: 1;
+    }
+    #library-search-input {
+      color: var(--glyph-color);
+    }
+    #library-search-input::placeholder {
+      color: var(--muted-ink);
+      opacity: 0.8;
+    }
+    .lib-pill {
+      padding: 5px 13px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted-ink);
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    .lib-pill:hover {
+      background-color: var(--surface-subtle);
+      color: var(--glyph-color);
+    }
+    .lib-pill.is-selected {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-ring);
+      font-weight: 600;
+    }
+
+    /* 书库卡片与细滚动条：严格对齐书卷主界面色调 */
+    .lib-card {
+      border-radius: 16px;
+      transition: background-color 0.18s ease, transform 0.15s ease;
+    }
+    .lib-card:hover {
+      background-color: var(--surface-subtle);
+    }
+    .lib-card:active {
+      transform: scale(0.97);
+    }
+    .lib-card-cover {
+      background-color: var(--surface-bg);
+      border: 1px solid var(--hairline);
+      box-shadow: 0 2px 8px rgba(31, 29, 26, 0.05);
+      transition: border-color 0.18s ease, box-shadow 0.2s ease;
+    }
+    html.dark .lib-card-cover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+    }
+    .lib-card:hover .lib-card-cover {
+      border-color: var(--hairline-strong);
+      box-shadow: 0 6px 18px rgba(31, 29, 26, 0.10);
+    }
+    html.dark .lib-card:hover .lib-card-cover {
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.46);
+    }
+    .lib-cover-fallback {
+      background: linear-gradient(155deg, var(--surface-subtle), var(--surface-bg));
+      color: var(--glyph-color);
+      padding: 12px;
+    }
+
+    /* 书库卡片性能加速：开启 content-visibility 与 GPU 隔离，600+ 卡片丝滑 60fps */
+    #library-list {
+      min-height: 0;
+      align-content: start;
+      contain: layout paint;
+    }
+    @supports not selector(::-webkit-scrollbar) {
+      #library-list {
+        scrollbar-width: auto;
+        scrollbar-color: var(--hairline-strong) transparent;
+      }
+    }
+    #library-list::-webkit-scrollbar {
+      width: 10px;
+    }
+    #library-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    #library-list::-webkit-scrollbar-thumb {
+      background-color: var(--hairline-strong);
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      background-clip: content-box;
+    }
+    #library-list::-webkit-scrollbar-thumb:hover {
+      background-color: var(--muted-ink);
+    }
+    #library-list > div {
+      content-visibility: auto;
+      contain-intrinsic-size: 150px 220px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #search-container.inline-search-bar,
+      .inline-search-input-clip,
+      #search-input,
+      .inline-search-orb,
+      .pinyin-top,
+      #story-title-label .pinyin-top,
+      #reading-progress-fill,
+      .rail-orb,
+      .lib-card,
+      .quote-box,
+      #search-results-list > div {
+        transition: none !important;
+      }
+      #search-dropdown.inline-search-dropdown {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body id="app-body" class="min-h-screen">
+  <svg id="starread-glyph-defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;"><defs id="starread-glyph-defs-inner"></defs></svg>
+
+  <!-- 顶部极细阅读进度线（仅阅读态展示） -->
+  <div id="reading-progress-track" class="hidden" aria-hidden="true">
+    <div id="reading-progress-fill"></div>
+  </div>
+
+  <!-- ================= 1. 欢迎页 / 初始首页（方案 B：无顶栏沉浸书卷 + 全圆角轻量胶囊） ================= -->
+  <section id="welcome-view" class="welcome-stage flex select-none">
+
+    <!-- 极简首页顶隅：左侧品牌名，右侧圆形搜索/明暗轻钮 -->
+    <div class="quiet-topbar">
+      <span class="quiet-brand font-kaiti">微笑伴读</span>
+      <div id="welcome-orb-group" class="quiet-orb-group">
+        <div id="inline-search-wrap" class="inline-search-wrap" role="search" aria-label="搜索课文">
+          <div id="search-container" class="inline-search-bar">
+            <div class="inline-search-input-clip">
+              <input
+                type="text"
+                id="search-input"
+                oninput="handleSearchInput(this.value)"
+                onkeydown="handleSearchKeydown(event)"
+                placeholder="搜索课文、古诗、作者或句段..."
+                autocomplete="off"
+                aria-label="搜索课文、古诗、作者或句段"
+              />
+              <button id="search-clear-btn" type="button" onclick="clearSearch()" class="inline-search-clear hidden" aria-label="清除搜索">
+                ✕
+              </button>
+            </div>
+            <button
+              type="button"
+              id="search-toggle-btn"
+              onclick="handleSearchOrbClick()"
+              class="inline-search-orb"
+              title="搜索课文或作者"
+              aria-label="搜索课文或作者"
+              aria-expanded="false"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </button>
+          </div>
+          <!-- 实时搜索结果列表 -->
+          <div id="search-dropdown" class="inline-search-dropdown hidden">
+            <div id="search-results-list" class="space-y-1"></div>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="welcome-theme-btn"
+          onclick="toggleThemeMode()"
+          class="quiet-orb-btn"
+          title="切换浅色/深色模式"
+          aria-label="切换浅色/深色模式"
+        >
+          <svg id="welcome-theme-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 居中主舞台：竹青竖线 + 经典名句 + 全圆角胶囊按钮 -->
+    <div class="welcome-center">
+      <div class="welcome-quote-row">
+        <div class="welcome-vert-bar" aria-hidden="true"></div>
+        <div
+          id="daily-quote-box"
+          onclick="fetchDailyQuote(true)"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fetchDailyQuote(true);}"
+          tabindex="0"
+          role="button"
+          class="quote-box"
+          aria-label="更换名句"
+        >
+          <p id="daily-quote-text" class="font-kaiti">
+            “落霞与孤鹜齐飞，秋水共长天一色。”
+          </p>
+          <p id="daily-quote-source" class="font-kaiti">
+            —— 唐 · 王勃《滕王阁序》
+          </p>
+        </div>
+      </div>
+
+      <!-- 核心双按钮：优雅全圆角轻量胶囊 -->
+      <div class="welcome-actions-row">
+        <button type="button" onclick="openLibraryModal()" class="welcome-pill-primary" title="打开课文书库" aria-label="翻阅书库">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>翻阅书库</span>
+        </button>
+
+        <button type="button" onclick="triggerRandomStory()" class="welcome-pill-secondary" title="随机抽选一篇课文开始阅读" aria-label="随机一章">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+          <span>随机一章</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="h-8" aria-hidden="true"></div>
+  </section>
+
+  <!-- ================= 2. 沉浸式书卷阅读画布（无外框通铺） ================= -->
+  <main id="reading-view" class="w-full min-h-screen hidden flex-col items-center select-none">
+
+    <!-- 左上角轻量首页面包屑 + 右上角搜索与夜读轻钮 -->
+    <div class="reading-crumb-bar">
+      <div class="reading-crumb-left">
+        <button type="button" onclick="showWelcomeView()" class="crumb-home-btn" title="返回首页">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5"></path>
+            <path d="M12 19l-7-7 7-7"></path>
+          </svg>
+          <span>首页</span>
+        </button>
+        <span style="opacity: 0.45;">/</span>
+        <span id="story-volume-crumb">课文</span>
+      </div>
+      <div id="reading-orb-group" class="quiet-orb-group">
+        <button
+          type="button"
+          id="theme-toggle-orb"
+          onclick="toggleThemeMode()"
+          class="quiet-orb-btn"
+          title="切换浅色/深色模式"
+          aria-label="切换浅色/深色模式"
+        >
+          <span id="orb-icon-wrap" class="transition-transform duration-300 ease-out flex items-center justify-center">
+            <svg id="orb-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 居中阅读单栏 -->
+    <article class="reading-column">
+      <!-- 文章题头信息 -->
+      <header class="reading-article-header">
+        <h1 id="story-title-label" class="text-3xl sm:text-4xl md:text-[42px] tracking-tight leading-snug" style="color: var(--glyph-color); font-weight: 400; font-size: 40px;">春天来了</h1>
+        <span id="story-author-label" class="transition-all items-center" style="display: none;"></span>
+      </header>
+
+      <!-- 素雅圆点细分割线 -->
+      <div class="scroll-dot-divider" aria-hidden="true">
+        <span></span><i></i><span></span>
+      </div>
+
+      <!-- 故事正文排版区 -->
+      <div id="story-content" class="reading-text font-kaiti space-y-6 sm:space-y-8 my-auto py-1" style="font-size: 32px; line-height: 2.65; letter-spacing: normal;">
+        <!-- 动态渲染注入 -->
+      </div>
+
+      <!-- 文末素雅细分割线（与题下分割线等宽等粗） -->
+      <div class="scroll-bottom-divider" aria-hidden="true"></div>
+
+      <!-- 文末轻量翻篇导航 -->
+      <footer class="reading-footer-nav">
+        <button type="button" onclick="prevStory()" class="foot-nav-btn">
+          <span>← 上一篇</span>
+        </button>
+        <button type="button" onclick="triggerRandomStory()" class="foot-nav-btn foot-nav-random" title="随机切换一篇课文" aria-label="随机一章">
+          <svg class="foot-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+          <span>随机一章</span>
+        </button>
+        <button type="button" onclick="nextStory()" class="foot-nav-btn">
+          <span>下一篇 →</span>
+        </button>
+      </footer>
+    </article>
+
+  </main>
+
+  <!-- ================= 2.5 右侧独立圆形悬浮工具栏（小屏自动收拢为底部轻量胶囊条） ================= -->
+  <aside id="reading-rail" class="hidden select-none" aria-label="阅读工具栏">
+    <button id="library-btn" type="button" onclick="openLibraryModal()" class="rail-btn" title="打开课文书库">
+      <span class="rail-orb">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+      </span>
+      <span class="rail-lbl">书库</span>
+    </button>
+
+    <span class="rail-dot-sep" aria-hidden="true"></span>
+
+    <button id="read-aloud-btn" type="button" onclick="toggleFullStoryAudio()" class="rail-btn hidden" title="从头朗读全文" aria-pressed="false">
+      <span class="rail-orb">
+        <svg id="read-aloud-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </span>
+      <span id="read-aloud-label" class="rail-lbl">朗读</span>
+    </button>
+
+    <button id="pinyin-toggle-btn" type="button" onclick="togglePinyinDisplay()" class="rail-btn is-active" title="拼音置顶切换" aria-pressed="true">
+      <span class="rail-orb">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19h16M7 15l5-10 5 10M8.5 12h7"></path>
+          <path d="M10 3.5l2-1.5 2 1.5"></path>
+        </svg>
+      </span>
+      <span class="rail-lbl">拼音</span>
+    </button>
+
+    <button id="segment-btn" type="button" onclick="toggleWordSegmentation()" class="rail-btn is-active" title="词组微间隔" aria-pressed="true">
+      <span class="rail-orb">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5.5" width="6.5" height="13" rx="1.6"></rect>
+          <rect x="14.5" y="5.5" width="6.5" height="13" rx="1.6"></rect>
+          <path d="M11 12h2"></path>
+        </svg>
+      </span>
+      <span class="rail-lbl">分词</span>
+    </button>
+
+    <button id="radical-btn" type="button" onclick="toggleRadicalHighlight()" class="rail-btn" title="合体字偏旁拆解高亮" aria-pressed="false">
+      <span class="rail-orb">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.5" y="4.5" width="6.5" height="15" rx="1.6" fill="currentColor" fill-opacity="0.22"></rect>
+          <rect x="13.5" y="4.5" width="7" height="15" rx="1.6"></rect>
+        </svg>
+      </span>
+      <span class="rail-lbl">偏旁</span>
+    </button>
+  </aside>
+
+  <!-- ================= 3. 精致书库模态窗 ================= -->
+  <div id="library-modal" role="dialog" aria-modal="true" aria-labelledby="library-modal-title" onclick="if(event.target===this)closeLibraryModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 transition-all">
+    <div class="lib-modal-card w-full max-w-4xl p-6 sm:p-8 space-y-4 max-h-[88vh] flex flex-col">
+
+      <!-- 模态窗顶部标题与关闭 -->
+      <div class="flex items-center justify-between pb-3 shrink-0" style="border-bottom: 1px solid var(--hairline);">
+        <div class="flex items-center gap-2">
+          <h3 id="library-modal-title" class="text-xl font-normal font-kaiti tracking-wide" style="color: var(--glyph-color);">课文书库</h3>
+        </div>
+        <button onclick="closeLibraryModal()" class="quiet-orb-btn w-8 h-8" aria-label="关闭书库">
+          ✕
+        </button>
+      </div>
+
+      <!-- 书库即时搜索栏 -->
+      <div class="relative shrink-0">
+        <div class="lib-search-box flex items-center w-full px-4 py-2">
+          <svg class="lib-search-icon w-4 h-4 shrink-0 mr-2.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            id="library-search-input"
+            oninput="searchLibrary(this.value)"
+            placeholder="搜索课文、古诗、作者或句段..."
+            aria-label="搜索课文、古诗、作者或句段"
+            autocomplete="off"
+            class="w-full bg-transparent border-none outline-none text-xs sm:text-sm font-medium"
+          />
+          <button id="library-search-clear-btn" type="button" onclick="clearLibrarySearch()" class="inline-search-clear hidden" aria-label="清除搜索">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- 年级与册次两级分类导航 -->
+      <div class="flex flex-col gap-2 shrink-0 pb-2.5" style="border-bottom: 1px solid var(--hairline);">
+        <!-- 第一级：年级分类 (小学 1-6 年级 + 初中 7-9 年级) -->
+        <div id="library-grade-filter" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <span class="text-xs font-medium shrink-0 mr-1 select-none" style="color: var(--muted-ink);">年级</span>
+          <button data-grade="g1" onclick="setLibraryGrade('g1')" class="grade-pill lib-pill">一年级</button>
+          <button data-grade="g2" onclick="setLibraryGrade('g2')" class="grade-pill lib-pill">二年级</button>
+          <button data-grade="g3" onclick="setLibraryGrade('g3')" class="grade-pill lib-pill">三年级</button>
+          <button data-grade="g4" onclick="setLibraryGrade('g4')" class="grade-pill lib-pill">四年级</button>
+          <button data-grade="g5" onclick="setLibraryGrade('g5')" class="grade-pill lib-pill">五年级</button>
+          <button data-grade="g6" onclick="setLibraryGrade('g6')" class="grade-pill lib-pill">六年级</button>
+          <button data-grade="g7" onclick="setLibraryGrade('g7')" class="grade-pill lib-pill">七年级</button>
+          <button data-grade="g8" onclick="setLibraryGrade('g8')" class="grade-pill lib-pill">八年级</button>
+          <button data-grade="g9" onclick="setLibraryGrade('g9')" class="grade-pill lib-pill">九年级</button>
+        </div>
+
+        <!-- 第二级：册次选择 (上册 / 下册) -->
+        <div id="library-vol-filter" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <span class="text-xs font-medium shrink-0 mr-1 select-none" style="color: var(--muted-ink);">册次</span>
+          <button data-vol="上册" onclick="setLibraryVolume('上册')" class="vol-pill lib-pill">上册</button>
+          <button data-vol="下册" onclick="setLibraryVolume('下册')" class="vol-pill lib-pill">下册</button>
+        </div>
+      </div>
+
+      <!-- 课文卡片列表 -->
+      <div id="library-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 pt-3 pb-6 px-1 flex-1 overflow-y-auto overscroll-contain">
+        <!-- 动态生成 -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 0. 基础工具、安全存储与非阻塞异步资源加载器
+    // =========================================================================
+    function storageGet(key) {
+      try {
+        return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function storageSet(key, val) {
+      try {
+        if (typeof localStorage !== 'undefined') localStorage.setItem(key, val);
+      } catch (_) {}
+    }
+
+    const loadedScriptPromises = new Map();
+    let readingDataLoaded = false;
+    let readingDataPromise = null;
+    let openccPromise = null;
+    let openccConverter = null;
+    let renderStorySeq = 0;
+
+    function loadScriptOnce(src) {
+      if (loadedScriptPromises.has(src)) return loadedScriptPromises.get(src);
+      const p = new Promise((resolve) => {
+        if (typeof document === 'undefined' || !document.head) {
+          resolve();
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = false;
+        s.onload = () => resolve();
+        s.onerror = () => resolve();
+        document.head.appendChild(s);
+      });
+      loadedScriptPromises.set(src, p);
+      return p;
+    }
+
+    function ensureReadingDataReady() {
+      if (readingDataLoaded) return Promise.resolve();
+      if (typeof window !== 'undefined' && window.STARREAD_SEGMENTS && window.pinyinPro && window.STARREAD_STROKES) {
+        readingDataLoaded = true;
+        return Promise.resolve();
+      }
+      if (!readingDataPromise) {
+        readingDataPromise = Promise.all([
+          loadScriptOnce('./starread_data/segments.js'),
+          loadScriptOnce('./starread_data/pinyin-pro.js'),
+          loadScriptOnce('./starread_data/strokes.js?v=20261125'),
+        ]).then(() => {
+          readingDataLoaded = true;
+        });
+      }
+      return readingDataPromise;
+    }
+
+    function ensureOpenCCReady() {
+      if (openccConverter) return Promise.resolve(openccConverter);
+      if (typeof window !== 'undefined' && window.OpenCC && typeof window.OpenCC.Converter === 'function') {
+        try {
+          openccConverter = window.OpenCC.Converter({ from: 't', to: 'cn' });
+        } catch (_) {}
+        return Promise.resolve(openccConverter);
+      }
+      if (!openccPromise) {
+        openccPromise = loadScriptOnce('./starread_data/opencc-t2cn.js').then(() => {
+          if (typeof window !== 'undefined' && window.OpenCC && typeof window.OpenCC.Converter === 'function') {
+            try {
+              openccConverter = window.OpenCC.Converter({ from: 't', to: 'cn' });
+            } catch (_) {}
+          }
+          return openccConverter;
+        });
+      }
+      return openccPromise;
+    }
+
+    function scheduleIdlePreload() {
+      const kickOff = () => {
+        ensureReadingDataReady();
+        ensureOpenCCReady();
+      };
+      if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(kickOff, { timeout: 600 });
+      } else {
+        setTimeout(kickOff, 60);
+      }
+    }
+
+    // =========================================================================
+    // 1. 统编教材全量课文语料库（O(1) 索引缓存）
+    // =========================================================================
+    let cachedCorpusRef = null;
+    let storyByIdMap = new Map();
+    let storyIndexByIdMap = new Map();
+
+    function getFullCorpus() {
+      return (typeof window !== 'undefined' && Array.isArray(window.STARREAD_CORPUS))
+        ? window.STARREAD_CORPUS
+        : [];
+    }
+
+    function ensureCorpusIndex() {
+      const corpus = getFullCorpus();
+      if (corpus !== cachedCorpusRef) {
+        cachedCorpusRef = corpus;
+        storyByIdMap = new Map();
+        storyIndexByIdMap = new Map();
+        for (let i = 0; i < corpus.length; i++) {
+          const s = corpus[i];
+          if (s && s.id) {
+            storyByIdMap.set(s.id, s);
+            storyIndexByIdMap.set(s.id, i);
+          }
+        }
+      }
+      return { corpus, storyByIdMap, storyIndexByIdMap };
+    }
+
+    // =========================================================================
+    // 1.5 诗词朝代对照表与文章元信息解析器 (作者 / 朝代（仅限古诗）)
+    // =========================================================================
+    const POET_DYNASTY = {
+      // 唐代
+      '李白': '唐', '杜甫': '唐', '王维': '唐', '白居易': '唐', '孟浩然': '唐', '王之涣': '唐',
+      '王昌龄': '唐', '岑参': '唐', '高适': '唐', '杜牧': '唐', '李商隐': '唐', '刘禹锡': '唐',
+      '贾岛': '唐', '柳宗元': '唐', '韦应物': '唐', '贺知章': '唐', '王勃': '唐', '骆宾王': '唐',
+      '韩愈': '唐', '孟郊': '唐', '张继': '唐', '元稹': '唐', '崔颢': '唐', '温庭筠': '唐',
+      '李益': '唐', '王建': '唐', '戴叔伦': '唐', '高骈': '唐', '李颀': '唐', '常建': '唐',
+      '张籍': '唐', '张九龄': '唐', '卢纶': '唐', '钱起': '唐', '韦庄': '唐', '杜荀鹤': '唐',
+      '杜审言': '唐', '沈佺期': '唐', '宋之问': '唐', '陈子昂': '唐', '李隆基': '唐', '王湾': '唐',
+      '祖咏': '唐', '张旭': '唐', '金昌绪': '唐', '西鄙人': '唐', '李端': '唐', '张祜': '唐',
+      '裴迪': '唐', '刘长卿': '唐', '权德舆': '唐', '王翰': '唐', '朱庆余': '唐', '柳中庸': '唐',
+      '张泌': '唐', '陈陶': '唐', '郑畋': '唐', '韩翃': '唐', '韩偓': '唐', '顾况': '唐',
+      '司空曙': '唐', '马戴': '唐', '崔涂': '唐', '张乔': '唐', '许浑': '唐', '皎然': '唐',
+      '刘昚虚': '唐', '皇甫冉': '唐', '秦韬玉': '唐', '崔曙': '唐', '薛逢': '唐', '元结': '唐',
+      '丘为': '唐', '綦毋潜': '唐', '储光羲': '唐', '孙逖': '唐', '令狐楚': '唐', '杨炯': '唐',
+      '李适之': '唐', '薛莹': '唐', '李昂': '唐', '苏颋': '唐', '张说': '唐', '朱放': '唐',
+      '太上隐者': '唐', '李峤': '唐', '张佑': '唐', '释处默': '唐', '张谓': '唐', '丁仙芝': '唐',
+      '杨巨源': '唐', '张演': '唐', '高蟾': '唐', '李涉': '唐', '王驾': '唐', '王淇': '唐',
+      '赵嘏': '唐', '李嘉佑': '唐', '贾至': '唐', '高菊卿': '唐', '窦叔向': '唐', '李朴': '唐',
+      '李绅': '唐', '李贺': '唐', '王绩': '唐', '胡令能': '唐',
+
+      // 宋代
+      '苏轼': '宋', '辛弃疾': '宋', '李清照': '宋', '陆游': '宋', '王安石': '宋', '杨万里': '宋',
+      '范成大': '宋', '欧阳修': '宋', '晏殊': '宋', '晏几道': '宋', '秦观': '宋', '黄庭坚': '宋',
+      '朱熹': '宋', '叶绍翁': '宋', '范仲淹': '宋', '曾几': '宋', '柳永': '宋', '周邦彦': '宋',
+      '姜夔': '宋', '文天祥': '宋', '程颢': '宋', '张栻': '宋', '晁无咎': '宋', '郑会': '宋',
+      '王禹偁': '宋', '僧志安': '宋', '刘季孙': '宋', '谢枋得': '宋', '徐元杰': '宋', '曹豳': '宋',
+      '刘克庄': '宋', '叶采': '宋', '王令': '宋', '司马光': '宋', '朱淑贞': '宋', '戴敏': '宋',
+      '雷震': '宋', '杨朴': '宋', '刘翰': '宋', '林升': '宋', '周必大': '宋', '蔡确': '宋',
+      '洪咨夔': '宋', '林稹': '宋', '杜小山': '宋', '白玉蟾': '宋', '卢梅坡': '宋', '蔡襄': '宋',
+      '邵雍': '宋', '赵鼎': '宋', '僧惠洪': '宋', '张文潜': '宋', '戴复古': '宋', '林逋': '宋',
+      '王中': '宋', '黄孝迈': '宋', '陆叡': '宋', '吴文英': '宋', '袁去华': '宋', '韩缜': '宋',
+      '王观': '宋', '李之仪': '宋', '舒亶': '宋', '严仁': '宋', '张炎': '宋', '韩元吉': '宋',
+      '张抡': '宋', '晁端礼': '宋', '李元膺': '宋', '朱服': '宋', '时彦': '宋', '李甲': '宋',
+      '贺铸': '宋', '潘希白': '宋', '刘辰翁': '宋', '周密': '宋', '朱嗣发': '宋', '彭元逊': '宋',
+      '陆淞': '宋', '仲殊': '宋', '李邴': '宋', '潘汾': '宋', '李重元': '宋', '李玉': '宋',
+      '陈与义': '宋', '张元干': '宋', '吕渭老': '宋', '岳飞': '宋', '陈亮': '宋', '刘过': '宋',
+      '钱惟演': '宋', '张先': '宋', '宋祁': '宋', '俞国宝': '宋', '史达祖': '宋', '卢祖皋': '宋',
+      '章良能': '宋', '赵佶': '宋', '廖世美': '宋', '蔡伸': '宋', '程垓': '宋', '晁补之': '宋',
+      '孔夷': '宋', '晁冲之': '宋', '毛滂': '宋', '王沂孙': '宋', '姚云文': '宋', '蒋捷': '宋',
+      '苏过': '宋', '叶梦得': '宋', '刘一止': '宋', '曹组': '宋', '万俟咏': '宋', '田为': '宋',
+      '陈克': '宋', '周紫芝': '宋', '张孝祥': '宋', '周敦颐': '宋', '沈括': '宋', '祝穆': '宋',
+      '王应麟': '宋', '朱敦儒': '宋', '赵师秀': '宋',
+
+      // 汉 / 魏晋南北朝
+      '司马迁': '西汉', '曹操': '汉', '刘桢': '汉末', '曹植': '三国', '诸葛亮': '三国',
+      '陶渊明': '东晋', '刘义庆': '南朝宋', '陶弘景': '南朝齐梁', '吴均': '南朝梁', '郦道元': '北魏',
+
+      // 先秦
+      '屈原': '战国', '孔子': '春秋', '孔子及其弟子': '春秋', '孟子': '战国',
+      '庄子': '战国', '列子': '战国', '韩非子': '战国', '左丘明': '春秋',
+
+      // 金 / 元 / 明 / 清
+      '元好问': '金', '马致远': '元', '白朴': '元', '张养浩': '元', '关汉卿': '元', '王冕': '元',
+      '于谦': '明', '高启': '明', '杨慎': '明', '朱权': '明', '明世宗': '明',
+      '宋濂': '明', '张岱': '明', '魏学洢': '明', '唐寅': '明', '王磐': '明', '夏完淳': '明',
+      '纳兰性德': '清', '龚自珍': '清', '袁枚': '清', '郑燮': '清', '黄景仁': '清',
+      '蒲松龄': '清', '查慎行': '清', '高鼎': '清'
+    };
+
+    const CLASSICAL_BOOK_DISPLAY = {
+      '诗经': '《诗经》',
+      '战国策': '《战国策》',
+      '吕氏春秋': '《吕氏春秋》',
+      '山海经': '《山海经》',
+      '礼记': '《礼记》',
+      '宋史': '《宋史》',
+      '晋书': '《晋书》',
+      '汉乐府': '汉乐府',
+      '北朝民歌': '北朝民歌',
+      '古诗十九首': '古诗十九首',
+      '论语·朱熹': '《论语》·朱熹'
+    };
+
+    const MODERN_AUTHORS_NO_DYNASTY = new Set([
+      '毛泽东', '郭沫若', '陈毅', '柯岩', '沈尹默',
+      '秋瑾', '谭嗣同', '梁启超', '黄瑞云', '伊索', '克雷洛夫'
+    ]);
+
+    const EXTRA_CLASSICAL_IDS = new Set([
+      'school-shengyuyouhuan',
+      'tang-110'
+    ]);
+
+    function isClassicalContextStory(story) {
+      if (!story) return false;
+      const cat = story.c || '';
+      return cat === 'poem' || cat === 'guwen' || cat === 'mengxue' || cat === 'fable' ||
+        cat === 'tang' || cat === 'song' || cat === 'shijing' || EXTRA_CLASSICAL_IDS.has(story.id);
+    }
+
+    function formatSegAuthorDisplay(rawAuthor, story) {
+      const clean = (rawAuthor || '').trim();
+      if (!clean) return '';
+      if (!isClassicalContextStory(story)) return clean;
+      if (MODERN_AUTHORS_NO_DYNASTY.has(clean)) return clean;
+      if (CLASSICAL_BOOK_DISPLAY[clean]) return CLASSICAL_BOOK_DISPLAY[clean];
+      const dyn = POET_DYNASTY[clean];
+      return dyn ? `[${dyn}] ${clean}` : clean;
+    }
+
+    function extractTitleAndAuthor(story) {
+      if (!story) return { title: '', author: '' };
+      let title = (story.t || '').trim();
+      let author = (story.a || '').trim();
+
+      title = title.replace(/[（\(【\[〔][^）\)】\]〕]*[）\)】\]〕]/g, '').trim();
+
+      if (author) {
+        author = author.replace(/[（\(【\[〔][^）\)】\]〕]*[）\)】\]〕]/g, '').trim();
+        author = author.replace(/《|》/g, '').trim();
+        if (author === '安徒生童话') author = '安徒生';
+        if (author === '格林童话') author = '格林兄弟';
+        if (author === '伊索寓言') author = '伊索';
+        if (author.includes('·')) author = author.split('·')[0].trim();
+      }
+
+      if (title.startsWith('海的女儿')) {
+        return { title: '海的女儿', author: author || '安徒生' };
+      }
+      if (title === '小红帽' || title === '白雪公主' || title === '灰姑娘') {
+        return { title, author: author || '格林兄弟' };
+      }
+
+      const m = title.match(/^(.*?)[（\(]([\u4e00-\u9fa5·]{2,10})[）\)]$/);
+      if (m) {
+        const potential = m[2].trim();
+        if (!/^其[一二三四五六七八九十0-9]+$/.test(potential) && potential !== '人鱼公主') {
+          if (POET_DYNASTY[potential] || !author || potential.length <= 4) {
+            title = m[1].trim();
+            if (!author) author = potential;
+          }
+        }
+      }
+
+      const mDash = title.match(/^(.*?)\s*[-——/]\s*([\u4e00-\u9fa5·]{2,10})$/);
+      if (mDash) {
+        const potential = mDash[2].trim();
+        title = mDash[1].trim();
+        if (!author) author = potential;
+      }
+
+      const mBracket = title.match(/^(.*?)\s*[【\[〔](.*?)[】\]〕]\s*([\u4e00-\u9fa5·]{2,10})$/);
+      if (mBracket) {
+        title = mBracket[1].trim();
+        if (!author) author = mBracket[3].trim();
+      }
+
+      const mSpace = title.match(/^([\u4e00-\u9fa5]{2,10})\s+([唐宋元明清汉魏晋]?[·]?[\u4e00-\u9fa5·]{2,6})$/);
+      if (mSpace) {
+        const pot = mSpace[2].trim();
+        if (POET_DYNASTY[pot] || pot.length <= 4) {
+          title = mSpace[1].trim();
+          if (!author) author = pot;
+        }
+      }
+
+      if (!author || author === '课文' || author === '小学名篇' || author === '名篇精选' || author === '一年级课文' || author === '小学语文') {
+        author = '微笑伴读精选';
+      }
+
+      return { title, author };
+    }
+
+    function formatAuthorMeta(story) {
+      if (!story) return '';
+      if (story.a === '小学语文') return '小学语文';
+      if (story.a === '一年级课文') return '一年级课文';
+      if (story.a === '本地文件') return '本地文件';
+
+      const { title, author } = extractTitleAndAuthor(story);
+      let raw = author;
+      if (raw === '微笑伴读精选') return '微笑伴读精选';
+      if (raw === '小学语文') return '小学语文';
+
+      const cat = story.c || '';
+      const isPoem = (cat === 'poem' || cat === 'tang' || cat === 'song' || cat === 'shijing');
+
+      if (isPoem) {
+        let clean = raw.replace(/（[^）]*）|\([^)]*\)/g, '').replace(/《|》/g, '').trim();
+        if (!clean) clean = '佚名';
+        if (clean.includes('诗经')) return '《诗经》';
+        let dyn = POET_DYNASTY[clean];
+        if (!dyn) {
+          if (cat === 'tang') dyn = '唐';
+          else if (cat === 'song') dyn = '宋';
+          else if (cat === 'shijing') dyn = '先秦';
+          else dyn = '唐';
+        }
+        return `[${dyn}] ${clean}`;
+      }
+
+      let clean = raw.replace(/（[^）]*）|\([^)]*\)/g, '').replace(/《|》/g, '').trim();
+      if (!clean || clean === '课文' || clean === '小学名篇' || clean === '名篇精选' || clean === '一年级课文') {
+        return '微笑伴读精选';
+      }
+      if (clean === '安徒生童话') return '安徒生';
+      if (clean === '格林童话') return '格林兄弟';
+      if (clean === '伊索寓言') return '伊索';
+      if (clean.includes('寓言')) {
+        clean = clean.replace('寓言', '');
+        return clean ? clean : '微笑伴读精选';
+      }
+      return clean;
+    }
+
+    // =========================================================================
+    // 2. 独体字规范表与拼音缓存
+    // =========================================================================
+    // 独体字规范表（GF 0013-2009 规范独体字 + 独立象形部首字，独立使用时绝不着色）
+    const SINGLE_COMPONENT_CHARS = new Set([
+      ...'一乙二十丁厂七卜八人入儿匕几九刁了刀力乃又三干于工土士才下寸大丈与万上小口山巾千川个夕久么凡丸及广亡门丫义之尸己已巳弓子卫也女刃飞习叉马乡丰王开井天夫无云专丐木五不犬太歹尤车巨牙屯戈互瓦止少曰日中贝内水见午牛手气毛壬升夭长片斤爪父月氏勿丹乌六文方火为斗户心尺丑巴办予书玉未末击正甘世本术丙石戊龙平东卡凸凹业目且甲申电田由史央冉皿四生矢失乍禾丘白斥瓜乎用甩乐匆册鸟主立半头必永民弗出矛母耳亚臣吏再西百而页夹夷虫曲肉年朱臼自血囟舟亦衣产亥羊米州农严求甫更束两酉来卤里串我身囱言羌弟事雨果垂秉肃隶承革柬面重鬼禹首兼象鼠乒乓南北反乏毋乞孑丱廿兆尹曳亏兔禺兀',
+      ...'鱼舌牙皮豆谷豸至龟韦缶黾示角麻鹿鼻齿麦鼎高黑香黄音金食骨首羽老辛辰隹行色赤鼓青走足身车酉里长雨非面革飞风鸟鱼龙齐支耒乖',
+      ...'比竹网欠玄穴邑韭黍聿鬲弋卅'
+    ]);
+
+    const BASE_PINYIN = {
+      '春':'chūn','天':'tiān','来':'lái','了':'le','万':'wàn','物':'wù','复':'fù','苏':'sū',
+      '小':'xiǎo','鸟':'niǎo','在':'zài','树':'shù','上':'shàng','欢':'huān','快':'kuài','地':'de',
+      '歌':'gē','唱':'chàng','美':'měi','丽':'lì','的':'de','大':'dà','自':'zì','然':'rán',
+      '花':'huā','生':'shēng','落':'luò','可':'kě','贵':'guì','人':'rén','体':'tǐ','面':'miàn',
+      '背':'bèi','影':'yǐng','父':'fù','亲':'qīn','我':'wǒ','白':'bái','日':'rì','依':'yī',
+      '山':'shān','尽':'jìn','黄':'huáng','河':'hé','入':'rù','海':'hǎi','流':'liú','欲':'yù',
+      '穷':'qióng','千':'qiān','里':'lǐ','目':'mù','更':'gèng','一':'yī','层':'céng','楼':'lóu',
+      '机':'jī','勃':'bó'
+    };
+
+    const pinyinCache = new Map();
+    const strokeSymbolCache = new Map();
+    const HANZI_RE = /[\u4e00-\u9fa5]/;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const strokeUseTemplate = (() => {
+      if (typeof document === 'undefined' || typeof document.createElementNS !== 'function') return null;
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('class', 'stroke-glyph');
+      svg.setAttribute('viewBox', '0 0 1024 1024');
+      svg.setAttribute('aria-hidden', 'true');
+      const useEl = document.createElementNS(SVG_NS, 'use');
+      svg.appendChild(useEl);
+      return svg;
+    })();
+
+    function getCharPinyin(ch) {
+      if (!ch || !HANZI_RE.test(ch)) return '';
+      if (pinyinCache.has(ch)) return pinyinCache.get(ch);
+      let res = '';
+      if (window.pinyinPro && window.pinyinPro.pinyin) {
+        try {
+          const r = window.pinyinPro.pinyin(ch, { toneType: 'symbol' });
+          if (r && r.trim()) res = r.trim();
+        } catch (_) {}
+      }
+      if (!res) res = BASE_PINYIN[ch] || '';
+      pinyinCache.set(ch, res);
+      return res;
+    }
+
+    // =========================================================================
+    // 3. 词法切分、标点附着解析与矢量笔画构建引擎
+    // =========================================================================
+    const OPEN_PUNCT_SET = new Set(['“', '‘', '（', '《', '〈', '【', '〔', '『', '「', '〖', '［', '(', '[', '{', '<']);
+    const CLOSE_PUNCT_SET = new Set([
+      '，', '。', '！', '？', '；', '：', '、', '”', '’', '）', '》', '〉', '】', '〕', '』', '」', '〗', '］',
+      ')', ']', '}', '>', '.', ',', '!', '?', ';', ':', '…', '—', '～', '~', '·', '-', '–', '"', "'",
+      '/', '\\', '_', '@', '%', '#', '&', '=', '+'
+    ]);
+
+    let glyphDefsInnerEl = null;
+    function ensureStrokeSymbolId(ch) {
+      if (!ch) return null;
+      if (strokeSymbolCache.has(ch)) return strokeSymbolCache.get(ch);
+      const strokesMap = typeof window !== 'undefined' ? window.STARREAD_STROKES : null;
+      if (!strokesMap) return null;
+      const strokeData = strokesMap[ch];
+      if (!strokeData || !Array.isArray(strokeData.s) || strokeData.s.length === 0) {
+        strokeSymbolCache.set(ch, null);
+        return null;
+      }
+      if (!glyphDefsInnerEl) {
+        glyphDefsInnerEl = document.getElementById('starread-glyph-defs-inner');
+      }
+      if (!glyphDefsInnerEl) return null;
+
+      const isSingle = SINGLE_COMPONENT_CHARS.has(ch);
+      const radSet = (!isSingle && Array.isArray(strokeData.r) && strokeData.r.length > 0 && strokeData.r.length < strokeData.s.length)
+        ? new Set(strokeData.r)
+        : null;
+
+      let minY = Infinity;
+      let maxY = -Infinity;
+      for (let k = 0; k < strokeData.s.length; k++) {
+        const nums = String(strokeData.s[k]).match(/-?\d+(?:\.\d+)?/g);
+        if (!nums) continue;
+        for (let i = 1; i < nums.length; i += 2) {
+          const y = parseFloat(nums[i]);
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+      const translateY = (isFinite(minY) && isFinite(maxY))
+        ? Math.max(-980, Math.min(-820, -(512 + (minY + maxY) / 2)))
+        : -900;
+
+      const symbolId = 'sg-' + ch.codePointAt(0).toString(16);
+      const g = document.createElementNS(SVG_NS, 'g');
+      g.setAttribute('id', symbolId);
+      g.setAttribute('transform', `scale(1, -1) translate(0, ${translateY.toFixed(1)})`);
+
+      for (let idx = 0; idx < strokeData.s.length; idx++) {
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d', strokeData.s[idx]);
+        path.setAttribute('fill', (radSet && radSet.has(idx)) ? 'var(--stroke-rad-fill)' : 'var(--glyph-color)');
+        g.appendChild(path);
+      }
+
+      glyphDefsInnerEl.appendChild(g);
+      strokeSymbolCache.set(ch, symbolId);
+      return symbolId;
+    }
+
+    function createStrokeUseSvg(symbolId) {
+      if (!symbolId || !strokeUseTemplate) return null;
+      const svg = strokeUseTemplate.cloneNode(true);
+      svg.firstChild.setAttribute('href', '#' + symbolId);
+      return svg;
+    }
+
+    // 解析 STARREAD_SEGMENTS 单个已分词词块（直接分离前后附着标点，绝不二次切词）
+    function parseSegWordToChunk(wordStr) {
+      let tokenStr = String(wordStr || '');
+      let leading = '';
+      let trailing = '';
+      while (tokenStr.length > 0 && (OPEN_PUNCT_SET.has(tokenStr[0]) || (/^[-—–―~…]+/.test(tokenStr) && tokenStr.length > 1))) {
+        leading += tokenStr[0];
+        tokenStr = tokenStr.slice(1);
+      }
+      while (tokenStr.length > 0 && CLOSE_PUNCT_SET.has(tokenStr[tokenStr.length - 1])) {
+        trailing = tokenStr[tokenStr.length - 1] + trailing;
+        tokenStr = tokenStr.slice(0, -1);
+      }
+      return {
+        leadingPunct: leading,
+        text: tokenStr,
+        trailingPunct: trailing
+      };
+    }
+
+    // =========================================================================
+    // 4. 课文渲染器：避头尾排版 + 标点基线对齐 + 光学居中
+    // =========================================================================
+    let currentStory = null;
+    let currentStoryIndex = 0;
+    const sentenceElMap = new Map();
+    let activeSentenceEl = null;
+
+    function renderAuthorBadge(story) {
+      const segEntry = (typeof window !== 'undefined' && window.STARREAD_SEGMENTS && story && story.id)
+        ? window.STARREAD_SEGMENTS[story.id]
+        : null;
+      const segAuthorWords = (segEntry && segEntry.author && Array.isArray(segEntry.author.words) && segEntry.author.words.length > 0)
+        ? segEntry.author.words
+        : null;
+      const { title: displayTitle, author: parsedAuthor } = extractTitleAndAuthor(story);
+      const authorText = segAuthorWords
+        ? formatSegAuthorDisplay(segAuthorWords.join(''), story)
+        : formatAuthorMeta({ ...story, t: displayTitle, a: parsedAuthor });
+
+      const genericAuthors = new Set([
+        '小学语文', '课文', '一年级课文', '小学名篇', '名篇精选', '名篇', '本地文件',
+        '佚名', '古代寓言', '民间故事', '童话故事', '神话故事', '传统故事', '成语故事',
+        '统编教材', '少儿科普', '十万个为什么', '百科', '自然科学', '微笑伴读精选'
+      ]);
+      const cleanAuthor = authorText ? authorText.trim() : '';
+      const isGeneric = !segAuthorWords && (!cleanAuthor || genericAuthors.has(cleanAuthor) || cleanAuthor.includes('微笑伴读精选') ||
+        (/(?:课文|教材|语文|小学|初中|高中|科普|佚名)/.test(cleanAuthor) && !/(?:[唐宋元明清汉魏晋]|\b李白\b|\b杜甫\b|\b苏轼\b)/.test(cleanAuthor)));
+      const isSpecificAuthor = segEntry ? !!segAuthorWords : !isGeneric;
+      const authorEl = document.getElementById('story-author-label');
+      if (!authorEl) return;
+
+      if (!isSpecificAuthor) {
+        authorEl.textContent = '';
+        authorEl.style.display = 'none';
+        authorEl.classList.remove('sentence-unit', 'cursor-pointer', 'sentence-reading-active');
+        authorEl.removeAttribute('data-sentence-index');
+        return;
+      }
+
+      authorEl.style.display = 'inline-flex';
+      authorEl.className = 'transition-all items-center text-base sm:text-lg font-medium text-stone-500 dark:text-slate-400 font-serif tracking-normal';
+      if (authorText.startsWith('[') || authorText.startsWith('［') || authorText.startsWith('《') ||
+          authorText === '汉乐府' || authorText === '北朝民歌' || authorText === '古诗十九首' || authorText.includes('诗经')) {
+        authorEl.textContent = authorText;
+      } else {
+        authorEl.textContent = '文 / ' + authorText;
+      }
+
+      const hasAudioWithAuthor = !!(getStoryAudioInfo(story) && segAuthorWords);
+      if (hasAudioWithAuthor) {
+        authorEl.classList.add('sentence-unit');
+        authorEl.dataset.sentenceIndex = '1';
+        authorEl.setAttribute('data-sentence-index', '1');
+        sentenceElMap.set(1, authorEl);
+        if (activeAudioSentenceIndex === 1) {
+          authorEl.classList.add('sentence-reading-active');
+          activeSentenceEl = authorEl;
+        }
+      } else {
+        authorEl.classList.remove('sentence-unit', 'cursor-pointer', 'sentence-reading-active');
+        authorEl.removeAttribute('data-sentence-index');
+      }
+    }
+
+    function createCharUnitDOM(ch, extraClass) {
+      const isHanzi = HANZI_RE.test(ch);
+      const py = isHanzi ? getCharPinyin(ch) : '';
+
+      const charUnit = document.createElement('span');
+      charUnit.className = extraClass ? ('char-unit ' + extraClass) : 'char-unit';
+
+      const pySpan = document.createElement('span');
+      pySpan.className = py ? 'pinyin-top' : 'pinyin-top is-empty-pinyin';
+      if (!py) pySpan.setAttribute('aria-hidden', 'true');
+      pySpan.textContent = py || '\u00A0';
+      charUnit.appendChild(pySpan);
+
+      const hzSpan = document.createElement('span');
+      hzSpan.className = 'hanzi-glyph';
+      if (isHanzi) {
+        hzSpan.dataset.char = ch;
+        const symbolId = ensureStrokeSymbolId(ch);
+        if (symbolId) {
+          const svgUse = createStrokeUseSvg(symbolId);
+          if (svgUse) {
+            hzSpan.setAttribute('aria-label', ch);
+            hzSpan.appendChild(svgUse);
+          } else {
+            hzSpan.textContent = ch;
+          }
+        } else {
+          hzSpan.textContent = ch;
+        }
+      } else {
+        hzSpan.textContent = ch;
+      }
+
+      charUnit.appendChild(hzSpan);
+      return charUnit;
+    }
+
+    function renderTitleGlyphs(titleLabel, displayTitle, segTitleWords) {
+      titleLabel.innerHTML = '';
+      const rawTitleText = (Array.isArray(segTitleWords) && segTitleWords.length > 0) ? segTitleWords.join('') : displayTitle;
+      if (!rawTitleText) return;
+
+      const titleUnit = document.createElement('span');
+      titleUnit.className = 'sentence-unit title-sentence-unit';
+      titleUnit.dataset.sentenceIndex = '0';
+      titleUnit.setAttribute('data-sentence-index', '0');
+      sentenceElMap.set(0, titleUnit);
+
+      for (const ch of rawTitleText) {
+        titleUnit.appendChild(createCharUnitDOM(ch, 'title-char-unit'));
+      }
+
+      titleLabel.appendChild(titleUnit);
+      titleLabel.classList.toggle('hide-pinyin', !isPinyinVisible);
+      titleLabel.classList.toggle('radical-active', isRadicalActive);
+    }
+
+    function buildChunkWrapDOM(chunkObj, cIdx, chunks) {
+      const chunkWrap = document.createElement('span');
+      chunkWrap.className = 'chunk-group inline-flex items-end';
+
+      const prevChunk = cIdx > 0 ? chunks[cIdx - 1] : null;
+      const nextChunk = cIdx + 1 < chunks.length ? chunks[cIdx + 1] : null;
+      const isSpeechQuote = chunkObj.leadingPunct && /[“”"‘’']/.test(chunkObj.leadingPunct) &&
+        prevChunk && prevChunk.trailingPunct && /[：:;；]/.test(prevChunk.trailingPunct);
+
+      if (isSpeechQuote) chunkWrap.classList.add('has-speech-lead');
+      if (chunkObj.leadingPunct) chunkWrap.classList.add('has-leading-punct');
+      if (chunkObj.trailingPunct) chunkWrap.classList.add('has-trailing-punct');
+      if (nextChunk && nextChunk.leadingPunct) chunkWrap.classList.add('before-leading-punct');
+
+      const charUnits = [];
+      if (chunkObj.text) {
+        for (const ch of chunkObj.text) {
+          charUnits.push(createCharUnitDOM(ch, ''));
+        }
+      }
+
+      const chunkSpan = document.createElement('span');
+      chunkSpan.className = 'word-chunk';
+
+      const hasLead = !!chunkObj.leadingPunct;
+      const hasTrail = !!chunkObj.trailingPunct;
+      let leadPUnit = null;
+      if (hasLead) {
+        leadPUnit = createPunctUnit(chunkObj.leadingPunct);
+        if (isSpeechQuote) leadPUnit.classList.add('punct-speech-quote');
+      }
+      let trailPUnit = null;
+      if (hasTrail) {
+        trailPUnit = createPunctUnit(chunkObj.trailingPunct);
+        if (/[：:;；]/.test(chunkObj.trailingPunct) && nextChunk && nextChunk.leadingPunct && /[“”"‘’']/.test(nextChunk.leadingPunct)) {
+          trailPUnit.classList.add('punct-speech-colon');
+        }
+      }
+
+      if (charUnits.length === 0) {
+        if (leadPUnit) chunkWrap.appendChild(leadPUnit);
+        if (trailPUnit) chunkWrap.appendChild(trailPUnit);
+      } else if (charUnits.length === 1) {
+        if (hasLead && hasTrail) {
+          const bound = document.createElement('span');
+          bound.className = 'atomic-punct-bound inline-flex items-end';
+          bound.appendChild(leadPUnit);
+          bound.appendChild(charUnits[0]);
+          bound.appendChild(trailPUnit);
+          chunkSpan.appendChild(bound);
+        } else if (hasLead) {
+          const bound = document.createElement('span');
+          bound.className = 'lead-punct-bound inline-flex items-end';
+          bound.appendChild(leadPUnit);
+          bound.appendChild(charUnits[0]);
+          chunkSpan.appendChild(bound);
+        } else if (hasTrail) {
+          const bound = document.createElement('span');
+          bound.className = 'punct-bound inline-flex items-end';
+          bound.appendChild(charUnits[0]);
+          bound.appendChild(trailPUnit);
+          chunkSpan.appendChild(bound);
+        } else {
+          chunkSpan.appendChild(charUnits[0]);
+        }
+        chunkWrap.appendChild(chunkSpan);
+      } else {
+        if (hasLead) {
+          const leadBound = document.createElement('span');
+          leadBound.className = 'lead-punct-bound inline-flex items-end';
+          leadBound.appendChild(leadPUnit);
+          leadBound.appendChild(charUnits[0]);
+          chunkSpan.appendChild(leadBound);
+        } else {
+          chunkSpan.appendChild(charUnits[0]);
+        }
+
+        for (let i = 1; i < charUnits.length - 1; i++) {
+          chunkSpan.appendChild(charUnits[i]);
+        }
+
+        if (hasTrail) {
+          const trailBound = document.createElement('span');
+          trailBound.className = 'punct-bound inline-flex items-end';
+          trailBound.appendChild(charUnits[charUnits.length - 1]);
+          trailBound.appendChild(trailPUnit);
+          chunkSpan.appendChild(trailBound);
+        } else {
+          chunkSpan.appendChild(charUnits[charUnits.length - 1]);
+        }
+
+        chunkWrap.appendChild(chunkSpan);
+      }
+
+      return chunkWrap;
+    }
+
+    function createParagraphElement(lineNum) {
+      const p = document.createElement('p');
+      p.id = 'line-' + lineNum;
+      p.className = 'story-paragraph';
+      return p;
+    }
+
+    function setupSentenceUnit(span, sIdx) {
+      span.className = 'sentence-unit';
+      span.dataset.sentenceIndex = sIdx;
+      span.setAttribute('data-sentence-index', sIdx);
+      sentenceElMap.set(sIdx, span);
+    }
+
+    let isSegFlipRunning = false;
+    let segFlipTimer = null;
+    let segFlipCancelFn = null;
+    let pinyinAnimTimer = null;
+    let pinyinRafId = null;
+
+    function cancelPinyinAnim() {
+      if (pinyinAnimTimer) {
+        clearTimeout(pinyinAnimTimer);
+        pinyinAnimTimer = null;
+      }
+      if (pinyinRafId && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(pinyinRafId);
+        pinyinRafId = null;
+      }
+    }
+
+    function cancelSegFlip() {
+      if (segFlipTimer) {
+        clearTimeout(segFlipTimer);
+        segFlipTimer = null;
+      }
+      if (typeof segFlipCancelFn === 'function') {
+        const fn = segFlipCancelFn;
+        segFlipCancelFn = null;
+        fn();
+      }
+      isSegFlipRunning = false;
+    }
+
+    function renderStoryDOM(story) {
+      cancelSegFlip();
+      cancelPinyinAnim();
+      stopStoryAudio(false);
+
+      if (!story) {
+        const all = getFullCorpus();
+        story = (all && all.length > 0) ? all[0] : { id: 'default', t: '春天来了', a: '统编教材', c: 'school', x: '春天来了，万物复苏。' };
+      }
+
+      const seq = ++renderStorySeq;
+      if (!readingDataLoaded) {
+        const crumbEl = document.getElementById('story-volume-crumb');
+        if (crumbEl) crumbEl.textContent = story.v || '经典篇目';
+        const titleLabel = document.getElementById('story-title-label');
+        if (titleLabel) titleLabel.textContent = extractTitleAndAuthor(story).title || '';
+        const authorEl = document.getElementById('story-author-label');
+        if (authorEl) authorEl.style.display = 'none';
+        const container = document.getElementById('story-content');
+        if (container) container.innerHTML = '';
+        showReadingView();
+        ensureReadingDataReady().then(() => {
+          if (seq === renderStorySeq) {
+            renderStoryDOM(story);
+          }
+        });
+        return;
+      }
+
+      showReadingView();
+      currentStory = story;
+      sentenceElMap.clear();
+      activeSentenceEl = null;
+
+      const { corpus, storyIndexByIdMap } = ensureCorpusIndex();
+      let sIdx = (story.id && storyIndexByIdMap.has(story.id)) ? storyIndexByIdMap.get(story.id) : -1;
+      if (sIdx < 0) sIdx = corpus.findIndex(s => s.t === story.t);
+      currentStoryIndex = sIdx >= 0 ? sIdx : 0;
+
+      const segEntry = (window.STARREAD_SEGMENTS && story.id) ? window.STARREAD_SEGMENTS[story.id] : null;
+      const { title: displayTitle } = extractTitleAndAuthor(story);
+      const titleLabel = document.getElementById('story-title-label');
+      if (titleLabel) {
+        const segTitleWords = (segEntry && segEntry.title && Array.isArray(segEntry.title.words)) ? segEntry.title.words : null;
+        renderTitleGlyphs(titleLabel, displayTitle, segTitleWords);
+        titleLabel.classList.toggle('segmented-active', segmentLevel > 0);
+      }
+
+      renderAuthorBadge(story);
+
+      const crumbEl = document.getElementById('story-volume-crumb');
+      if (crumbEl) {
+        crumbEl.textContent = story.v || '经典篇目';
+      }
+      const progressFill = document.getElementById('reading-progress-fill');
+      if (progressFill) {
+        progressFill.style.transform = 'scaleX(0)';
+      }
+
+      const NURSERY_RHYME_IDS = new Set([
+        'pep-g1-001', 'pep-g1-002', 'pep-g1-003', 'school-15', 'school-17',
+        'pep-g1-018', 'pep-g1-019', 'pep-g1-020', 'pep-g1-021', 'pep-g1-013',
+        'pep-g1-024', 'pep-g1-036', 'pep-g1-046', 'pep-g1-048', 'pep-g1-052',
+        'pep-g1-054', 'school-22', 'pep-g2-006', 'pep-g2-007', 'pep-g2-008',
+        'pep-g2-040', 'pep-g2-047', 'pep-g2-056', 'pep-g2-063', 'pep-g3-009',
+        'pep-g4-004'
+      ]);
+      const SENTENCE_TERMINAL_RE = /[。！？!?…][”’」』）)]*$/;
+
+      function isPoemStoryMeta(story) {
+        if (!story) return false;
+        const cat = story.c || '';
+        return cat === 'poem' || cat === 'tang' || cat === 'song' || cat === 'shijing';
+      }
+
+      function isSentenceLineStoryMeta(story) {
+        if (!story) return false;
+        const cat = story.c || '';
+        if (isPoemStoryMeta(story) || cat === 'guwen' || cat === 'mengxue') return true;
+        if (story.id && NURSERY_RHYME_IDS.has(story.id)) return true;
+        return /(?:儿歌|童谣)$/.test(story.t || '');
+      }
+
+      const isPoemStory = isPoemStoryMeta(story);
+      const isSentenceLineStory = isSentenceLineStoryMeta(story);
+      const container = document.getElementById('story-content');
+      if (!container) return;
+
+      const storyFragment = document.createDocumentFragment();
+      container.classList.toggle('is-poem-story', isPoemStory);
+      container.classList.toggle('is-sentence-line-story', isSentenceLineStory);
+      container.classList.toggle('segmented-active', segmentLevel > 0);
+      container.classList.toggle('hide-pinyin', !isPinyinVisible);
+      container.classList.toggle('radical-active', isRadicalActive);
+
+      if (segEntry && Array.isArray(segEntry.paragraphs) && segEntry.paragraphs.length > 0) {
+        const hasAuthorSentence = !!(segEntry.author && Array.isArray(segEntry.author.words) && segEntry.author.words.length > 0);
+        let globalSentenceIndex = hasAuthorSentence ? 2 : 1;
+
+        for (let pIdx = 0; pIdx < segEntry.paragraphs.length; pIdx++) {
+          const pObj = segEntry.paragraphs[pIdx];
+          const isSubheading = pObj.role === 'subheading';
+          const p = createParagraphElement(pIdx + 1);
+          if (isSubheading) {
+            p.classList.add('story-subheading');
+          }
+          const sents = Array.isArray(pObj.sentences) ? pObj.sentences : [];
+          let currentLineWrap = null;
+
+          for (let j = 0; j < sents.length; j++) {
+            const words = Array.isArray(sents[j].words) ? sents[j].words : [];
+            if (words.length === 0) continue;
+
+            const sentenceSpan = document.createElement('span');
+            setupSentenceUnit(sentenceSpan, globalSentenceIndex);
+
+            const chunks = words.map(parseSegWordToChunk);
+            for (let cIdx = 0; cIdx < chunks.length; cIdx++) {
+              sentenceSpan.appendChild(buildChunkWrapDOM(chunks[cIdx], cIdx, chunks));
+            }
+
+            if (isSentenceLineStory && !isSubheading) {
+              if (!currentLineWrap) {
+                currentLineWrap = document.createElement('span');
+                currentLineWrap.className = 'verse-line';
+              }
+              currentLineWrap.appendChild(sentenceSpan);
+              let lastWord = '';
+              for (let k = words.length - 1; k >= 0; k--) {
+                if (words[k]) {
+                  lastWord = String(words[k]).trim();
+                  if (lastWord) break;
+                }
+              }
+              if (SENTENCE_TERMINAL_RE.test(lastWord)) {
+                p.appendChild(currentLineWrap);
+                currentLineWrap = null;
+              }
+            } else {
+              p.appendChild(sentenceSpan);
+            }
+            globalSentenceIndex++;
+          }
+          if (currentLineWrap) {
+            p.appendChild(currentLineWrap);
+          }
+          if (!isSubheading && !isPoemStory) {
+            const firstUnit = p.querySelector('.punct-unit, .char-unit');
+            if (firstUnit && firstUnit.classList.contains('punct-compact-lead')) {
+              firstUnit.classList.add('is-para-lead-punct');
+            }
+          }
+          const pSents = p.querySelectorAll('.sentence-unit');
+          for (let k = 0; k + 1 < pSents.length; k++) {
+            const firstCg = pSents[k + 1].querySelector('.chunk-group');
+            if (firstCg && firstCg.classList.contains('has-leading-punct')) {
+              const cgs = pSents[k].querySelectorAll('.chunk-group');
+              if (cgs.length > 0) cgs[cgs.length - 1].classList.add('before-leading-punct');
+            }
+          }
+          storyFragment.appendChild(p);
+        }
+      } else {
+        // 兜底分支：若存在未写入 segments.js 的自定义课文，按段落与句读优雅渲染
+        const lines = String(story.x || '').split(/\n+/).map(l => l.trim()).filter(Boolean);
+        let globalSentenceIndex = 1;
+        lines.forEach((lineText, idx) => {
+          const p = createParagraphElement(idx + 1);
+          const rawTokens = lineText.split(/\s+/).filter(Boolean);
+          const chunks = rawTokens.map(parseSegWordToChunk);
+          let sentenceSpan = document.createElement('span');
+          setupSentenceUnit(sentenceSpan, globalSentenceIndex);
+          chunks.forEach((chunkObj, cIdx) => {
+            sentenceSpan.appendChild(buildChunkWrapDOM(chunkObj, cIdx, chunks));
+            const isEnd = isPoemStory
+              ? (chunkObj.trailingPunct && /[，。！？；]/.test(chunkObj.trailingPunct))
+              : (chunkObj.trailingPunct && /[。！？；…]+/.test(chunkObj.trailingPunct));
+            if (isEnd && cIdx < chunks.length - 1) {
+              if (isSentenceLineStory) {
+                const lineWrap = document.createElement('span');
+                lineWrap.className = 'verse-line';
+                lineWrap.appendChild(sentenceSpan);
+                p.appendChild(lineWrap);
+              } else {
+                p.appendChild(sentenceSpan);
+              }
+              globalSentenceIndex++;
+              sentenceSpan = document.createElement('span');
+              setupSentenceUnit(sentenceSpan, globalSentenceIndex);
+            }
+          });
+          if (sentenceSpan.firstChild) {
+            if (isSentenceLineStory) {
+              const lineWrap = document.createElement('span');
+              lineWrap.className = 'verse-line';
+              lineWrap.appendChild(sentenceSpan);
+              p.appendChild(lineWrap);
+            } else {
+              p.appendChild(sentenceSpan);
+            }
+            globalSentenceIndex++;
+          }
+          if (!isPoemStory) {
+            const firstUnit = p.querySelector('.punct-unit, .char-unit');
+            if (firstUnit && firstUnit.classList.contains('punct-compact-lead')) {
+              firstUnit.classList.add('is-para-lead-punct');
+            }
+          }
+          const pSents = p.querySelectorAll('.sentence-unit');
+          for (let k = 0; k + 1 < pSents.length; k++) {
+            const firstCg = pSents[k + 1].querySelector('.chunk-group');
+            if (firstCg && firstCg.classList.contains('has-leading-punct')) {
+              const cgs = pSents[k].querySelectorAll('.chunk-group');
+              if (cgs.length > 0) cgs[cgs.length - 1].classList.add('before-leading-punct');
+            }
+          }
+          storyFragment.appendChild(p);
+        });
+      }
+
+      container.innerHTML = '';
+      container.appendChild(storyFragment);
+
+      syncAudioUIForStory(story);
+
+      if (titleLabel) titleLabel.classList.remove('pinyin-anim-hidden');
+      container.classList.remove('pinyin-anim-hidden');
+
+      fitSentenceLinesTypography();
+      centerStoryContentOptically();
+    }
+
+    // 儿歌 / 古诗 / 文言文：自适应单句成行排版，短中句自动微调字号避免单行折断（下限 23px 保可读性）
+    function fitSentenceLinesTypography() {
+      const content = document.getElementById('story-content');
+      if (!content) return;
+      const BASE_FS = 32;
+      const MIN_FS = 23;
+      if (!content.classList.contains('is-sentence-line-story')) {
+        content.style.fontSize = BASE_FS + 'px';
+        return;
+      }
+
+      const wasSegmented = content.classList.contains('segmented-active');
+      if (!wasSegmented) content.classList.add('segmented-active');
+
+      content.style.fontSize = BASE_FS + 'px';
+      const colWidth = content.getBoundingClientRect().width;
+      if (!colWidth || colWidth <= 0) {
+        if (!wasSegmented) content.classList.remove('segmented-active');
+        return;
+      }
+
+      const allLines = content.querySelectorAll('.verse-line');
+      if (!allLines || allLines.length === 0) {
+        if (!wasSegmented) content.classList.remove('segmented-active');
+        return;
+      }
+      const sampleCount = Math.min(allLines.length, 40);
+
+      content.classList.add('measuring-verse-lines');
+      const widths = [];
+      for (let i = 0; i < sampleCount; i++) {
+        widths.push(allLines[i].getBoundingClientRect().width);
+      }
+      content.classList.remove('measuring-verse-lines');
+
+      const maxFittable = colWidth * (BASE_FS / MIN_FS);
+      let longestFittable = 0;
+      const fittableIndices = [];
+      for (let i = 0; i < sampleCount; i++) {
+        const w = widths[i];
+        if (w <= maxFittable) {
+          fittableIndices.push(i);
+          if (w > longestFittable) longestFittable = w;
+        }
+      }
+
+      if (longestFittable > colWidth) {
+        let targetFs = Math.max(MIN_FS, Math.floor(((colWidth - 2) / longestFittable) * BASE_FS * 2) / 2);
+        content.style.fontSize = targetFs + 'px';
+
+        content.classList.add('measuring-verse-lines');
+        let longestAfter = 0;
+        for (let k = 0; k < fittableIndices.length; k++) {
+          const w = allLines[fittableIndices[k]].getBoundingClientRect().width;
+          if (w > longestAfter) longestAfter = w;
+        }
+        content.classList.remove('measuring-verse-lines');
+
+        if (longestAfter > colWidth && targetFs > MIN_FS) {
+          targetFs = Math.max(MIN_FS, Math.floor(((colWidth - 2) / longestAfter) * targetFs * 2) / 2);
+          content.style.fontSize = targetFs + 'px';
+        }
+      }
+
+      if (!wasSegmented) content.classList.remove('segmented-active');
+    }
+
+    // 保持固定左栏边界，禁止横向偏移导致切换分词时整篇文章跳动
+    function centerStoryContentOptically() {
+      const content = document.getElementById('story-content');
+      if (content) {
+        content.style.setProperty('--story-optical-x', '0px');
+      }
+    }
+
+    let opticalCenterTimer = null;
+    function scheduleOpticalCenter(delay = 100) {
+      if (opticalCenterTimer) {
+        clearTimeout(opticalCenterTimer);
+      }
+      opticalCenterTimer = setTimeout(() => {
+        opticalCenterTimer = null;
+        fitSentenceLinesTypography();
+        centerStoryContentOptically();
+      }, delay);
+    }
+
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('resize', () => {
+        const rv = document.getElementById('reading-view');
+        if (rv && !rv.classList.contains('hidden')) {
+          scheduleOpticalCenter(100);
+        }
+      });
+    }
+
+    // 构造基线完美对齐的标点单元（带等高占位，与正文汉字基线绝对对齐，支持连续符号按类型独立渲染）
+    function createPunctUnit(pText) {
+      const pUnit = document.createElement('span');
+      pUnit.className = 'punct-unit';
+      if (/^[“‘（《「『【〔]/.test(String(pText || ''))) {
+        pUnit.classList.add('punct-compact-lead');
+      }
+      if (/[，。！？：；、”’）》」』】〕]$/.test(String(pText || ''))) {
+        pUnit.classList.add('punct-compact-trail');
+      }
+
+      const spacer = document.createElement('span');
+      spacer.className = 'pinyin-spacer';
+      spacer.textContent = '\u00A0';
+      pUnit.appendChild(spacer);
+
+      const glyph = document.createElement('span');
+      glyph.className = 'punct-glyph has-punct-sub';
+      if (pText.includes('：“') || pText.includes(':"')) {
+        glyph.classList.add('glyph-is-colon-quote');
+      }
+
+      const runs = String(pText).match(/([-—–―~～]+|[“”"‘’']+|[：:]+|[；;]+|[！!]+|[，]+|[。]+|[、]+|[？?]+|[^-—–―~～“”"‘’'：:；;！!，。、？?]+)/g) || [String(pText)];
+      for (let i = 0; i < runs.length; i++) {
+        const part = runs[i];
+        const sub = document.createElement('span');
+        sub.className = 'punct-sub';
+        if (/^[-—–―~～]+$/.test(part)) {
+          sub.classList.add('glyph-is-dash');
+        } else if (/^[“”"‘’']+$/.test(part)) {
+          sub.classList.add('glyph-is-quote');
+        } else if (/^[：:]+$/.test(part)) {
+          sub.classList.add('glyph-is-colon');
+        } else if (/^[；;]+$/.test(part)) {
+          sub.classList.add('glyph-is-semicolon');
+        } else if (/^[！!]+$/.test(part)) {
+          sub.classList.add('glyph-is-exclaim');
+        } else if (/^[、]+$/.test(part)) {
+          sub.classList.add('glyph-is-dunhao');
+        } else if (/^[。]+$/.test(part)) {
+          sub.classList.add('glyph-is-period');
+        } else if (/^[？?]+$/.test(part)) {
+          sub.classList.add('glyph-is-question');
+        } else if (/^[，]+$/.test(part)) {
+          sub.classList.add('glyph-is-comma');
+        } else {
+          sub.classList.add('glyph-is-default');
+        }
+        sub.textContent = part;
+        glyph.appendChild(sub);
+      }
+
+      pUnit.appendChild(glyph);
+      return pUnit;
+    }
+
+    function prevStory() {
+      const all = getFullCorpus();
+      if (!all.length) return;
+      currentStoryIndex = (currentStoryIndex - 1 + all.length) % all.length;
+      renderStoryDOM(all[currentStoryIndex]);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextStory() {
+      const all = getFullCorpus();
+      if (!all.length) return;
+      currentStoryIndex = (currentStoryIndex + 1) % all.length;
+      renderStoryDOM(all[currentStoryIndex]);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 5. 极简本地实时搜索（顶隅左侧滑出内联搜索条 + 繁简互通 + 键盘上下选篇）
+    // =========================================================================
+    let searchTimeout = null;
+    let lastSearchResults = [];
+    let activeSearchResultIdx = -1;
+
+    function buildSearchTerms(rawQuery) {
+      const qLower = (rawQuery || '').trim().toLowerCase();
+      if (!qLower) return [];
+      const qNoPunct = qLower.replace(/[《》“”"''「」『』〈〉]/g, '');
+      let qSimp = qLower;
+      let qSimpNoPunct = qNoPunct;
+
+      if (!openccConverter && typeof window !== 'undefined' && window.OpenCC && typeof window.OpenCC.Converter === 'function') {
+        try { openccConverter = window.OpenCC.Converter({ from: 't', to: 'cn' }); } catch (_) {}
+      }
+
+      if (openccConverter) {
+        try {
+          qSimp = openccConverter(qLower);
+          qSimpNoPunct = openccConverter(qNoPunct);
+        } catch (_) {}
+      } else if (HANZI_RE.test(qLower)) {
+        ensureOpenCCReady().then((conv) => {
+          if (!conv) return;
+          const topInput = document.getElementById('search-input');
+          if (topInput && topInput.value.trim().toLowerCase() === qLower) {
+            performLocalSearch(topInput.value.trim());
+          }
+          const libInput = document.getElementById('library-search-input');
+          if (libInput && libInput.value.trim().toLowerCase() === qLower) {
+            _executeLibrarySearch(libInput.value);
+          }
+        });
+      }
+
+      const termSet = new Set();
+      for (const tm of [qLower, qNoPunct, qSimp, qSimpNoPunct]) {
+        const clean = tm.replace(/\s+/g, '');
+        if (clean) termSet.add(clean);
+      }
+      return Array.from(termSet);
+    }
+
+    function mountInlineSearch(targetView) {
+      const wrap = document.getElementById('inline-search-wrap');
+      if (!wrap) return;
+      const isReading = targetView === 'reading';
+      const targetGroup = document.getElementById(isReading ? 'reading-orb-group' : 'welcome-orb-group');
+      const anchorBtn = document.getElementById(isReading ? 'theme-toggle-orb' : 'welcome-theme-btn');
+      if (targetGroup && wrap.parentElement !== targetGroup) {
+        if (anchorBtn && anchorBtn.parentElement === targetGroup) {
+          targetGroup.insertBefore(wrap, anchorBtn);
+        } else {
+          targetGroup.prepend(wrap);
+        }
+      }
+    }
+
+    function openSearchModal() {
+      const libModal = document.getElementById('library-modal');
+      if (libModal && !libModal.classList.contains('hidden')) {
+        closeLibraryModal();
+      }
+      const wrap = document.getElementById('inline-search-wrap');
+      const container = document.getElementById('search-container');
+      const toggleBtn = document.getElementById('search-toggle-btn');
+      if (!wrap) return;
+      wrap.classList.add('is-open');
+      if (container) container.classList.add('is-open');
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+      const input = document.getElementById('search-input');
+      if (input) {
+        input.focus();
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => input.focus());
+        }
+      }
+    }
+
+    function closeSearchModal() {
+      clearTimeout(searchTimeout);
+      lastSearchResults = [];
+      activeSearchResultIdx = -1;
+      const wrap = document.getElementById('inline-search-wrap');
+      const container = document.getElementById('search-container');
+      const toggleBtn = document.getElementById('search-toggle-btn');
+      if (wrap) wrap.classList.remove('is-open');
+      if (container) container.classList.remove('is-open');
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+      const dropdown = document.getElementById('search-dropdown');
+      if (dropdown) dropdown.classList.add('hidden');
+      const input = document.getElementById('search-input');
+      if (input) {
+        input.value = '';
+        input.blur();
+      }
+      const clearBtn = document.getElementById('search-clear-btn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+    }
+
+    function handleSearchOrbClick() {
+      const wrap = document.getElementById('inline-search-wrap');
+      if (!wrap || !wrap.classList.contains('is-open')) {
+        openSearchModal();
+        return;
+      }
+      const input = document.getElementById('search-input');
+      if (input && input.value.trim()) {
+        executeSearch();
+      } else {
+        closeSearchModal();
+      }
+    }
+
+    function handleSearchInput(keyword) {
+      clearTimeout(searchTimeout);
+      const q = keyword.trim();
+      const dropdown = document.getElementById('search-dropdown');
+      const clearBtn = document.getElementById('search-clear-btn');
+
+      if (!q) {
+        lastSearchResults = [];
+        activeSearchResultIdx = -1;
+        if (dropdown) dropdown.classList.add('hidden');
+        if (clearBtn) clearBtn.classList.add('hidden');
+        return;
+      }
+      if (clearBtn) clearBtn.classList.remove('hidden');
+
+      searchTimeout = setTimeout(() => {
+        performLocalSearch(q);
+      }, 120);
+    }
+
+    function updateSearchKbdSelection() {
+      const list = document.getElementById('search-results-list');
+      if (!list) return;
+      const items = list.children;
+      for (let i = 0; i < items.length; i++) {
+        const isActive = i === activeSearchResultIdx;
+        items[i].classList.toggle('is-kbd-active', isActive);
+        if (isActive && typeof items[i].scrollIntoView === 'function') {
+          items[i].scrollIntoView({ block: 'nearest' });
+        }
+      }
+    }
+
+    function handleSearchKeydown(event) {
+      const key = event.key;
+      if (key === 'ArrowDown' || key === 'ArrowUp') {
+        const dropdown = document.getElementById('search-dropdown');
+        if (!dropdown || dropdown.classList.contains('hidden') || lastSearchResults.length === 0) return;
+        event.preventDefault();
+        if (key === 'ArrowDown') {
+          activeSearchResultIdx = (activeSearchResultIdx + 1) % lastSearchResults.length;
+        } else {
+          activeSearchResultIdx = activeSearchResultIdx <= 0 ? lastSearchResults.length - 1 : activeSearchResultIdx - 1;
+        }
+        updateSearchKbdSelection();
+        return;
+      }
+      if (key === 'Enter') {
+        event.preventDefault();
+        if (activeSearchResultIdx >= 0 && lastSearchResults[activeSearchResultIdx]) {
+          renderStoryDOM(lastSearchResults[activeSearchResultIdx]);
+          closeSearchModal();
+        } else {
+          executeSearch();
+        }
+      }
+    }
+
+    function clearSearch() {
+      lastSearchResults = [];
+      activeSearchResultIdx = -1;
+      const input = document.getElementById('search-input');
+      if (input) input.value = '';
+      const dropdown = document.getElementById('search-dropdown');
+      if (dropdown) dropdown.classList.add('hidden');
+      const clearBtn = document.getElementById('search-clear-btn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      if (input) input.focus();
+    }
+
+    function performLocalSearch(q) {
+      const corpus = getFullCorpus();
+      const qLower = q.toLowerCase();
+      const cleanTerms = buildSearchTerms(q);
+      if (cleanTerms.length === 0) {
+        renderSearchResults([], q);
+        return [];
+      }
+
+      const exactTitle = [];
+      const titleMatches = [];
+      const authorMatches = [];
+      const volumeMatches = [];
+      const contentMatches = [];
+      const matchedSet = new Set();
+
+      for (let i = 0; i < corpus.length; i++) {
+        const s = corpus[i];
+        if (!s) continue;
+        const t = s._tLower || (s._tLower = (s.t || '').toLowerCase());
+        const tClean = s._tClean || (s._tClean = t.replace(/\s+/g, ''));
+        const aClean = s._aClean || (s._aClean = (s.a || '').replace(/\s+/g, '').toLowerCase());
+        const vClean = s._vClean || (s._vClean = (s.v || '').replace(/\s+/g, '').toLowerCase());
+
+        if (t === qLower || cleanTerms.some(term => tClean === term)) {
+          exactTitle.push(s);
+          matchedSet.add(s);
+        } else if (cleanTerms.some(term => tClean.includes(term))) {
+          titleMatches.push(s);
+          matchedSet.add(s);
+        } else if (cleanTerms.some(term => aClean.includes(term))) {
+          authorMatches.push(s);
+          matchedSet.add(s);
+        } else if (cleanTerms.some(term => vClean.includes(term))) {
+          volumeMatches.push(s);
+          matchedSet.add(s);
+        }
+      }
+
+      if (matchedSet.size < 8) {
+        for (let i = 0; i < corpus.length; i++) {
+          const s = corpus[i];
+          if (!s || matchedSet.has(s)) continue;
+          const xClean = s._xClean || (s._xClean = (s.x || '').replace(/\s+/g, '').toLowerCase());
+          if (cleanTerms.some(term => xClean.includes(term))) {
+            contentMatches.push(s);
+            if (matchedSet.size + contentMatches.length >= 8) break;
+          }
+        }
+      }
+
+      const results = [...exactTitle, ...titleMatches, ...authorMatches, ...volumeMatches, ...contentMatches].slice(0, 8);
+      renderSearchResults(results, q);
+      return results;
+    }
+
+    function renderSearchResults(results, q) {
+      const dropdown = document.getElementById('search-dropdown');
+      const list = document.getElementById('search-results-list');
+      if (!dropdown || !list) return;
+
+      lastSearchResults = results;
+      activeSearchResultIdx = -1;
+      list.innerHTML = '';
+
+      if (results.length === 0) {
+        list.innerHTML = `
+          <div class="p-3 text-xs text-center" style="color: var(--muted-ink);">
+            未在书库中找到“${escapeHtml(q)}”
+          </div>
+        `;
+      } else {
+        const frag = document.createDocumentFragment();
+        results.forEach(s => {
+          const { title: cleanTitle, author: cleanAuthor } = extractTitleAndAuthor(s);
+          const item = document.createElement('div');
+          item.className = 'p-2.5 rounded-xl cursor-pointer transition-all flex items-center justify-between';
+          item.onclick = () => {
+            renderStoryDOM(s);
+            closeSearchModal();
+          };
+          item.innerHTML = `
+            <div class="pr-2">
+              <div class="text-sm font-medium" style="color: var(--glyph-color);">${escapeHtml(cleanTitle)}</div>
+              <div class="text-xs mt-0.5 line-clamp-1" style="color: var(--muted-ink);">${escapeHtml(cleanAuthor || '微笑伴读精选')} · ${escapeHtml((s.x || '').slice(0, 26).replace(/\n/g, ' '))}...</div>
+            </div>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full font-medium shrink-0" style="background: var(--accent-soft); color: var(--accent);">阅读</span>
+          `;
+          frag.appendChild(item);
+        });
+        list.appendChild(frag);
+      }
+
+      dropdown.classList.remove('hidden');
+    }
+
+    function executeSearch() {
+      const input = document.getElementById('search-input');
+      const q = input ? input.value.trim() : '';
+      if (!q) return;
+      const results = performLocalSearch(q);
+      if (results && results.length > 0) {
+        renderStoryDOM(results[0]);
+        closeSearchModal();
+      }
+    }
+
+    // =========================================================================
+    // 6. 书库抽屉（封面+标题纯净画廊展示，支持实时搜索与分类过滤）
+    // =========================================================================
+    let currentLibraryGrade = 'all';
+    let currentLibraryVolume = 'all';
+    let librarySearchQuery = '';
+    let librarySearchTimer = null;
+    let libraryRenderToken = 0;
+    let libraryRenderRaf = null;
+
+    function cancelLibraryRender() {
+      libraryRenderToken++;
+      if (libraryRenderRaf !== null && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(libraryRenderRaf);
+        libraryRenderRaf = null;
+      }
+    }
+
+    function openLibraryModal() {
+      const searchWrap = document.getElementById('inline-search-wrap');
+      if (searchWrap && searchWrap.classList.contains('is-open')) {
+        closeSearchModal();
+      }
+      const modal = document.getElementById('library-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (document.body) document.body.style.overflow = 'hidden';
+      clearLibrarySearch(false);
+      currentLibraryGrade = 'all';
+      currentLibraryVolume = 'all';
+      updateGradeVolumePills();
+      renderLibraryItems();
+    }
+
+    function closeLibraryModal() {
+      cancelLibraryRender();
+      const modal = document.getElementById('library-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      const list = document.getElementById('library-list');
+      if (list) list.innerHTML = '';
+      if (document.body) document.body.style.overflow = '';
+    }
+
+    function searchLibrary(query) {
+      clearTimeout(librarySearchTimer);
+      librarySearchTimer = setTimeout(() => {
+        _executeLibrarySearch(query);
+      }, 100);
+    }
+
+    function _executeLibrarySearch(query) {
+      librarySearchQuery = (query || '').trim().toLowerCase();
+      const clearBtn = document.getElementById('library-search-clear-btn');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !librarySearchQuery);
+      }
+      renderLibraryItems();
+    }
+
+    function clearLibrarySearch(shouldRender = true) {
+      clearTimeout(librarySearchTimer);
+      const inp = document.getElementById('library-search-input');
+      if (inp) inp.value = '';
+      librarySearchQuery = '';
+      const clearBtn = document.getElementById('library-search-clear-btn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      if (shouldRender) renderLibraryItems();
+    }
+
+    function setLibraryGrade(grade, shouldRender = true) {
+      currentLibraryGrade = grade || 'g1';
+      updateGradeVolumePills();
+      if (shouldRender) renderLibraryItems();
+    }
+
+    function setLibraryVolume(vol, shouldRender = true) {
+      currentLibraryVolume = vol || '上册';
+      updateGradeVolumePills();
+      if (shouldRender) renderLibraryItems();
+    }
+
+    function updateGradeVolumePills() {
+      document.querySelectorAll('.grade-pill').forEach(p => {
+        p.classList.toggle('is-selected', p.getAttribute('data-grade') === currentLibraryGrade);
+      });
+      document.querySelectorAll('.vol-pill').forEach(p => {
+        p.classList.toggle('is-selected', p.getAttribute('data-vol') === currentLibraryVolume);
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getBookCoverHtml(story) {
+      if (!story) return '';
+      const safeTitle = escapeHtml(extractTitleAndAuthor(story).title || story.t || '');
+      if (story.cover && typeof story.cover === 'string') {
+        const cov = story.cover.trim();
+        if (cov.startsWith('<svg')) return cov;
+        return `<img src="${escapeHtml(cov)}" alt="${safeTitle}" loading="lazy" decoding="async" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden');" class="w-full h-full object-cover rounded-xl select-none" /><div class="lib-cover-fallback hidden w-full h-full flex items-center justify-center text-center font-kaiti text-sm">${safeTitle}</div>`;
+      }
+      return `<div class="lib-cover-fallback w-full h-full flex items-center justify-center text-center font-kaiti text-sm">${safeTitle}</div>`;
+    }
+
+    function createLibraryCardNode(s) {
+      const { title: cardTitle, author: cardAuthor } = extractTitleAndAuthor(s);
+      const card = document.createElement('div');
+      card.className = 'lib-card group flex flex-col items-center cursor-pointer p-2';
+      card.setAttribute('data-vol', s.v || '');
+      if (s.id) card.setAttribute('data-story-id', s.id);
+      card.innerHTML = `
+        <div class="lib-card-cover w-full aspect-[3/4] rounded-xl overflow-hidden relative flex items-center justify-center">
+          ${getBookCoverHtml(s)}
+        </div>
+        <h4 class="mt-2 text-xs sm:text-sm font-medium text-center leading-normal pt-0.5 line-clamp-1 w-full px-1" style="color: var(--glyph-color);">${escapeHtml(cardTitle)}</h4>
+        <p class="text-[11px] text-center truncate w-full px-1 mt-0.5 leading-normal line-clamp-1" style="color: var(--muted-ink);">${escapeHtml(cardAuthor || s.v || '统编教材')}</p>
+      `;
+      return card;
+    }
+
+    function renderLibraryItems() {
+      const corpus = getFullCorpus();
+      const list = document.getElementById('library-list');
+      if (!list) return;
+
+      cancelLibraryRender();
+      const token = libraryRenderToken;
+
+      let filtered = corpus;
+
+      if (!librarySearchQuery) {
+        if (currentLibraryGrade && currentLibraryGrade !== 'all') {
+          filtered = filtered.filter(s => s.g === currentLibraryGrade);
+        }
+        if (currentLibraryVolume && currentLibraryVolume !== 'all') {
+          filtered = filtered.filter(s => (s.v || '').includes(currentLibraryVolume));
+        }
+      } else {
+        const cleanTerms = buildSearchTerms(librarySearchQuery);
+        if (cleanTerms.length > 0) {
+          filtered = filtered.filter(s => {
+            const tClean = s._tClean || (s._tClean = (s.t || '').replace(/\s+/g, '').toLowerCase());
+            const aClean = s._aClean || (s._aClean = (s.a || '').replace(/\s+/g, '').toLowerCase());
+            const vClean = s._vClean || (s._vClean = (s.v || '').replace(/\s+/g, '').toLowerCase());
+            if (cleanTerms.some(term => tClean.includes(term) || aClean.includes(term) || vClean.includes(term))) {
+              return true;
+            }
+            const xClean = s._xClean || (s._xClean = (s.x || '').replace(/\s+/g, '').toLowerCase());
+            return cleanTerms.some(term => xClean.includes(term));
+          });
+        }
+      }
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="col-span-full py-12 flex flex-col items-center justify-center space-y-2" style="color: var(--muted-ink);">
+            <svg class="w-10 h-10 stroke-current" style="opacity: 0.45;" fill="none" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <p class="text-xs font-medium">未找到匹配的课文篇目</p>
+          </div>
+        `;
+        return;
+      }
+
+      const INITIAL_BATCH = 40;
+      const NEXT_BATCH = 80;
+      const firstEnd = Math.min(INITIAL_BATCH, filtered.length);
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < firstEnd; i++) {
+        fragment.appendChild(createLibraryCardNode(filtered[i]));
+      }
+      list.innerHTML = '';
+      list.appendChild(fragment);
+
+      if (firstEnd < filtered.length) {
+        let cursor = firstEnd;
+        const appendNextBatch = () => {
+          libraryRenderRaf = null;
+          if (token !== libraryRenderToken) return;
+          const end = Math.min(cursor + NEXT_BATCH, filtered.length);
+          const batchFrag = document.createDocumentFragment();
+          for (let i = cursor; i < end; i++) {
+            batchFrag.appendChild(createLibraryCardNode(filtered[i]));
+          }
+          list.appendChild(batchFrag);
+          cursor = end;
+          if (cursor < filtered.length) {
+            if (typeof requestAnimationFrame === 'function') {
+              libraryRenderRaf = requestAnimationFrame(appendNextBatch);
+            } else {
+              setTimeout(appendNextBatch, 16);
+            }
+          }
+        };
+        if (typeof requestAnimationFrame === 'function') {
+          libraryRenderRaf = requestAnimationFrame(appendNextBatch);
+        } else {
+          setTimeout(appendNextBatch, 16);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. 阅读助手交互工具 (偏旁 / 分词 / 拼音)
+    // =========================================================================
+    let isRadicalActive = false;
+    function applyRadicalUIState(active) {
+      isRadicalActive = !!active;
+      const content = document.getElementById('story-content');
+      const titleLabel = document.getElementById('story-title-label');
+      const btn = document.getElementById('radical-btn');
+      if (content) content.classList.toggle('radical-active', isRadicalActive);
+      if (titleLabel) titleLabel.classList.toggle('radical-active', isRadicalActive);
+      if (document.body) document.body.classList.toggle('radical-active', isRadicalActive);
+      if (btn) {
+        btn.classList.toggle('is-active', isRadicalActive);
+        btn.setAttribute('aria-pressed', isRadicalActive ? 'true' : 'false');
+      }
+    }
+
+    function toggleRadicalHighlight() {
+      applyRadicalUIState(!isRadicalActive);
+      storageSet('starread_radical', isRadicalActive ? 'true' : 'false');
+    }
+
+    let segmentLevel = 1; // 0 = 关闭分词, 1 = 开启分词
+    function applySegmentUIState(level) {
+      segmentLevel = level > 0 ? 1 : 0;
+      const active = segmentLevel === 1;
+      const contentEl = document.getElementById('story-content');
+      const titleLabel = document.getElementById('story-title-label');
+      const btn = document.getElementById('segment-btn');
+      if (contentEl) contentEl.classList.toggle('segmented-active', active);
+      if (titleLabel) titleLabel.classList.toggle('segmented-active', active);
+      if (document.body) document.body.classList.toggle('segmented-active', active);
+      if (btn) {
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+    }
+
+    function toggleWordSegmentation() {
+      const contentEl = document.getElementById('story-content');
+      const paraEls = contentEl ? contentEl.children : [];
+      const vh = (typeof window !== 'undefined' && window.innerHeight) ? window.innerHeight : 900;
+
+      // 先按段落粗筛，仅对视口附近段落内词群测量并执行 FLIP 动画
+      const chunks = [];
+      const firstRects = [];
+      let anchorEl = null;
+      let anchorTopBefore = 0;
+      for (let pIdx = 0; pIdx < paraEls.length; pIdx++) {
+        const pEl = paraEls[pIdx];
+        const pRect = pEl.getBoundingClientRect();
+        if (!anchorEl && pRect.width > 0 && pRect.bottom > 80 && pRect.top < vh) {
+          anchorEl = pEl;
+          anchorTopBefore = pRect.top;
+        }
+        if (pEl.classList && pEl.classList.contains('story-subheading')) continue;
+        if (pRect.width <= 0 || pRect.bottom < -120 || pRect.top > vh + 120) continue;
+        const pChunks = pEl.querySelectorAll('.chunk-group');
+        for (let i = 0; i < pChunks.length; i++) {
+          const cg = pChunks[i];
+          const rect = cg.getBoundingClientRect();
+          if (rect.width > 0 && rect.bottom >= -120 && rect.top <= vh + 120) {
+            chunks.push(cg);
+            firstRects.push(rect);
+          }
+        }
+      }
+
+      cancelSegFlip();
+      if (opticalCenterTimer) {
+        clearTimeout(opticalCenterTimer);
+        opticalCenterTimer = null;
+      }
+      for (let i = 0; i < chunks.length; i++) {
+        const cg = chunks[i];
+        if (cg.style) {
+          cg.style.transition = 'none';
+          cg.style.transform = '';
+        }
+      }
+
+      applySegmentUIState(segmentLevel === 1 ? 0 : 1);
+      storageSet('starread_segment', String(segmentLevel));
+      if (anchorEl && typeof window !== 'undefined' && window.scrollY > 0) {
+        const deltaY = anchorEl.getBoundingClientRect().top - anchorTopBefore;
+        if (Math.abs(deltaY) > 0.5) {
+          window.scrollBy(0, deltaY);
+        }
+      }
+
+      const prefersReducedMotion = typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (chunks.length > 0 && !prefersReducedMotion) {
+        const moved = [];
+        for (let i = 0; i < chunks.length; i++) {
+          const cg = chunks[i];
+          const first = firstRects[i];
+          const last = cg.getBoundingClientRect();
+          if (first.width === 0 || last.width === 0) continue;
+          const dx = first.left - last.left;
+          const dy = first.top - last.top;
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+            moved.push({ cg, dx, dy });
+          }
+        }
+
+        if (moved.length > 0) {
+          for (let i = 0; i < moved.length; i++) {
+            const { cg, dx, dy } = moved[i];
+            cg.style.transition = 'none';
+            cg.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
+          }
+          if (contentEl) void contentEl.offsetHeight;
+
+          isSegFlipRunning = true;
+          for (let i = 0; i < moved.length; i++) {
+            const { cg } = moved[i];
+            cg.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
+            cg.style.transform = 'translate3d(0, 0, 0)';
+          }
+
+          const cleanupMoved = () => {
+            for (let i = 0; i < moved.length; i++) {
+              const { cg } = moved[i];
+              if (cg && cg.style) {
+                cg.style.transform = '';
+                cg.style.transition = '';
+              }
+            }
+          };
+          segFlipCancelFn = cleanupMoved;
+          segFlipTimer = setTimeout(() => {
+            segFlipTimer = null;
+            segFlipCancelFn = null;
+            isSegFlipRunning = false;
+            cleanupMoved();
+          }, 400);
+        } else {
+          for (let i = 0; i < chunks.length; i++) {
+            if (chunks[i].style) chunks[i].style.transition = '';
+          }
+        }
+      } else {
+        for (let i = 0; i < chunks.length; i++) {
+          if (chunks[i].style) chunks[i].style.transition = '';
+        }
+      }
+    }
+
+    let isPinyinVisible = true;
+    function applyPinyinUIImmediate(visible) {
+      isPinyinVisible = !!visible;
+      const content = document.getElementById('story-content');
+      const titleLabel = document.getElementById('story-title-label');
+      const btn = document.getElementById('pinyin-toggle-btn');
+      if (content) {
+        content.classList.remove('pinyin-anim-hidden');
+        content.classList.toggle('hide-pinyin', !isPinyinVisible);
+      }
+      if (titleLabel) {
+        titleLabel.classList.remove('pinyin-anim-hidden');
+        titleLabel.classList.toggle('hide-pinyin', !isPinyinVisible);
+      }
+      if (btn) {
+        btn.classList.toggle('is-active', isPinyinVisible);
+        btn.setAttribute('aria-pressed', isPinyinVisible ? 'true' : 'false');
+      }
+    }
+
+    function togglePinyinDisplay() {
+      isPinyinVisible = !isPinyinVisible;
+      storageSet('starread_pinyin', isPinyinVisible ? 'true' : 'false');
+      const content = document.getElementById('story-content');
+      const titleLabel = document.getElementById('story-title-label');
+      const btn = document.getElementById('pinyin-toggle-btn');
+
+      cancelPinyinAnim();
+
+      if (isPinyinVisible) {
+        if (content) {
+          content.classList.add('pinyin-anim-hidden');
+          content.classList.remove('hide-pinyin');
+        }
+        if (titleLabel) {
+          titleLabel.classList.add('pinyin-anim-hidden');
+          titleLabel.classList.remove('hide-pinyin');
+        }
+        if (content) void content.offsetWidth;
+        let revealed = false;
+        const reveal = () => {
+          if (revealed) return;
+          revealed = true;
+          cancelPinyinAnim();
+          if (!isPinyinVisible) return;
+          if (content) content.classList.remove('pinyin-anim-hidden');
+          if (titleLabel) titleLabel.classList.remove('pinyin-anim-hidden');
+        };
+        if (typeof requestAnimationFrame === 'function') {
+          pinyinRafId = requestAnimationFrame(() => {
+            pinyinRafId = requestAnimationFrame(reveal);
+          });
+          pinyinAnimTimer = setTimeout(reveal, 50);
+        } else {
+          reveal();
+        }
+      } else {
+        if (content) content.classList.add('pinyin-anim-hidden');
+        if (titleLabel) titleLabel.classList.add('pinyin-anim-hidden');
+        pinyinAnimTimer = setTimeout(() => {
+          pinyinAnimTimer = null;
+          if (isPinyinVisible) return;
+          if (content) {
+            content.classList.add('hide-pinyin');
+            content.classList.remove('pinyin-anim-hidden');
+          }
+          if (titleLabel) {
+            titleLabel.classList.add('hide-pinyin');
+            titleLabel.classList.remove('pinyin-anim-hidden');
+          }
+        }, 230);
+      }
+
+      if (btn) {
+        btn.classList.toggle('is-active', isPinyinVisible);
+        btn.setAttribute('aria-pressed', isPinyinVisible ? 'true' : 'false');
+      }
+    }
+
+    // =========================================================================
+    // 8. 明暗主题切换、欢迎主屏名句与随机漫步
+    // =========================================================================
+    let isCurrentDark = false;
+    let activeThemeTransition = null;
+
+    function toggleThemeMode() {
+      switchTheme(!isCurrentDark, true);
+    }
+
+    function applyThemeSync(dark) {
+      if (document.documentElement) {
+        document.documentElement.classList.toggle('dark', dark);
+      }
+
+      const sunSvg = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+      const moonSvg = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+
+      const orbWrap = document.getElementById('orb-icon-wrap');
+      const orbIcon = document.getElementById('orb-icon');
+      if (orbWrap && orbIcon) {
+        orbWrap.style.transform = dark ? 'rotate(180deg) scale(0.95)' : 'rotate(0deg) scale(1)';
+        orbIcon.innerHTML = dark ? sunSvg : moonSvg;
+      }
+      const welcomeThemeIcon = document.getElementById('welcome-theme-icon');
+      if (welcomeThemeIcon) {
+        welcomeThemeIcon.innerHTML = dark ? sunSvg : moonSvg;
+      }
+    }
+
+    function switchTheme(isDark, animate = true) {
+      isCurrentDark = !!isDark;
+      storageSet('starread_theme_dark', isCurrentDark ? 'true' : 'false');
+
+      const docEl = document.documentElement;
+      const prefersReducedMotion = typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (!animate || prefersReducedMotion) {
+        if (docEl) {
+          docEl.classList.add('theme-switching');
+          applyThemeSync(isCurrentDark);
+          void docEl.offsetHeight;
+          docEl.classList.remove('theme-switching');
+        } else {
+          applyThemeSync(isCurrentDark);
+        }
+        return;
+      }
+
+      if (typeof document.startViewTransition === 'function') {
+        if (activeThemeTransition) {
+          try { activeThemeTransition.skipTransition(); } catch (_) {}
+          activeThemeTransition = null;
+        }
+        if (docEl) docEl.classList.add('theme-switching');
+        const vt = document.startViewTransition(() => {
+          applyThemeSync(isCurrentDark);
+        });
+        activeThemeTransition = vt;
+        if (vt && vt.finished) {
+          vt.finished.catch(() => {}).finally(() => {
+            if (activeThemeTransition === vt) {
+              activeThemeTransition = null;
+              if (docEl) docEl.classList.remove('theme-switching');
+            }
+          });
+        }
+        return;
+      }
+
+      if (docEl) docEl.classList.add('theme-switching');
+      applyThemeSync(isCurrentDark);
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => {
+          if (docEl) docEl.classList.remove('theme-switching');
+        });
+      } else if (docEl) {
+        docEl.classList.remove('theme-switching');
+      }
+    }
+
+    const FALLBACK_QUOTE = {
+      hitokoto: '落霞与孤鹜齐飞，秋水共长天一色。',
+      from: '滕王阁序',
+      from_who: '唐 · 王勃'
+    };
+
+    function getQuotesPool() {
+      if (typeof window !== 'undefined' && Array.isArray(window.STARREAD_QUOTES) && window.STARREAD_QUOTES.length > 0) {
+        return window.STARREAD_QUOTES;
+      }
+      return [FALLBACK_QUOTE];
+    }
+
+    let currentQuoteIndex = 0;
+    let quoteFadeTimer = null;
+
+    function renderQuote(text, author, source) {
+      const textEl = document.getElementById('daily-quote-text');
+      const sourceEl = document.getElementById('daily-quote-source');
+      if (!textEl || !sourceEl) return;
+
+      const raw = (text || '').trim();
+      if (!raw) {
+        return renderQuote(FALLBACK_QUOTE.hitokoto, FALLBACK_QUOTE.from_who, FALLBACK_QUOTE.from);
+      }
+
+      const cleanText = raw.replace(/^[“"']+|[”"']+$/g, '');
+      textEl.textContent = `“${cleanText}”`;
+
+      let sourceBody = '';
+      const cleanAuthor = (author || '').trim();
+      const cleanSource = (source || '').trim();
+      if (cleanAuthor && cleanSource) {
+        sourceBody = (cleanAuthor === cleanSource) ? cleanAuthor : `${cleanAuthor}《${cleanSource}》`;
+      } else if (cleanAuthor) {
+        sourceBody = cleanAuthor;
+      } else if (cleanSource) {
+        sourceBody = `《${cleanSource}》`;
+      } else {
+        sourceBody = '名言警句';
+      }
+
+      sourceEl.innerHTML = `<span class="quote-dash-inline">——</span> ${escapeHtml(sourceBody)}`;
+    }
+
+    function fetchDailyQuote(animate = false) {
+      const textEl = document.getElementById('daily-quote-text');
+      const sourceEl = document.getElementById('daily-quote-source');
+      if (!textEl || !sourceEl) return;
+
+      const quotes = getQuotesPool();
+      let nextIndex = currentQuoteIndex;
+      if (quotes.length > 1) {
+        do {
+          nextIndex = Math.floor(Math.random() * quotes.length);
+        } while (nextIndex === currentQuoteIndex);
+      } else {
+        nextIndex = 0;
+      }
+      currentQuoteIndex = nextIndex;
+      const item = quotes[currentQuoteIndex] || FALLBACK_QUOTE;
+
+      if (!animate) {
+        renderQuote(item.hitokoto, item.from_who, item.from);
+        return;
+      }
+
+      if (quoteFadeTimer) {
+        clearTimeout(quoteFadeTimer);
+        quoteFadeTimer = null;
+      }
+
+      textEl.style.transition = 'opacity 0.1s ease';
+      sourceEl.style.transition = 'opacity 0.1s ease';
+      textEl.style.opacity = '0.15';
+      sourceEl.style.opacity = '0.15';
+
+      quoteFadeTimer = setTimeout(() => {
+        renderQuote(item.hitokoto, item.from_who, item.from);
+        textEl.style.opacity = '1';
+        sourceEl.style.opacity = '1';
+        quoteFadeTimer = null;
+      }, 100);
+    }
+
+    let progressRafPending = false;
+    function updateReadingProgress() {
+      const rv = document.getElementById('reading-view');
+      const fill = document.getElementById('reading-progress-fill');
+      if (!fill || !rv || rv.classList.contains('hidden')) return;
+      const docEl = document.documentElement;
+      const scrollTop = window.scrollY || (docEl ? docEl.scrollTop : 0) || 0;
+      const scrollHeight = (docEl ? docEl.scrollHeight : 0) - (window.innerHeight || 0);
+      const ratio = scrollHeight > 20 ? Math.min(1, Math.max(0, scrollTop / scrollHeight)) : 0;
+      fill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    }
+
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('scroll', () => {
+        if (progressRafPending) return;
+        progressRafPending = true;
+        const run = () => {
+          progressRafPending = false;
+          updateReadingProgress();
+        };
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(run);
+        } else {
+          run();
+        }
+      }, { passive: true });
+    }
+
+    function showWelcomeView() {
+      stopStoryAudio(true);
+      const welcomeView = document.getElementById('welcome-view');
+      const readingView = document.getElementById('reading-view');
+      const rail = document.getElementById('reading-rail');
+      const progTrack = document.getElementById('reading-progress-track');
+      if (welcomeView) {
+        welcomeView.classList.remove('hidden');
+        welcomeView.classList.add('flex');
+      }
+      if (readingView) {
+        readingView.classList.add('hidden');
+        readingView.classList.remove('flex');
+      }
+      if (rail) rail.classList.add('hidden');
+      if (progTrack) progTrack.classList.add('hidden');
+
+      closeSearchModal();
+      mountInlineSearch('welcome');
+      closeLibraryModal();
+
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function showReadingView() {
+      closeSearchModal();
+      mountInlineSearch('reading');
+      const welcomeView = document.getElementById('welcome-view');
+      const readingView = document.getElementById('reading-view');
+      const rail = document.getElementById('reading-rail');
+      const progTrack = document.getElementById('reading-progress-track');
+      if (welcomeView) {
+        welcomeView.classList.add('hidden');
+        welcomeView.classList.remove('flex');
+      }
+      if (readingView) {
+        readingView.classList.remove('hidden');
+        readingView.classList.add('flex');
+      }
+      if (rail) rail.classList.remove('hidden');
+      if (progTrack) progTrack.classList.remove('hidden');
+      updateReadingProgress();
+    }
+
+    function triggerRandomStory() {
+      const all = getFullCorpus();
+      if (!all || all.length === 0) return;
+      let randIdx = Math.floor(Math.random() * all.length);
+      if (all.length > 1 && randIdx === currentStoryIndex) {
+        randIdx = (randIdx + 1) % all.length;
+      }
+      renderStoryDOM(all[randIdx]);
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // =========================================================================
+    // 9. 本地高质量配音播放器（整篇朗读按钮 + 逐句点击精准停顿）
+    // =========================================================================
+    const storyAudioEl = (typeof Audio !== 'undefined') ? new Audio() : null;
+    if (storyAudioEl) {
+      storyAudioEl.preload = 'metadata';
+    }
+    let audioPlayMode = 'idle'; // 'idle' | 'full' | 'sentence'
+    let activeAudioSentenceIndex = -1;
+    let sentenceStopAt = 0;
+    let audioRafId = null;
+    let audioSeekToken = 0;
+    let awaitingAudioSeek = false;
+    let pendingSeekStart = 0;
+    let isAudioPlayingActive = false;
+
+    function resolveStoryAudioSrc(rawSrc) {
+      if (!rawSrc) return '';
+      if (/^https?:\/\//i.test(rawSrc)) return rawSrc;
+      const loc = (typeof window !== 'undefined' && window.location) ? window.location : null;
+      const protocol = loc ? loc.protocol : '';
+      const hostname = loc ? loc.hostname : '';
+      const isLocal = protocol === 'file:' || hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1' || hostname === '';
+      const cfg = (typeof window !== 'undefined' && window.STARREAD_CONFIG && typeof window.STARREAD_CONFIG === 'object')
+        ? window.STARREAD_CONFIG
+        : null;
+      const base = cfg && typeof cfg.audioBaseUrl === 'string' ? cfg.audioBaseUrl.trim().replace(/\/+$/, '') : '';
+      const preferRemoteOnLocal = !!(cfg && cfg.preferRemoteOnLocal);
+
+      if (isLocal && !preferRemoteOnLocal) {
+        return rawSrc;
+      }
+      if (base) {
+        const filename = rawSrc.split('/').pop();
+        return filename ? `${base}/${filename}` : rawSrc;
+      }
+      // 线上环境尚未配置远程音频地址时，隐藏朗读入口避免 404
+      return '';
+    }
+
+    function getStoryAudioInfo(story) {
+      if (!story || !story.id || typeof window === 'undefined') return null;
+      const manifest = window.STARREAD_AUDIO_MANIFEST;
+      if (!manifest || typeof manifest !== 'object') return null;
+      const info = manifest[story.id];
+      if (!info || !info.src || !Array.isArray(info.s) || info.s.length === 0) return null;
+      const resolvedSrc = resolveStoryAudioSrc(info.src);
+      if (!resolvedSrc) return null;
+      return Object.assign({}, info, { src: resolvedSrc });
+    }
+
+    function updateReadAloudButtonUI(isPlayingFull) {
+      const btn = document.getElementById('read-aloud-btn');
+      const label = document.getElementById('read-aloud-label');
+      const icon = document.getElementById('read-aloud-icon');
+      if (!btn || !label || !icon) return;
+      btn.classList.toggle('is-active', !!isPlayingFull);
+      btn.setAttribute('aria-pressed', isPlayingFull ? 'true' : 'false');
+      if (isPlayingFull) {
+        btn.title = '停止朗读';
+        label.textContent = '停止';
+        icon.innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2.2" fill="currentColor"></rect>';
+      } else {
+        btn.title = '从头朗读全文';
+        label.textContent = '朗读';
+        icon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
+      }
+    }
+
+    function setActiveReadingSentence(idx, autoScroll) {
+      if (activeAudioSentenceIndex === idx) return;
+      if (activeSentenceEl) {
+        activeSentenceEl.classList.remove('sentence-reading-active');
+        activeSentenceEl = null;
+      }
+      activeAudioSentenceIndex = idx;
+      if (idx < 0) return;
+
+      const target = sentenceElMap.get(idx) || (typeof document !== 'undefined' ? document.querySelector(`#reading-view .sentence-unit[data-sentence-index="${idx}"]`) : null);
+      if (!target) return;
+      target.classList.add('sentence-reading-active');
+      activeSentenceEl = target;
+
+      if (autoScroll && typeof target.getBoundingClientRect === 'function' && typeof window !== 'undefined') {
+        const rect = target.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        if (rect.top < 88 || rect.bottom > vh - 72) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    function cancelAudioLoop() {
+      if (audioRafId !== null && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(audioRafId);
+      }
+      audioRafId = null;
+    }
+
+    function stopStoryAudio(hideButton = false) {
+      audioSeekToken++;
+      awaitingAudioSeek = false;
+      isAudioPlayingActive = false;
+      cancelAudioLoop();
+      audioPlayMode = 'idle';
+      sentenceStopAt = 0;
+      if (storyAudioEl) {
+        try { storyAudioEl.pause(); } catch (_) {}
+      }
+      setActiveReadingSentence(-1, false);
+      updateReadAloudButtonUI(false);
+
+      if (hideButton) {
+        const btn = document.getElementById('read-aloud-btn');
+        if (btn) btn.classList.add('hidden');
+        const rv = document.getElementById('reading-view');
+        if (rv) rv.classList.remove('has-story-audio');
+      }
+    }
+
+    function syncAudioUIForStory(story) {
+      const btn = document.getElementById('read-aloud-btn');
+      const rv = document.getElementById('reading-view');
+      const info = getStoryAudioInfo(story);
+      if (!info) {
+        if (btn) btn.classList.add('hidden');
+        if (rv) rv.classList.remove('has-story-audio');
+        return;
+      }
+      if (rv) rv.classList.add('has-story-audio');
+      if (btn) btn.classList.remove('hidden');
+      updateReadAloudButtonUI(false);
+      if (storyAudioEl && storyAudioEl.dataset.storyId !== story.id) {
+        storyAudioEl.dataset.storyId = story.id;
+        storyAudioEl.src = info.src;
+        try { storyAudioEl.load(); } catch (_) {}
+      }
+    }
+
+    function seekAndPlayStoryAudio(startSec, onStarted) {
+      if (!storyAudioEl) return;
+      const token = ++audioSeekToken;
+      const target = Math.max(0, Number(startSec) || 0);
+      pendingSeekStart = target;
+      awaitingAudioSeek = true;
+      isAudioPlayingActive = false;
+
+      const beginPlay = () => {
+        if (token !== audioSeekToken) return;
+        try {
+          if (Math.abs((storyAudioEl.currentTime || 0) - target) > 0.025) {
+            storyAudioEl.currentTime = target;
+          } else {
+            awaitingAudioSeek = false;
+          }
+        } catch (_) {
+          awaitingAudioSeek = false;
+        }
+        const playPromise = storyAudioEl.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => {
+            if (token === audioSeekToken && audioPlayMode !== 'idle') {
+              isAudioPlayingActive = true;
+            }
+          }).catch((err) => {
+            if (token === audioSeekToken) {
+              console.warn('音频播放未能启动:', err);
+              stopStoryAudio(false);
+            }
+          });
+        } else {
+          isAudioPlayingActive = true;
+        }
+        if (typeof onStarted === 'function') onStarted();
+      };
+
+      if (storyAudioEl.readyState >= 1) {
+        beginPlay();
+      } else {
+        storyAudioEl.addEventListener('loadedmetadata', beginPlay, { once: true });
+        try { storyAudioEl.load(); } catch (_) {}
+      }
+    }
+
+    function findSentenceIndexForTime(spans, t) {
+      const n = spans.length;
+      if (n === 0) return -1;
+      let lo = 0;
+      let hi = n - 1;
+      let ans = n;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (t <= spans[mid][1] + 0.02) {
+          ans = mid;
+          hi = mid - 1;
+        } else {
+          lo = mid + 1;
+        }
+      }
+      if (ans < n) {
+        if (t >= spans[ans][0] - 0.04) return ans;
+        return ans > 0 ? ans - 1 : 0;
+      }
+      return n - 1;
+    }
+
+    function startAudioRafLoop() {
+      cancelAudioLoop();
+      const tick = () => {
+        if (!storyAudioEl || audioPlayMode === 'idle') return;
+        const info = getStoryAudioInfo(currentStory);
+        if (!info) {
+          stopStoryAudio(true);
+          return;
+        }
+        const curT = storyAudioEl.currentTime || 0;
+        if (awaitingAudioSeek && !storyAudioEl.seeking && Math.abs(curT - pendingSeekStart) <= 0.25) {
+          awaitingAudioSeek = false;
+        }
+
+        if (audioPlayMode === 'sentence') {
+          if (!awaitingAudioSeek && !storyAudioEl.seeking && curT >= sentenceStopAt - 0.012) {
+            stopStoryAudio(false);
+            return;
+          }
+        } else if (audioPlayMode === 'full') {
+          const hitIdx = findSentenceIndexForTime(info.s, curT);
+          if (hitIdx >= 0) {
+            setActiveReadingSentence(hitIdx, true);
+          }
+        }
+        if (typeof requestAnimationFrame === 'function') {
+          audioRafId = requestAnimationFrame(tick);
+        }
+      };
+      if (typeof requestAnimationFrame === 'function') {
+        audioRafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function toggleFullStoryAudio() {
+      const info = getStoryAudioInfo(currentStory);
+      if (!info || !storyAudioEl) return;
+      if (audioPlayMode !== 'idle') {
+        stopStoryAudio(false);
+        return;
+      }
+      audioPlayMode = 'full';
+      updateReadAloudButtonUI(true);
+      setActiveReadingSentence(0, false);
+      seekAndPlayStoryAudio(0, () => {
+        startAudioRafLoop();
+      });
+    }
+
+    function playSingleSentence(idx) {
+      const info = getStoryAudioInfo(currentStory);
+      if (!info || !storyAudioEl) return;
+      if (idx < 0 || idx >= info.s.length) return;
+      const span = info.s[idx];
+      if (!span) return;
+
+      stopStoryAudio(false);
+      audioPlayMode = 'sentence';
+      sentenceStopAt = Number(span[1]) || 0;
+      setActiveReadingSentence(idx, false);
+      seekAndPlayStoryAudio(Number(span[0]) || 0, () => {
+        startAudioRafLoop();
+      });
+    }
+
+    if (storyAudioEl) {
+      storyAudioEl.addEventListener('seeked', () => {
+        awaitingAudioSeek = false;
+      });
+      storyAudioEl.addEventListener('pause', () => {
+        if (audioPlayMode !== 'idle' && isAudioPlayingActive && !storyAudioEl.seeking && !storyAudioEl.ended) {
+          stopStoryAudio(false);
+        }
+      });
+      storyAudioEl.addEventListener('ended', () => {
+        if (audioPlayMode !== 'idle') {
+          stopStoryAudio(false);
+        }
+      });
+      storyAudioEl.addEventListener('error', () => {
+        if (audioPlayMode !== 'idle') {
+          stopStoryAudio(false);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 10. 启动、事件委托与全局初始化
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      const corpus = getFullCorpus();
+      if (corpus.length > 0 && !currentStory) {
+        currentStory = corpus[0];
+      }
+
+      // 恢复明暗主题（首屏无动画瞬时同步）
+      const savedThemeDark = storageGet('starread_theme_dark');
+      switchTheme(savedThemeDark === 'true', false);
+
+      // 恢复拼音、分词、偏旁阅读偏好
+      const savedPinyin = storageGet('starread_pinyin');
+      const savedSegment = storageGet('starread_segment');
+      const savedRadical = storageGet('starread_radical');
+      applyPinyinUIImmediate(savedPinyin !== 'false');
+      applySegmentUIState(savedSegment === '0' ? 0 : 1);
+      applyRadicalUIState(savedRadical === 'true');
+
+      // 欢迎主屏初始化
+      showWelcomeView();
+      fetchDailyQuote(false);
+
+      // 句级点击播放事件委托
+      const rv = document.getElementById('reading-view');
+      if (rv) {
+        rv.addEventListener('click', (e) => {
+          if (!rv.classList.contains('has-story-audio')) return;
+          const unit = e.target && typeof e.target.closest === 'function'
+            ? e.target.closest('.sentence-unit[data-sentence-index]')
+            : null;
+          if (!unit) return;
+          const idx = Number(unit.dataset.sentenceIndex);
+          if (!Number.isNaN(idx)) {
+            playSingleSentence(idx);
+          }
+        });
+      }
+
+      // 书库卡片点击事件委托
+      const libList = document.getElementById('library-list');
+      if (libList) {
+        libList.addEventListener('click', (e) => {
+          const card = e.target && typeof e.target.closest === 'function'
+            ? e.target.closest('.lib-card[data-story-id]')
+            : null;
+          if (!card) return;
+          const sid = card.getAttribute('data-story-id');
+          const { storyByIdMap } = ensureCorpusIndex();
+          const story = storyByIdMap.get(sid);
+          if (!story) return;
+          renderStoryDOM(story);
+          closeLibraryModal();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      // 空闲时后台静默预载分词、拼音与笔画矢量库
+      scheduleIdlePreload();
+    });
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('pointerdown', (e) => {
+        const searchWrap = document.getElementById('inline-search-wrap');
+        if (searchWrap && searchWrap.classList.contains('is-open')) {
+          if (!searchWrap.contains(e.target)) {
+            closeSearchModal();
+          }
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const searchWrap = document.getElementById('inline-search-wrap');
+          if (searchWrap && searchWrap.classList.contains('is-open')) {
+            closeSearchModal();
+            return;
+          }
+          const libraryModal = document.getElementById('library-modal');
+          if (libraryModal && !libraryModal.classList.contains('hidden')) {
+            closeLibraryModal();
+            return;
+          }
+          if (audioPlayMode !== 'idle') {
+            stopStoryAudio(false);
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

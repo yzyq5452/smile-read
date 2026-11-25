@@ -1,0 +1,43 @@
+{
+  "id": "pep-g4-035",
+  "volume": "四年级下册",
+  "slug": "4b",
+  "title": {
+    "words": ["宿", "新市", "徐公店"],
+    "tts": null
+  },
+  "author": {
+    "words": ["杨万里"],
+    "tts": null
+  },
+  "author_meta": "杨万里",
+  "source_text": "篱落疏疏一径深，树头新绿未成阴。\n儿童急走追黄蝶，飞入菜花无处寻。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["篱落", "疏疏", "一径", "深，"],
+          "tts": null
+        },
+        {
+          "words": ["树头", "新绿", "未", "成阴。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["儿童", "急走", "追", "黄蝶，"],
+          "tts": null
+        },
+        {
+          "words": ["飞入", "菜花", "无处", "寻。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

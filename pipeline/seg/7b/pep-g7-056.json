@@ -1,0 +1,70 @@
+{
+  "id": "pep-g7-056",
+  "volume": "七年级下册",
+  "slug": "7b",
+  "title": {
+    "words": [
+      "过",
+      "松源",
+      "晨炊",
+      "漆公店",
+      "（其五）"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "杨万里"
+    ],
+    "tts": null
+  },
+  "author_meta": "杨万里",
+  "source_text": "莫言下岭便无难，赚得行人错喜欢。\n政入万山围子里，一山放出一山拦。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "莫言",
+            "下岭",
+            "便",
+            "无难，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "赚得",
+            "行人",
+            "错",
+            "喜欢。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "政入",
+            "万山",
+            "围子里，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "一山",
+            "放出",
+            "一山",
+            "拦。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

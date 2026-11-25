@@ -1,0 +1,67 @@
+{
+  "id": "tang-79",
+  "volume": "七年级下册",
+  "slug": "7b",
+  "title": {
+    "words": [
+      "贾生"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "李商隐"
+    ],
+    "tts": null
+  },
+  "author_meta": "李商隐",
+  "source_text": "宣室求贤访逐臣，贾生才调更无伦。\n可怜夜半虚前席，不问苍生问鬼神。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "宣室",
+            "求贤",
+            "访",
+            "逐臣，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "贾生",
+            "才调",
+            "更",
+            "无伦。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "可怜",
+            "夜半",
+            "虚",
+            "前席，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "不问",
+            "苍生",
+            "问",
+            "鬼神。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

@@ -1,0 +1,43 @@
+{
+  "id": "poem-35",
+  "volume": "一年级下册",
+  "slug": "1b",
+  "title": {
+    "words": ["春晓"],
+    "tts": null
+  },
+  "author": {
+    "words": ["孟浩然"],
+    "tts": null
+  },
+  "author_meta": "孟浩然",
+  "source_text": "春眠不觉晓，处处闻啼鸟。\n夜来风雨声，花落知多少。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["春眠", "不觉晓，"],
+          "tts": null
+        },
+        {
+          "words": ["处处", "闻啼鸟。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["夜来", "风雨声，"],
+          "tts": null
+        },
+        {
+          "words": ["花落", "知多少。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

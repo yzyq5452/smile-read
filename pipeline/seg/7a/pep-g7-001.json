@@ -1,0 +1,149 @@
+{
+  "id": "pep-g7-001",
+  "volume": "七年级上册",
+  "slug": "7a",
+  "title": {
+    "words": [
+      "观沧海"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "曹操"
+    ],
+    "tts": null
+  },
+  "author_meta": "曹操",
+  "source_text": "东临碣石，以观沧海。\n水何澹澹，山岛竦峙。\n树木丛生，百草丰茂。\n秋风萧瑟，洪波涌起。\n日月之行，若出其中；\n星汉灿烂，若出其里。\n幸甚至哉，歌以咏志。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "东临",
+            "碣石，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "以观",
+            "沧海。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "水何",
+            "澹澹，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "山岛",
+            "竦峙。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "树木",
+            "丛生，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "百草",
+            "丰茂。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "秋风",
+            "萧瑟，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "洪波",
+            "涌起。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "日月",
+            "之行，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "若出",
+            "其中；"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "星汉",
+            "灿烂，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "若出",
+            "其里。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "幸甚",
+            "至哉，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "歌以",
+            "咏志。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

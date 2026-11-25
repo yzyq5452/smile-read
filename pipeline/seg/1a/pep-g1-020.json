@@ -1,0 +1,35 @@
+{
+  "id": "pep-g1-020",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["影子"],
+    "tts": null
+  },
+  "author": {
+    "words": ["林焕彰"],
+    "tts": null
+  },
+  "author_meta": "林焕彰",
+  "source_text": "影子在前，影子在后，影子常常跟着我，就像一条小黑狗。\n影子在左，影子在右，影子常常陪着我，它是我的好朋友。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["影子", "在前，", "影子", "在后，", "影子", "常常", "跟着", "我，", "就像", "一条", "小黑狗。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["影子", "在左，", "影子", "在右，", "影子", "常常", "陪着", "我，", "它", "是", "我的", "好朋友。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

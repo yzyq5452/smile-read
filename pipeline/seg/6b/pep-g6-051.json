@@ -1,0 +1,47 @@
+{
+  "id": "pep-g6-051",
+  "volume": "六年级下册",
+  "slug": "6b",
+  "title": {
+    "words": ["卜算子·", "送", "鲍浩然", "之", "浙东"],
+    "tts": null
+  },
+  "author": {
+    "words": ["王观"],
+    "tts": null
+  },
+  "author_meta": "王观",
+  "source_text": "水是眼波横，山是眉峰聚。欲问行人去那边？眉眼盈盈处。\n才始送春归，又送君归去。若到江南赶上春，千万和春住。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["水是", "眼波横，", "山是", "眉峰聚。"],
+          "tts": null
+        },
+        {
+          "words": ["欲问", "行人", "去", "那边？"],
+          "tts": null
+        },
+        {
+          "words": ["眉眼", "盈盈处。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["才始", "送春归，", "又送", "君", "归去。"],
+          "tts": null
+        },
+        {
+          "words": ["若到", "江南", "赶上春，", "千万", "和春住。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

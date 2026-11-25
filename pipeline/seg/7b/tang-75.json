@@ -1,0 +1,64 @@
+{
+  "id": "tang-75",
+  "volume": "七年级下册",
+  "slug": "7b",
+  "title": {
+    "words": [
+      "逢",
+      "入京使"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "岑参"
+    ],
+    "tts": null
+  },
+  "author_meta": "岑参",
+  "source_text": "故园东望路漫漫，双袖龙钟泪不干。\n马上相逢无纸笔，凭君传语报平安。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "故园",
+            "东望",
+            "路漫漫，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "双袖",
+            "龙钟",
+            "泪不干。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "马上",
+            "相逢",
+            "无纸笔，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "凭君",
+            "传语",
+            "报平安。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

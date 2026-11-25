@@ -1,0 +1,107 @@
+{
+  "id": "pep-g9-055",
+  "volume": "九年级下册",
+  "slug": "9b",
+  "title": {
+    "words": [
+      "统一"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "聂鲁达"
+    ],
+    "tts": null
+  },
+  "author_meta": "聂鲁达",
+  "source_text": "所有的叶是这一片，\n所有的花是这一朵，\n繁多是个谎言。\n因为一切果实并无差异，\n所有树木无非一棵，\n整片大地是一朵花。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "所有",
+            "的",
+            "叶",
+            "是",
+            "这",
+            "一片，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "所有",
+            "的",
+            "花",
+            "是",
+            "这",
+            "一朵，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "繁多",
+            "是",
+            "个",
+            "谎言。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "因为",
+            "一切",
+            "果实",
+            "并无",
+            "差异，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "所有",
+            "树木",
+            "无非",
+            "一棵，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "整片",
+            "大地",
+            "是",
+            "一朵",
+            "花。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

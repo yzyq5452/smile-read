@@ -1,0 +1,43 @@
+{
+  "id": "pep-g2-013",
+  "volume": "二年级上册",
+  "slug": "2a",
+  "title": {
+    "words": ["小儿", "垂钓"],
+    "tts": null
+  },
+  "author": {
+    "words": ["胡令能"],
+    "tts": null
+  },
+  "author_meta": "胡令能",
+  "source_text": "蓬头稚子学垂纶，侧坐莓苔草映身。\n路人借问遥招手，怕得鱼惊不应人。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["蓬头", "稚子", "学", "垂纶，"],
+          "tts": null
+        },
+        {
+          "words": ["侧坐", "莓苔", "草", "映身。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["路人", "借问", "遥", "招手，"],
+          "tts": null
+        },
+        {
+          "words": ["怕得", "鱼惊", "不", "应人。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

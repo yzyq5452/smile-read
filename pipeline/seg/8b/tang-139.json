@@ -1,0 +1,84 @@
+{
+  "id": "tang-139",
+  "volume": "八年级下册",
+  "slug": "8b",
+  "title": {
+    "words": [
+      "送",
+      "友人"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "李白"
+    ],
+    "tts": null
+  },
+  "author_meta": "李白",
+  "source_text": "青山横北郭，白水绕东城。\n此地一为别，孤蓬万里征。\n浮云游子意，落日故人情。\n挥手自兹去，萧萧班马鸣。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "青山",
+            "横",
+            "北郭，",
+            "白水",
+            "绕",
+            "东城。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "此地",
+            "一",
+            "为别，",
+            "孤蓬",
+            "万里",
+            "征。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "浮云",
+            "游子",
+            "意，",
+            "落日",
+            "故人",
+            "情。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "挥手",
+            "自兹",
+            "去，",
+            "萧萧",
+            "班马",
+            "鸣。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

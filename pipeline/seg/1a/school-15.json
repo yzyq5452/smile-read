@@ -1,0 +1,35 @@
+{
+  "id": "school-15",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["小小的", "船"],
+    "tts": null
+  },
+  "author": {
+    "words": ["叶圣陶"],
+    "tts": null
+  },
+  "author_meta": "叶圣陶",
+  "source_text": "弯弯的月儿小小的船，小小的船儿两头尖。\n我在小小的船里坐，只看见闪闪的星星蓝蓝的天。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["弯弯的", "月儿", "小小的", "船，", "小小的", "船儿", "两头", "尖。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["我", "在", "小小的", "船里", "坐，", "只", "看见", "闪闪的", "星星", "蓝蓝的", "天。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

@@ -1,0 +1,43 @@
+{
+  "id": "poem-475",
+  "volume": "三年级下册",
+  "slug": "3b",
+  "title": {
+    "words": ["三衢", "道中"],
+    "tts": null
+  },
+  "author": {
+    "words": ["曾几"],
+    "tts": null
+  },
+  "author_meta": "曾几",
+  "source_text": "梅子黄时日日晴，小溪泛尽却山行。\n绿阴不减来时路，添得黄鹂四五声。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["梅子", "黄时", "日日", "晴，"],
+          "tts": null
+        },
+        {
+          "words": ["小溪", "泛尽", "却", "山行。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["绿阴", "不减", "来时路，"],
+          "tts": null
+        },
+        {
+          "words": ["添得", "黄鹂", "四五声。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

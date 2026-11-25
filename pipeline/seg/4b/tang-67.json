@@ -1,0 +1,43 @@
+{
+  "id": "tang-67",
+  "volume": "四年级下册",
+  "slug": "4b",
+  "title": {
+    "words": ["芙蓉楼", "送", "辛渐"],
+    "tts": null
+  },
+  "author": {
+    "words": ["王昌龄"],
+    "tts": null
+  },
+  "author_meta": "王昌龄",
+  "source_text": "寒雨连江夜入吴，平明送客楚山孤。\n洛阳亲友如相问，一片冰心在玉壶。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["寒雨", "连江", "夜", "入吴，"],
+          "tts": null
+        },
+        {
+          "words": ["平明", "送客", "楚山", "孤。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["洛阳", "亲友", "如", "相问，"],
+          "tts": null
+        },
+        {
+          "words": ["一片", "冰心", "在", "玉壶。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

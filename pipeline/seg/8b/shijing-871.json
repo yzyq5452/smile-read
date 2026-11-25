@@ -1,0 +1,67 @@
+{
+  "id": "shijing-871",
+  "volume": "八年级下册",
+  "slug": "8b",
+  "title": {
+    "words": [
+      "式微"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "《诗经·邶风》"
+    ],
+    "tts": null
+  },
+  "author_meta": "《诗经·邶风》",
+  "source_text": "式微式微，胡不归？微君之故，胡为乎中露？\n式微式微，胡不归？微君之躬，胡为乎泥中？",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "式微",
+            "式微，",
+            "胡",
+            "不归？"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "微",
+            "君之故，",
+            "胡为乎",
+            "中露？"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "式微",
+            "式微，",
+            "胡",
+            "不归？"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "微",
+            "君之躬，",
+            "胡为乎",
+            "泥中？"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

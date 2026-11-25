@@ -1,0 +1,63 @@
+{
+  "id": "poem-387",
+  "volume": "七年级上册",
+  "slug": "7a",
+  "title": {
+    "words": [
+      "行军九日思长安故园"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "岑参"
+    ],
+    "tts": null
+  },
+  "author_meta": "岑参",
+  "source_text": "强欲登高去，无人送酒来。\n遥怜故园菊，应傍战场开。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "强欲",
+            "登高",
+            "去，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "无人",
+            "送酒",
+            "来。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "遥怜",
+            "故园",
+            "菊，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "应傍",
+            "战场",
+            "开。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

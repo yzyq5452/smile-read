@@ -1,0 +1,43 @@
+{
+  "id": "tang-132",
+  "volume": "二年级下册",
+  "slug": "2b",
+  "title": {
+    "words": ["赋得", "古原草", "送别"],
+    "tts": null
+  },
+  "author": {
+    "words": ["白居易"],
+    "tts": null
+  },
+  "author_meta": "白居易",
+  "source_text": "离离原上草，一岁一枯荣。\n野火烧不尽，春风吹又生。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["离离", "原上草，"],
+          "tts": null
+        },
+        {
+          "words": ["一岁", "一", "枯荣。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["野火", "烧不尽，"],
+          "tts": null
+        },
+        {
+          "words": ["春风", "吹", "又生。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

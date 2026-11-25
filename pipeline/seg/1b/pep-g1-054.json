@@ -1,0 +1,64 @@
+{
+  "id": "pep-g1-054",
+  "volume": "一年级下册",
+  "slug": "1b",
+  "title": {
+    "words": ["操场上"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "识字课文",
+  "source_text": "打球 拔河 拍皮球\n跳高 跑步 踢足球\n铃声响，下课了。操场上，真热闹。跳绳踢毽丢沙包，天天锻炼身体好。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["打球"],
+          "tts": null
+        },
+        {
+          "words": ["拔河"],
+          "tts": null
+        },
+        {
+          "words": ["拍", "皮球"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["跳高"],
+          "tts": null
+        },
+        {
+          "words": ["跑步"],
+          "tts": null
+        },
+        {
+          "words": ["踢", "足球"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["铃声", "响，", "下课", "了。"],
+          "tts": null
+        },
+        {
+          "words": ["操场上，", "真", "热闹。"],
+          "tts": null
+        },
+        {
+          "words": ["跳绳", "踢毽", "丢沙包，", "天天", "锻炼", "身体", "好。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

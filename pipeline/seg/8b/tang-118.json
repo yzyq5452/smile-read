@@ -1,0 +1,84 @@
+{
+  "id": "tang-118",
+  "volume": "八年级下册",
+  "slug": "8b",
+  "title": {
+    "words": [
+      "送",
+      "杜少府",
+      "之任",
+      "蜀州"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "王勃"
+    ],
+    "tts": null
+  },
+  "author_meta": "王勃",
+  "source_text": "城阙辅三秦，风烟望五津。\n与君离别意，同是宦游人。\n海内存知己，天涯若比邻。\n无为在歧路，儿女共沾巾。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "城阙",
+            "辅",
+            "三秦，",
+            "风烟",
+            "望",
+            "五津。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "与君",
+            "离别意，",
+            "同是",
+            "宦游人。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "海内",
+            "存",
+            "知己，",
+            "天涯",
+            "若",
+            "比邻。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "无为",
+            "在",
+            "歧路，",
+            "儿女",
+            "共",
+            "沾巾。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

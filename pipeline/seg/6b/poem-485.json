@@ -1,0 +1,43 @@
+{
+  "id": "poem-485",
+  "volume": "六年级下册",
+  "slug": "6b",
+  "title": {
+    "words": ["送", "元二", "使", "安西"],
+    "tts": null
+  },
+  "author": {
+    "words": ["王维"],
+    "tts": null
+  },
+  "author_meta": "王维",
+  "source_text": "渭城朝雨浥轻尘，客舍青青柳色新。\n劝君更尽一杯酒，西出阳关无故人。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["渭城", "朝雨", "浥", "轻尘，"],
+          "tts": null
+        },
+        {
+          "words": ["客舍", "青青", "柳色新。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["劝君", "更尽", "一杯酒，"],
+          "tts": null
+        },
+        {
+          "words": ["西出", "阳关", "无", "故人。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

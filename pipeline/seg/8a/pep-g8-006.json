@@ -1,0 +1,83 @@
+{
+  "id": "pep-g8-006",
+  "volume": "八年级上册",
+  "slug": "8a",
+  "title": {
+    "words": [
+      "使至",
+      "塞上"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "王维"
+    ],
+    "tts": null
+  },
+  "author_meta": "王维",
+  "source_text": "单车欲问边，属国过居延。\n征蓬出汉塞，归雁入胡天。\n大漠孤烟直，长河落日圆。\n萧关逢候骑，都护在燕然。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "单车",
+            "欲问边，",
+            "属国",
+            "过",
+            "居延。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "征蓬",
+            "出",
+            "汉塞，",
+            "归雁",
+            "入",
+            "胡天。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "大漠",
+            "孤烟",
+            "直，",
+            "长河",
+            "落日",
+            "圆。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "萧关",
+            "逢",
+            "候骑，",
+            "都护",
+            "在",
+            "燕然。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

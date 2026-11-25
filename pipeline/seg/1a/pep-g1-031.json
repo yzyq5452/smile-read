@@ -1,0 +1,35 @@
+{
+  "id": "pep-g1-031",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["风"],
+    "tts": null
+  },
+  "author": {
+    "words": ["李峤"],
+    "tts": null
+  },
+  "author_meta": "李峤",
+  "source_text": "解落三秋叶，能开二月花。\n过江千尺浪，入竹万竿斜。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["解落", "三秋", "叶，", "能开", "二月", "花。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["过江", "千尺", "浪，", "入竹", "万竿", "斜。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

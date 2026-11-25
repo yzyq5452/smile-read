@@ -1,0 +1,48 @@
+{
+  "id": "pep-g2-006",
+  "volume": "二年级上册",
+  "slug": "2a",
+  "title": {
+    "words": ["树之歌"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "识字课文",
+  "source_text": "杨树高，榕树壮，梧桐树叶像手掌。\n枫树秋天叶儿红，松柏四季披绿装。\n木棉喜暖在南方，桦树耐寒守北疆。\n银杏水杉活化石，金桂开花满院香。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["杨树", "高，", "榕树", "壮，", "梧桐", "树叶", "像", "手掌。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["枫树", "秋天", "叶儿", "红，", "松柏", "四季", "披", "绿装。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["木棉", "喜暖", "在", "南方，", "桦树", "耐寒", "守", "北疆。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["银杏", "水杉", "活化石，", "金桂", "开花", "满院", "香。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

@@ -1,0 +1,56 @@
+{
+  "id": "pep-g1-019",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["升", "国旗"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "统编教材",
+  "source_text": "中国 国旗 五星红旗\n五星红旗，我们的国旗。国歌声中，徐徐升起。迎风飘扬，多么美丽。向着国旗，我们立正。望着国旗，我们敬礼。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["中国"],
+          "tts": null
+        },
+        {
+          "words": ["国旗"],
+          "tts": null
+        },
+        {
+          "words": ["五星红旗"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["五星红旗，", "我们的", "国旗。"],
+          "tts": null
+        },
+        {
+          "words": ["国歌声", "中，", "徐徐", "升起。"],
+          "tts": null
+        },
+        {
+          "words": ["迎风", "飘扬，", "多么", "美丽。"],
+          "tts": null
+        },
+        {
+          "words": ["向着", "国旗，", "我们", "立正。"],
+          "tts": null
+        },
+        {
+          "words": ["望着", "国旗，", "我们", "敬礼。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

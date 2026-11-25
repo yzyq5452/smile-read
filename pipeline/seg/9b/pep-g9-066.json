@@ -1,0 +1,88 @@
+{
+  "id": "pep-g9-066",
+  "volume": "九年级下册",
+  "slug": "9b",
+  "title": {
+    "words": [
+      "南安军"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "文天祥"
+    ],
+    "tts": null
+  },
+  "author_meta": "文天祥",
+  "source_text": "梅花南北路，风雨湿征衣。\n出岭同谁出？归乡如此归！\n山河千古在，城郭一时非。\n饿死真吾志，梦中行采薇。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "梅花",
+            "南北",
+            "路，",
+            "风雨",
+            "湿",
+            "征衣。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "出岭",
+            "同谁",
+            "出？"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "归乡",
+            "如此",
+            "归！"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "山河",
+            "千古",
+            "在，",
+            "城郭",
+            "一时",
+            "非。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "饿死",
+            "真",
+            "吾志，",
+            "梦中",
+            "行",
+            "采薇。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

@@ -1,0 +1,65 @@
+{
+  "id": "tang-83",
+  "volume": "七年级上册",
+  "slug": "7a",
+  "title": {
+    "words": [
+      "夜雨",
+      "寄北"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "李商隐"
+    ],
+    "tts": null
+  },
+  "author_meta": "李商隐",
+  "source_text": "君问归期未有期，巴山夜雨涨秋池。\n何当共剪西窗烛，却话巴山夜雨时。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "君问",
+            "归期",
+            "未有期，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "巴山",
+            "夜雨",
+            "涨",
+            "秋池。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "何当",
+            "共剪",
+            "西窗烛，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "却话",
+            "巴山",
+            "夜雨时。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

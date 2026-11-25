@@ -1,0 +1,84 @@
+{
+  "id": "pep-g9-067",
+  "volume": "九年级下册",
+  "slug": "9b",
+  "title": {
+    "words": [
+      "别",
+      "云间"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "夏完淳"
+    ],
+    "tts": null
+  },
+  "author_meta": "夏完淳",
+  "source_text": "三年羁旅客，今日又南冠。\n无限山河泪，谁言天地宽。\n已知泉路近，欲别故乡难。\n毅魄归来日，灵旗空际看。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "三年",
+            "羁旅",
+            "客，",
+            "今日",
+            "又",
+            "南冠。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "无限",
+            "山河",
+            "泪，",
+            "谁言",
+            "天地",
+            "宽。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "已知",
+            "泉路",
+            "近，",
+            "欲别",
+            "故乡",
+            "难。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "毅魄",
+            "归来",
+            "日，",
+            "灵旗",
+            "空际",
+            "看。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

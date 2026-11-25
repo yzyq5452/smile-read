@@ -1,0 +1,43 @@
+{
+  "id": "pep-g6-049",
+  "volume": "六年级下册",
+  "slug": "6b",
+  "title": {
+    "words": ["泊船", "瓜洲"],
+    "tts": null
+  },
+  "author": {
+    "words": ["王安石"],
+    "tts": null
+  },
+  "author_meta": "王安石",
+  "source_text": "京口瓜洲一水间，钟山只隔数重山。\n春风又绿江南岸，明月何时照我还。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["京口", "瓜洲", "一水间，"],
+          "tts": null
+        },
+        {
+          "words": ["钟山", "只隔", "数重山。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["春风", "又绿", "江南岸，"],
+          "tts": null
+        },
+        {
+          "words": ["明月", "何时", "照我还。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

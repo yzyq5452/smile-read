@@ -1,0 +1,43 @@
+{
+  "id": "poem-483",
+  "volume": "五年级下册",
+  "slug": "5b",
+  "title": {
+    "words": ["村晚"],
+    "tts": null
+  },
+  "author": {
+    "words": ["雷震"],
+    "tts": null
+  },
+  "author_meta": "雷震",
+  "source_text": "草满池塘水满陂，山衔落日浸寒漪。\n牧童归去横牛背，短笛无腔信口吹。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["草满", "池塘", "水满", "陂，"],
+          "tts": null
+        },
+        {
+          "words": ["山衔", "落日", "浸", "寒漪。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["牧童", "归去", "横", "牛背，"],
+          "tts": null
+        },
+        {
+          "words": ["短笛", "无腔", "信口", "吹。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

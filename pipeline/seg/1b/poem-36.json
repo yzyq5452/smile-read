@@ -1,0 +1,43 @@
+{
+  "id": "poem-36",
+  "volume": "一年级下册",
+  "slug": "1b",
+  "title": {
+    "words": ["静夜思"],
+    "tts": null
+  },
+  "author": {
+    "words": ["李白"],
+    "tts": null
+  },
+  "author_meta": "李白",
+  "source_text": "床前明月光，疑是地上霜。\n举头望明月，低头思故乡。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["床前", "明月", "光，"],
+          "tts": null
+        },
+        {
+          "words": ["疑是", "地上", "霜。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["举头", "望", "明月，"],
+          "tts": null
+        },
+        {
+          "words": ["低头", "思", "故乡。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

@@ -1,0 +1,43 @@
+{
+  "id": "poem-495",
+  "volume": "三年级上册",
+  "slug": "3a",
+  "title": {
+    "words": ["饮", "湖上", "初晴", "后", "雨"],
+    "tts": null
+  },
+  "author": {
+    "words": ["苏轼"],
+    "tts": null
+  },
+  "author_meta": "苏轼",
+  "source_text": "水光潋滟晴方好，山色空蒙雨亦奇。\n欲把西湖比西子，淡妆浓抹总相宜。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["水光", "潋滟", "晴", "方好，"],
+          "tts": null
+        },
+        {
+          "words": ["山色", "空蒙", "雨", "亦奇。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["欲把", "西湖", "比", "西子，"],
+          "tts": null
+        },
+        {
+          "words": ["淡妆", "浓抹", "总", "相宜。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

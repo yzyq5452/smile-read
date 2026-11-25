@@ -1,0 +1,48 @@
+{
+  "id": "pep-g1-017",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["日月", "明"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "识字课文",
+  "source_text": "日月明，田力男。小大尖，小土尘。二人从，三人众。双木林，三木森。\n一人不成众，独木不成林。众人一条心，黄土变成金。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["日月", "明，", "田力", "男。"],
+          "tts": null
+        },
+        {
+          "words": ["小大", "尖，", "小土", "尘。"],
+          "tts": null
+        },
+        {
+          "words": ["二人", "从，", "三人", "众。"],
+          "tts": null
+        },
+        {
+          "words": ["双木", "林，", "三木", "森。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["一人", "不成众，", "独木", "不成林。"],
+          "tts": null
+        },
+        {
+          "words": ["众人", "一条心，", "黄土", "变成", "金。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

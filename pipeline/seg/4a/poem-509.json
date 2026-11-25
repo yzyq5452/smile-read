@@ -1,0 +1,43 @@
+{
+  "id": "poem-509",
+  "volume": "四年级上册",
+  "slug": "4a",
+  "title": {
+    "words": ["雪梅"],
+    "tts": null
+  },
+  "author": {
+    "words": ["卢钺"],
+    "tts": null
+  },
+  "author_meta": "卢钺",
+  "source_text": "梅雪争春未肯降，骚人阁笔费评章。\n梅须逊雪三分白，雪却输梅一段香。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["梅雪", "争春", "未肯", "降，"],
+          "tts": null
+        },
+        {
+          "words": ["骚人", "阁笔", "费", "评章。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["梅", "须", "逊雪", "三分白，"],
+          "tts": null
+        },
+        {
+          "words": ["雪", "却", "输梅", "一段香。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

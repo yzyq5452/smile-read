@@ -1,0 +1,48 @@
+{
+  "id": "school-14",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["秋天"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "统编教材",
+  "source_text": "天气凉了，树叶黄了，一片片叶子从树上落下来。\n天空那么蓝，那么高。一群大雁往南飞，一会儿排成个“人”字，一会儿排成个“一”字。\n啊！秋天来了！",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["天气", "凉了，", "树叶", "黄了，", "一片片", "叶子", "从", "树上", "落下来。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["天空", "那么", "蓝，", "那么", "高。"],
+          "tts": null
+        },
+        {
+          "words": ["一群", "大雁", "往南", "飞，", "一会儿", "排成", "个", "“人”", "字，", "一会儿", "排成", "个", "“一”", "字。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["啊！"],
+          "tts": null
+        },
+        {
+          "words": ["秋天", "来了！"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

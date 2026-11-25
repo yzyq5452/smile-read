@@ -1,0 +1,43 @@
+{
+  "id": "pep-g1-032",
+  "volume": "一年级下册",
+  "slug": "1b",
+  "title": {
+    "words": ["画鸡"],
+    "tts": null
+  },
+  "author": {
+    "words": ["唐寅"],
+    "tts": null
+  },
+  "author_meta": "唐寅",
+  "source_text": "头上红冠不用裁，满身雪白走将来。\n平生不敢轻言语，一叫千门万户开。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["头上", "红冠", "不用", "裁，"],
+          "tts": null
+        },
+        {
+          "words": ["满身", "雪白", "走", "将来。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["平生", "不敢", "轻", "言语，"],
+          "tts": null
+        },
+        {
+          "words": ["一叫", "千门", "万户", "开。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

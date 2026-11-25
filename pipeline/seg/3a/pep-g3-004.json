@@ -1,0 +1,43 @@
+{
+  "id": "pep-g3-004",
+  "volume": "三年级上册",
+  "slug": "3a",
+  "title": {
+    "words": ["山行"],
+    "tts": null
+  },
+  "author": {
+    "words": ["杜牧"],
+    "tts": null
+  },
+  "author_meta": "杜牧",
+  "source_text": "远上寒山石径斜，白云生处有人家。\n停车坐爱枫林晚，霜叶红于二月花。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["远上", "寒山", "石径斜，"],
+          "tts": null
+        },
+        {
+          "words": ["白云", "生处", "有", "人家。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["停车", "坐爱", "枫林晚，"],
+          "tts": null
+        },
+        {
+          "words": ["霜叶", "红于", "二月花。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

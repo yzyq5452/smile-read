@@ -1,0 +1,43 @@
+{
+  "id": "pep-g5-027",
+  "volume": "五年级下册",
+  "slug": "5b",
+  "title": {
+    "words": ["四时", "田园", "杂兴", "（其三十一）"],
+    "tts": null
+  },
+  "author": {
+    "words": ["范成大"],
+    "tts": null
+  },
+  "author_meta": "范成大",
+  "source_text": "昼出耘田夜绩麻，村庄儿女各当家。\n童孙未解供耕织，也傍桑阴学种瓜。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["昼出", "耘田", "夜", "绩麻，"],
+          "tts": null
+        },
+        {
+          "words": ["村庄", "儿女", "各", "当家。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["童孙", "未解", "供", "耕织，"],
+          "tts": null
+        },
+        {
+          "words": ["也", "傍", "桑阴", "学", "种瓜。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

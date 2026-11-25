@@ -1,0 +1,83 @@
+{
+  "id": "tang-138",
+  "volume": "八年级上册",
+  "slug": "8a",
+  "title": {
+    "words": [
+      "渡",
+      "荆门",
+      "送别"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "李白"
+    ],
+    "tts": null
+  },
+  "author_meta": "李白",
+  "source_text": "渡远荆门外，来从楚国游。\n山随平野尽，江入大荒流。\n月下飞天镜，云生结海楼。\n仍怜故乡水，万里送行舟。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "渡远",
+            "荆门外，",
+            "来从",
+            "楚国",
+            "游。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "山随",
+            "平野",
+            "尽，",
+            "江入",
+            "大荒",
+            "流。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "月下",
+            "飞",
+            "天镜，",
+            "云生",
+            "结",
+            "海楼。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "仍怜",
+            "故乡水，",
+            "万里",
+            "送",
+            "行舟。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

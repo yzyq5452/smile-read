@@ -1,0 +1,32 @@
+{
+  "id": "pep-g1-004",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["天", "地", "人"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "识字课文",
+  "source_text": "天地人\n你我他",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["天", "地", "人"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["你", "我", "他"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

@@ -1,0 +1,81 @@
+{
+  "id": "tang-231",
+  "volume": "八年级上册",
+  "slug": "8a",
+  "title": {
+    "words": [
+      "野望"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "王绩"
+    ],
+    "tts": null
+  },
+  "author_meta": "王绩",
+  "source_text": "东皋薄暮望，徙倚欲何依。\n树树皆秋色，山山唯落晖。\n牧人驱犊返，猎马带禽归。\n相顾无相识，长歌怀采薇。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "东皋",
+            "薄暮",
+            "望，",
+            "徙倚",
+            "欲何依。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "树树",
+            "皆",
+            "秋色，",
+            "山山",
+            "唯",
+            "落晖。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "牧人",
+            "驱犊",
+            "返，",
+            "猎马",
+            "带禽",
+            "归。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "相顾",
+            "无相识，",
+            "长歌",
+            "怀",
+            "采薇。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

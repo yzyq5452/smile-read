@@ -1,0 +1,67 @@
+{
+  "id": "tang-226",
+  "volume": "五年级下册",
+  "slug": "5b",
+  "title": {
+    "words": ["闻", "官军", "收", "河南", "河北"],
+    "tts": null
+  },
+  "author": {
+    "words": ["杜甫"],
+    "tts": null
+  },
+  "author_meta": "杜甫",
+  "source_text": "剑外忽传收蓟北，初闻涕泪满衣裳。\n却看妻子愁何在，漫卷诗书喜欲狂。\n白日放歌须纵酒，青春作伴好还乡。\n即从巴峡穿巫峡，便下襄阳向洛阳。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["剑外", "忽传", "收", "蓟北，"],
+          "tts": null
+        },
+        {
+          "words": ["初闻", "涕泪", "满", "衣裳。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["却看", "妻子", "愁", "何在，"],
+          "tts": null
+        },
+        {
+          "words": ["漫卷", "诗书", "喜欲狂。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["白日", "放歌", "须", "纵酒，"],
+          "tts": null
+        },
+        {
+          "words": ["青春", "作伴", "好", "还乡。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["即从", "巴峡", "穿", "巫峡，"],
+          "tts": null
+        },
+        {
+          "words": ["便下", "襄阳", "向", "洛阳。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

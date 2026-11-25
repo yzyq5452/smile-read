@@ -1,0 +1,43 @@
+{
+  "id": "pep-g2-053",
+  "volume": "二年级下册",
+  "slug": "2b",
+  "title": {
+    "words": ["晓出", "净慈寺", "送", "林子方"],
+    "tts": null
+  },
+  "author": {
+    "words": ["杨万里"],
+    "tts": null
+  },
+  "author_meta": "杨万里",
+  "source_text": "毕竟西湖六月中，风光不与四时同。\n接天莲叶无穷碧，映日荷花别样红。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["毕竟", "西湖", "六月中，"],
+          "tts": null
+        },
+        {
+          "words": ["风光", "不与", "四时", "同。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["接天", "莲叶", "无穷碧，"],
+          "tts": null
+        },
+        {
+          "words": ["映日", "荷花", "别样红。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

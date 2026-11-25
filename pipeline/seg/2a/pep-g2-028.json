@@ -1,0 +1,43 @@
+{
+  "id": "pep-g2-028",
+  "volume": "二年级上册",
+  "slug": "2a",
+  "title": {
+    "words": ["敕勒歌"],
+    "tts": null
+  },
+  "author": {
+    "words": ["北朝民歌"],
+    "tts": null
+  },
+  "author_meta": "北朝民歌",
+  "source_text": "敕勒川，阴山下，天似穹庐，笼盖四野。\n天苍苍，野茫茫，风吹草低见牛羊。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["敕勒川，", "阴山下，"],
+          "tts": null
+        },
+        {
+          "words": ["天似", "穹庐，", "笼盖", "四野。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["天苍苍，", "野茫茫，"],
+          "tts": null
+        },
+        {
+          "words": ["风吹", "草低", "见", "牛羊。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

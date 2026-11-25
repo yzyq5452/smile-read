@@ -1,0 +1,43 @@
+{
+  "id": "pep-g6-048",
+  "volume": "六年级下册",
+  "slug": "6b",
+  "title": {
+    "words": ["江上", "渔者"],
+    "tts": null
+  },
+  "author": {
+    "words": ["范仲淹"],
+    "tts": null
+  },
+  "author_meta": "范仲淹",
+  "source_text": "江上往来人，但爱鲈鱼美。\n君看一叶舟，出没风波里。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["江上", "往来", "人，"],
+          "tts": null
+        },
+        {
+          "words": ["但爱", "鲈鱼", "美。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["君看", "一叶舟，"],
+          "tts": null
+        },
+        {
+          "words": ["出没", "风波里。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

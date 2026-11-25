@@ -1,0 +1,55 @@
+{
+  "id": "pep-g6-052",
+  "volume": "六年级下册",
+  "slug": "6b",
+  "title": {
+    "words": ["浣溪沙", "（游", "蕲水", "清泉寺）"],
+    "tts": null
+  },
+  "author": {
+    "words": ["苏轼"],
+    "tts": null
+  },
+  "author_meta": "苏轼",
+  "source_text": "游蕲水清泉寺，寺临兰溪，溪水西流。\n山下兰芽短浸溪，松间沙路净无泥。萧萧暮雨子规啼。\n谁道人生无再少？门前流水尚能西！休将白发唱黄鸡。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["游", "蕲水", "清泉寺，", "寺临", "兰溪，", "溪水", "西流。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["山下", "兰芽", "短", "浸溪，", "松间", "沙路", "净无泥。"],
+          "tts": null
+        },
+        {
+          "words": ["萧萧", "暮雨", "子规", "啼。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["谁道", "人生", "无", "再少？"],
+          "tts": null
+        },
+        {
+          "words": ["门前", "流水", "尚能", "西！"],
+          "tts": null
+        },
+        {
+          "words": ["休将", "白发", "唱", "黄鸡。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

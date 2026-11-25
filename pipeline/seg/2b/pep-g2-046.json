@@ -1,0 +1,76 @@
+{
+  "id": "pep-g2-046",
+  "volume": "二年级下册",
+  "slug": "2b",
+  "title": {
+    "words": ["中国", "美食"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "识字课文",
+  "source_text": "凉拌菠菜 香煎豆腐 红烧茄子\n烤鸭 水煮鱼\n葱爆羊肉 小鸡炖蘑菇\n蒸饺 炸酱面 小米粥 蛋炒饭",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["凉拌", "菠菜"],
+          "tts": null
+        },
+        {
+          "words": ["香煎", "豆腐"],
+          "tts": null
+        },
+        {
+          "words": ["红烧", "茄子"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["烤鸭"],
+          "tts": null
+        },
+        {
+          "words": ["水煮鱼"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["葱爆", "羊肉"],
+          "tts": null
+        },
+        {
+          "words": ["小鸡", "炖", "蘑菇"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["蒸饺"],
+          "tts": null
+        },
+        {
+          "words": ["炸酱面"],
+          "tts": null
+        },
+        {
+          "words": ["小米粥"],
+          "tts": null
+        },
+        {
+          "words": ["蛋炒饭"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

@@ -1,0 +1,43 @@
+{
+  "id": "pep-g6-039",
+  "volume": "六年级下册",
+  "slug": "6b",
+  "title": {
+    "words": ["竹石"],
+    "tts": null
+  },
+  "author": {
+    "words": ["郑燮"],
+    "tts": null
+  },
+  "author_meta": "郑燮",
+  "source_text": "咬定青山不放松，立根原在破岩中。\n千磨万击还坚劲，任尔东西南北风。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["咬定", "青山", "不", "放松，"],
+          "tts": null
+        },
+        {
+          "words": ["立根", "原在", "破岩", "中。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["千磨万击", "还", "坚劲，"],
+          "tts": null
+        },
+        {
+          "words": ["任尔", "东西南北风。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

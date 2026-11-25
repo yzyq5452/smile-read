@@ -1,0 +1,88 @@
+{
+  "id": "pep-g8-011",
+  "volume": "八年级上册",
+  "slug": "8a",
+  "title": {
+    "words": [
+      "赠",
+      "从弟",
+      "（其二）"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "刘桢"
+    ],
+    "tts": null
+  },
+  "author_meta": "刘桢",
+  "source_text": "亭亭山上松，瑟瑟谷中风。\n风声一何盛，松枝一何劲！\n冰霜正惨凄，终岁常端正。\n岂不罹凝寒？松柏有本性。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "亭亭",
+            "山上松，",
+            "瑟瑟",
+            "谷中风。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "风声",
+            "一何",
+            "盛，",
+            "松枝",
+            "一何",
+            "劲！"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "冰霜",
+            "正",
+            "惨凄，",
+            "终岁",
+            "常",
+            "端正。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "岂不",
+            "罹",
+            "凝寒？"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "松柏",
+            "有",
+            "本性。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

@@ -1,0 +1,43 @@
+{
+  "id": "pep-g5-035",
+  "volume": "五年级下册",
+  "slug": "5b",
+  "title": {
+    "words": ["从军行"],
+    "tts": null
+  },
+  "author": {
+    "words": ["王昌龄"],
+    "tts": null
+  },
+  "author_meta": "王昌龄",
+  "source_text": "青海长云暗雪山，孤城遥望玉门关。\n黄沙百战穿金甲，不破楼兰终不还。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["青海", "长云", "暗", "雪山，"],
+          "tts": null
+        },
+        {
+          "words": ["孤城", "遥望", "玉门关。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["黄沙", "百战", "穿", "金甲，"],
+          "tts": null
+        },
+        {
+          "words": ["不破", "楼兰", "终", "不还。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

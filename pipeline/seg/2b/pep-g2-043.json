@@ -1,0 +1,48 @@
+{
+  "id": "pep-g2-043",
+  "volume": "二年级下册",
+  "slug": "2b",
+  "title": {
+    "words": ["神州谣"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "识字课文",
+  "source_text": "我神州，称中华，山川美，可入画。\n黄河奔，长江涌，长城长，珠峰耸。\n台湾岛，隔海峡，与大陆，是一家。\n各民族，情谊浓，齐奋发，共繁荣。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["我", "神州，", "称", "中华，", "山川", "美，", "可", "入画。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["黄河", "奔，", "长江", "涌，", "长城", "长，", "珠峰", "耸。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["台湾岛，", "隔", "海峡，", "与", "大陆，", "是", "一家。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["各", "民族，", "情谊", "浓，", "齐", "奋发，", "共", "繁荣。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

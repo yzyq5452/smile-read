@@ -1,0 +1,67 @@
+{
+  "id": "pep-g6-046",
+  "volume": "六年级下册",
+  "slug": "6b",
+  "title": {
+    "words": ["春夜", "喜雨"],
+    "tts": null
+  },
+  "author": {
+    "words": ["杜甫"],
+    "tts": null
+  },
+  "author_meta": "杜甫",
+  "source_text": "好雨知时节，当春乃发生。\n随风潜入夜，润物细无声。\n野径云俱黑，江船火独明。\n晓看红湿处，花重锦官城。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["好雨", "知", "时节，"],
+          "tts": null
+        },
+        {
+          "words": ["当春", "乃", "发生。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["随风", "潜入", "夜，"],
+          "tts": null
+        },
+        {
+          "words": ["润物", "细无声。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["野径", "云", "俱黑，"],
+          "tts": null
+        },
+        {
+          "words": ["江船", "火", "独明。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["晓看", "红湿处，"],
+          "tts": null
+        },
+        {
+          "words": ["花重", "锦官城。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

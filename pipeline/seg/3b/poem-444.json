@@ -1,0 +1,43 @@
+{
+  "id": "poem-444",
+  "volume": "三年级下册",
+  "slug": "3b",
+  "title": {
+    "words": ["清明"],
+    "tts": null
+  },
+  "author": {
+    "words": ["杜牧"],
+    "tts": null
+  },
+  "author_meta": "杜牧",
+  "source_text": "清明时节雨纷纷，路上行人欲断魂。\n借问酒家何处有？牧童遥指杏花村。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["清明", "时节", "雨", "纷纷，"],
+          "tts": null
+        },
+        {
+          "words": ["路上", "行人", "欲", "断魂。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["借问", "酒家", "何处", "有？"],
+          "tts": null
+        },
+        {
+          "words": ["牧童", "遥指", "杏花村。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

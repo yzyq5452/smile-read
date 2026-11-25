@@ -1,0 +1,112 @@
+{
+  "id": "pep-g9-054",
+  "volume": "九年级下册",
+  "slug": "9b",
+  "title": {
+    "words": [
+      "风雨",
+      "吟"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "芦荻"
+    ],
+    "tts": null
+  },
+  "author_meta": "芦荻",
+  "source_text": "风从大地卷来，\n雨从大地奔来。\n郊原如海，\n房舍如舟。\n我有年轻舵手的心，\n在大地风雨的海上。\n1941年12月",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "风",
+            "从",
+            "大地",
+            "卷来，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "雨",
+            "从",
+            "大地",
+            "奔来。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "郊原",
+            "如海，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "房舍",
+            "如舟。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "我",
+            "有",
+            "年轻",
+            "舵手",
+            "的",
+            "心，"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "在",
+            "大地",
+            "风雨",
+            "的",
+            "海上。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "1941年",
+            "12月"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

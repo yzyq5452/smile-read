@@ -1,0 +1,104 @@
+{
+  "id": "pep-g7-051",
+  "volume": "七年级下册",
+  "slug": "7b",
+  "title": {
+    "words": [
+      "游",
+      "山西村"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "陆游"
+    ],
+    "tts": null
+  },
+  "author_meta": "陆游",
+  "source_text": "莫笑农家腊酒浑，丰年留客足鸡豚。\n山重水复疑无路，柳暗花明又一村。\n箫鼓追随春社近，衣冠简朴古风存。\n从今若许闲乘月，拄杖无时夜叩门。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "莫笑",
+            "农家",
+            "腊酒浑，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "丰年",
+            "留客",
+            "足鸡豚。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "山重",
+            "水复",
+            "疑无路，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "柳暗",
+            "花明",
+            "又一村。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "箫鼓",
+            "追随",
+            "春社近，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "衣冠",
+            "简朴",
+            "古风存。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "从今",
+            "若许",
+            "闲乘月，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "拄杖",
+            "无时",
+            "夜叩门。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

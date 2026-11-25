@@ -1,0 +1,90 @@
+{
+  "id": "shijing-926",
+  "volume": "八年级下册",
+  "slug": "8b",
+  "title": {
+    "words": [
+      "子衿"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "《诗经·郑风》"
+    ],
+    "tts": null
+  },
+  "author_meta": "《诗经·郑风》",
+  "source_text": "青青子衿，悠悠我心。纵我不往，子宁不嗣音？\n青青子佩，悠悠我思。纵我不往，子宁不来？\n挑兮达兮，在城阙兮。一日不见，如三月兮！",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "青青",
+            "子衿，",
+            "悠悠",
+            "我心。"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "纵我",
+            "不往，",
+            "子宁",
+            "不",
+            "嗣音？"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "青青",
+            "子佩，",
+            "悠悠",
+            "我思。"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "纵我",
+            "不往，",
+            "子宁",
+            "不来？"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "挑兮",
+            "达兮，",
+            "在",
+            "城阙兮。"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "一日",
+            "不见，",
+            "如",
+            "三月兮！"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

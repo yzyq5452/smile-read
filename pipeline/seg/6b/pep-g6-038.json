@@ -1,0 +1,43 @@
+{
+  "id": "pep-g6-038",
+  "volume": "六年级下册",
+  "slug": "6b",
+  "title": {
+    "words": ["石灰吟"],
+    "tts": null
+  },
+  "author": {
+    "words": ["于谦"],
+    "tts": null
+  },
+  "author_meta": "于谦",
+  "source_text": "千锤万凿出深山，烈火焚烧若等闲。\n粉骨碎身浑不怕，要留清白在人间。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["千锤万凿", "出", "深山，"],
+          "tts": null
+        },
+        {
+          "words": ["烈火", "焚烧", "若", "等闲。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["粉骨碎身", "浑", "不怕，"],
+          "tts": null
+        },
+        {
+          "words": ["要留", "清白", "在", "人间。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

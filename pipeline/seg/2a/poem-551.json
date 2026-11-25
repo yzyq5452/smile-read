@@ -1,0 +1,43 @@
+{
+  "id": "poem-551",
+  "volume": "二年级上册",
+  "slug": "2a",
+  "title": {
+    "words": ["梅花"],
+    "tts": null
+  },
+  "author": {
+    "words": ["王安石"],
+    "tts": null
+  },
+  "author_meta": "王安石",
+  "source_text": "墙角数枝梅，凌寒独自开。\n遥知不是雪，为有暗香来。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["墙角", "数枝", "梅，"],
+          "tts": null
+        },
+        {
+          "words": ["凌寒", "独自", "开。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["遥知", "不是", "雪，"],
+          "tts": null
+        },
+        {
+          "words": ["为有", "暗香", "来。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

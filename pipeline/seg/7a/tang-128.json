@@ -1,0 +1,96 @@
+{
+  "id": "tang-128",
+  "volume": "七年级上册",
+  "slug": "7a",
+  "title": {
+    "words": [
+      "次",
+      "北固山下"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "王湾"
+    ],
+    "tts": null
+  },
+  "author_meta": "王湾",
+  "source_text": "客路青山外，行舟绿水前。\n潮平两岸阔，风正一帆悬。\n海日生残夜，江春入旧年。\n乡书何处达？归雁洛阳边。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "客路",
+            "青山外，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "行舟",
+            "绿水前。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "潮平",
+            "两岸阔，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "风正",
+            "一帆悬。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "海日",
+            "生残夜，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "江春",
+            "入旧年。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "乡书",
+            "何处达？"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "归雁",
+            "洛阳边。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

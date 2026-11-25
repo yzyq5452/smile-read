@@ -1,0 +1,43 @@
+{
+  "id": "pep-g4-024",
+  "volume": "四年级上册",
+  "slug": "4a",
+  "title": {
+    "words": ["出塞"],
+    "tts": null
+  },
+  "author": {
+    "words": ["王昌龄"],
+    "tts": null
+  },
+  "author_meta": "王昌龄",
+  "source_text": "秦时明月汉时关，万里长征人未还。\n但使龙城飞将在，不教胡马度阴山。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["秦时", "明月", "汉时", "关，"],
+          "tts": null
+        },
+        {
+          "words": ["万里", "长征", "人", "未还。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["但使", "龙城", "飞将", "在，"],
+          "tts": null
+        },
+        {
+          "words": ["不教", "胡马", "度", "阴山。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

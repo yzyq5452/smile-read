@@ -1,0 +1,68 @@
+{
+  "id": "pep-g7-027",
+  "volume": "七年级上册",
+  "slug": "7a",
+  "title": {
+    "words": [
+      "秋词",
+      "（其一）"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "刘禹锡"
+    ],
+    "tts": null
+  },
+  "author_meta": "刘禹锡",
+  "source_text": "自古逢秋悲寂寥，我言秋日胜春朝。\n晴空一鹤排云上，便引诗情到碧霄。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "自古",
+            "逢秋",
+            "悲",
+            "寂寥，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "我言",
+            "秋日",
+            "胜",
+            "春朝。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "晴空",
+            "一鹤",
+            "排云",
+            "上，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "便引",
+            "诗情",
+            "到",
+            "碧霄。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

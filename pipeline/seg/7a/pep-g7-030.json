@@ -1,0 +1,65 @@
+{
+  "id": "pep-g7-030",
+  "volume": "七年级上册",
+  "slug": "7a",
+  "title": {
+    "words": [
+      "潼关"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "谭嗣同"
+    ],
+    "tts": null
+  },
+  "author_meta": "谭嗣同",
+  "source_text": "终古高云簇此城，秋风吹散马蹄声。\n河流大野犹嫌束，山入潼关不解平。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "终古",
+            "高云",
+            "簇",
+            "此城，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "秋风",
+            "吹散",
+            "马蹄声。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "河流",
+            "大野",
+            "犹嫌",
+            "束，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "山入",
+            "潼关",
+            "不解平。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

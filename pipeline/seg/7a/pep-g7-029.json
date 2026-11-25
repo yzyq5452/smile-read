@@ -1,0 +1,68 @@
+{
+  "id": "pep-g7-029",
+  "volume": "七年级上册",
+  "slug": "7a",
+  "title": {
+    "words": [
+      "十一月",
+      "四日",
+      "风雨",
+      "大作",
+      "（其二）"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "陆游"
+    ],
+    "tts": null
+  },
+  "author_meta": "陆游",
+  "source_text": "僵卧孤村不自哀，尚思为国戍轮台。\n夜阑卧听风吹雨，铁马冰河入梦来。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "僵卧",
+            "孤村",
+            "不自哀，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "尚思",
+            "为国",
+            "戍",
+            "轮台。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "夜阑",
+            "卧听",
+            "风吹雨，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "铁马",
+            "冰河",
+            "入梦来。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

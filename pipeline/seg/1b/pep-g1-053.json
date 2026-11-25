@@ -1,0 +1,52 @@
+{
+  "id": "pep-g1-053",
+  "volume": "一年级下册",
+  "slug": "1b",
+  "title": {
+    "words": ["古对今"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "识字课文",
+  "source_text": "古对今，圆对方。严寒对酷暑，春暖对秋凉。\n晨对暮，雪对霜。和风对细雨，朝霞对夕阳。\n桃对李，柳对杨。莺歌对燕舞，鸟语对花香。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["古", "对", "今，", "圆", "对", "方。"],
+          "tts": null
+        },
+        {
+          "words": ["严寒", "对", "酷暑，", "春暖", "对", "秋凉。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["晨", "对", "暮，", "雪", "对", "霜。"],
+          "tts": null
+        },
+        {
+          "words": ["和风", "对", "细雨，", "朝霞", "对", "夕阳。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["桃", "对", "李，", "柳", "对", "杨。"],
+          "tts": null
+        },
+        {
+          "words": ["莺歌", "对", "燕舞，", "鸟语", "对", "花香。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

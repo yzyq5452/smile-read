@@ -1,0 +1,35 @@
+{
+  "id": "pep-g5-022",
+  "volume": "五年级上册",
+  "slug": "5a",
+  "title": {
+    "words": ["长相思"],
+    "tts": null
+  },
+  "author": {
+    "words": ["纳兰性德"],
+    "tts": null
+  },
+  "author_meta": "纳兰性德",
+  "source_text": "山一程，水一程，身向榆关那畔行，夜深千帐灯。\n风一更，雪一更，聒碎乡心梦不成，故园无此声。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["山", "一程，", "水", "一程，", "身向", "榆关", "那畔", "行，", "夜深", "千帐灯。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["风", "一更，", "雪", "一更，", "聒碎", "乡心", "梦不成，", "故园", "无此声。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

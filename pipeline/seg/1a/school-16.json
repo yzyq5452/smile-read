@@ -1,0 +1,43 @@
+{
+  "id": "school-16",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["江南"],
+    "tts": null
+  },
+  "author": {
+    "words": ["汉乐府"],
+    "tts": null
+  },
+  "author_meta": "汉乐府",
+  "source_text": "江南可采莲，莲叶何田田。\n鱼戏莲叶间。\n鱼戏莲叶东，鱼戏莲叶西，鱼戏莲叶南，鱼戏莲叶北。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["江南", "可", "采莲，", "莲叶", "何", "田田。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["鱼戏", "莲叶", "间。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["鱼戏", "莲叶东，", "鱼戏", "莲叶西，", "鱼戏", "莲叶南，", "鱼戏", "莲叶北。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

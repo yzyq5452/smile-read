@@ -1,0 +1,63 @@
+{
+  "id": "pep-g6-031",
+  "volume": "六年级下册",
+  "slug": "6b",
+  "title": {
+    "words": [
+      "十五夜望月"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "王建"
+    ],
+    "tts": null
+  },
+  "author_meta": "王建",
+  "source_text": "中庭地白树栖鸦，冷露无声湿桂花。\n今夜月明人尽望，不知秋思落谁家。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "中庭",
+            "地白",
+            "树栖鸦，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "冷露",
+            "无声",
+            "湿桂花。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "今夜",
+            "月明",
+            "人尽望，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "不知",
+            "秋思",
+            "落谁家。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

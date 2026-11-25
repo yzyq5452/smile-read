@@ -1,0 +1,31 @@
+{
+  "id": "pep-g4-065",
+  "volume": "四年级下册",
+  "slug": "4b",
+  "title": {
+    "words": ["繁星", "（一五九）"],
+    "tts": null
+  },
+  "author": {
+    "words": ["冰心"],
+    "tts": null
+  },
+  "author_meta": "冰心",
+  "source_text": "母亲啊！天上的风雨来了，鸟儿躲到它的巢里；心中的风雨来了，我只躲到你的怀里。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["母亲啊！"],
+          "tts": null
+        },
+        {
+          "words": ["天上的", "风雨", "来了，", "鸟儿", "躲到", "它的", "巢里；", "心中的", "风雨", "来了，", "我", "只", "躲到", "你的", "怀里。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

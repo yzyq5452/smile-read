@@ -1,0 +1,43 @@
+{
+  "id": "pep-g4-051",
+  "volume": "四年级下册",
+  "slug": "4b",
+  "title": {
+    "words": ["铁杵", "成针"],
+    "tts": null
+  },
+  "author": {
+    "words": ["祝穆"],
+    "tts": null
+  },
+  "author_meta": "祝穆",
+  "source_text": "磨针溪，在象耳山下。世传李太白读书山中，未成，弃去。过是溪，逢老媪方磨铁杵。问之，曰：“欲作针。”太白感其意，还卒业。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["磨针溪，", "在", "象耳", "山下。"],
+          "tts": null
+        },
+        {
+          "words": ["世传", "李太白", "读书", "山中，", "未成，", "弃去。"],
+          "tts": null
+        },
+        {
+          "words": ["过", "是溪，", "逢", "老媪", "方", "磨", "铁杵。"],
+          "tts": null
+        },
+        {
+          "words": ["问之，", "曰：", "“欲", "作针。”"],
+          "tts": null
+        },
+        {
+          "words": ["太白", "感其意，", "还", "卒业。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

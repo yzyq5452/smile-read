@@ -1,0 +1,43 @@
+{
+  "id": "fable-4",
+  "volume": "三年级下册",
+  "slug": "3b",
+  "title": {
+    "words": ["守株", "待兔"],
+    "tts": null
+  },
+  "author": {
+    "words": ["韩非子"],
+    "tts": null
+  },
+  "author_meta": "韩非子",
+  "source_text": "宋人有耕者。田中有株。兔走触株，折颈而死。因释其耒而守株，冀复得兔。兔不可复得，而身为宋国笑。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["宋人", "有", "耕者。"],
+          "tts": null
+        },
+        {
+          "words": ["田中", "有", "株。"],
+          "tts": null
+        },
+        {
+          "words": ["兔", "走", "触", "株，", "折颈", "而", "死。"],
+          "tts": null
+        },
+        {
+          "words": ["因", "释", "其", "耒", "而", "守", "株，", "冀", "复", "得", "兔。"],
+          "tts": null
+        },
+        {
+          "words": ["兔", "不可", "复得，", "而", "身", "为", "宋国", "笑。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

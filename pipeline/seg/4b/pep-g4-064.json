@@ -1,0 +1,39 @@
+{
+  "id": "pep-g4-064",
+  "volume": "四年级下册",
+  "slug": "4b",
+  "title": {
+    "words": ["繁星", "（一三一）"],
+    "tts": null
+  },
+  "author": {
+    "words": ["冰心"],
+    "tts": null
+  },
+  "author_meta": "冰心",
+  "source_text": "大海啊！哪一颗星没有光？哪一朵花没有香？哪一次我的思潮里没有你波涛的清响？",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["大海啊！"],
+          "tts": null
+        },
+        {
+          "words": ["哪一颗", "星", "没有", "光？"],
+          "tts": null
+        },
+        {
+          "words": ["哪一朵", "花", "没有", "香？"],
+          "tts": null
+        },
+        {
+          "words": ["哪一次", "我的", "思潮里", "没有", "你", "波涛的", "清响？"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

@@ -1,0 +1,63 @@
+{
+  "id": "poem-468",
+  "volume": "七年级下册",
+  "slug": "7b",
+  "title": {
+    "words": [
+      "晚春"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "韩愈"
+    ],
+    "tts": null
+  },
+  "author_meta": "韩愈",
+  "source_text": "草树知春不久归，百般红紫斗芳菲。\n杨花榆荚无才思，惟解漫天作雪飞。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "草树",
+            "知春",
+            "不久归，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "百般",
+            "红紫",
+            "斗芳菲。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "杨花",
+            "榆荚",
+            "无才思，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "惟解",
+            "漫天",
+            "作雪飞。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

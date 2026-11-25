@@ -1,0 +1,66 @@
+{
+  "id": "tang-95",
+  "volume": "七年级下册",
+  "slug": "7b",
+  "title": {
+    "words": [
+      "泊",
+      "秦淮"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "杜牧"
+    ],
+    "tts": null
+  },
+  "author_meta": "杜牧",
+  "source_text": "烟笼寒水月笼沙，夜泊秦淮近酒家。\n商女不知亡国恨，隔江犹唱后庭花。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "烟笼",
+            "寒水",
+            "月",
+            "笼沙，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "夜泊",
+            "秦淮",
+            "近",
+            "酒家。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "商女",
+            "不知",
+            "亡国恨，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "隔江",
+            "犹唱",
+            "后庭花。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

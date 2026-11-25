@@ -1,0 +1,43 @@
+{
+  "id": "poem-447",
+  "volume": "六年级上册",
+  "slug": "6a",
+  "title": {
+    "words": ["江南春"],
+    "tts": null
+  },
+  "author": {
+    "words": ["杜牧"],
+    "tts": null
+  },
+  "author_meta": "杜牧",
+  "source_text": "千里莺啼绿映红，水村山郭酒旗风。\n南朝四百八十寺，多少楼台烟雨中。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["千里", "莺啼", "绿映红，"],
+          "tts": null
+        },
+        {
+          "words": ["水村", "山郭", "酒旗风。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["南朝", "四百八十", "寺，"],
+          "tts": null
+        },
+        {
+          "words": ["多少", "楼台", "烟雨中。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

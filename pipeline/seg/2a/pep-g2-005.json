@@ -1,0 +1,80 @@
+{
+  "id": "pep-g2-005",
+  "volume": "二年级上册",
+  "slug": "2a",
+  "title": {
+    "words": ["场景歌"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "识字课文",
+  "source_text": "一只海鸥，一条帆船。\n一艘军舰，一处港湾。\n一方鱼塘，一块稻田。\n一行垂柳，一座花园。\n一道小溪，一座石桥。\n一丛翠竹，一群飞鸟。\n一面队旗，一把铜号。\n一队“红领巾”，一片欢笑。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["一只", "海鸥，", "一条", "帆船。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["一艘", "军舰，", "一处", "港湾。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["一方", "鱼塘，", "一块", "稻田。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["一行", "垂柳，", "一座", "花园。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["一道", "小溪，", "一座", "石桥。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["一丛", "翠竹，", "一群", "飞鸟。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["一面", "队旗，", "一把", "铜号。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["一队", "“红领巾”，", "一片", "欢笑。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

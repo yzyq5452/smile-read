@@ -1,0 +1,40 @@
+{
+  "id": "pep-g1-068",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["口", "耳", "目"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "识字课文",
+  "source_text": "口耳目手足\n站如松，坐如钟。\n行如风，卧如弓。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["口", "耳", "目", "手", "足"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["站", "如", "松，", "坐", "如", "钟。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["行", "如", "风，", "卧", "如", "弓。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

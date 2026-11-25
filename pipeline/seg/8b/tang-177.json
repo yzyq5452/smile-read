@@ -1,0 +1,87 @@
+{
+  "id": "tang-177",
+  "volume": "八年级下册",
+  "slug": "8b",
+  "title": {
+    "words": [
+      "题",
+      "破山寺",
+      "后",
+      "禅院"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "常建"
+    ],
+    "tts": null
+  },
+  "author_meta": "常建",
+  "source_text": "清晨入古寺，初日照高林。\n曲径通幽处，禅房花木深。\n山光悦鸟性，潭影空人心。\n万籁此都寂，但余钟磬音。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "清晨",
+            "入",
+            "古寺，",
+            "初日",
+            "照",
+            "高林。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "曲径",
+            "通",
+            "幽处，",
+            "禅房",
+            "花木",
+            "深。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "山光",
+            "悦",
+            "鸟性，",
+            "潭影",
+            "空",
+            "人心。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "万籁",
+            "此",
+            "都",
+            "寂，",
+            "但余",
+            "钟磬",
+            "音。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

@@ -1,0 +1,113 @@
+{
+  "id": "pep-g6-030",
+  "volume": "六年级下册",
+  "slug": "6b",
+  "title": {
+    "words": [
+      "迢迢牵牛星"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "古诗十九首"
+    ],
+    "tts": null
+  },
+  "author_meta": "古诗十九首",
+  "source_text": "迢迢牵牛星，皎皎河汉女。\n纤纤擢素手，札札弄机杼。\n终日不成章，泣涕零如雨。\n河汉清且浅，相去复几许。\n盈盈一水间，脉脉不得语。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "迢迢",
+            "牵牛星，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "皎皎",
+            "河汉女。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "纤纤",
+            "擢素手，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "札札",
+            "弄机杼。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "终日",
+            "不成章，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "泣涕",
+            "零如雨。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "河汉",
+            "清且浅，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "相去",
+            "复几许。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "盈盈",
+            "一水间，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "脉脉",
+            "不得语。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

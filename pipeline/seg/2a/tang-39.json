@@ -1,0 +1,43 @@
+{
+  "id": "tang-39",
+  "volume": "二年级上册",
+  "slug": "2a",
+  "title": {
+    "words": ["登", "鹳雀楼"],
+    "tts": null
+  },
+  "author": {
+    "words": ["王之涣"],
+    "tts": null
+  },
+  "author_meta": "王之涣",
+  "source_text": "白日依山尽，黄河入海流。\n欲穷千里目，更上一层楼。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["白日", "依山", "尽，"],
+          "tts": null
+        },
+        {
+          "words": ["黄河", "入海", "流。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["欲穷", "千里", "目，"],
+          "tts": null
+        },
+        {
+          "words": ["更上", "一层", "楼。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

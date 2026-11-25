@@ -1,0 +1,96 @@
+{
+  "id": "pep-g1-034",
+  "volume": "一年级下册",
+  "slug": "1b",
+  "title": {
+    "words": ["春夏", "秋冬"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "识字课文",
+  "source_text": "春风 夏雨 秋霜 冬雪\n春风吹 夏雨落 秋霜降 冬雪飘\n青草 红花 游鱼 飞鸟\n池草青 山花红 鱼出水 鸟入林",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["春风"],
+          "tts": null
+        },
+        {
+          "words": ["夏雨"],
+          "tts": null
+        },
+        {
+          "words": ["秋霜"],
+          "tts": null
+        },
+        {
+          "words": ["冬雪"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["春风", "吹"],
+          "tts": null
+        },
+        {
+          "words": ["夏雨", "落"],
+          "tts": null
+        },
+        {
+          "words": ["秋霜", "降"],
+          "tts": null
+        },
+        {
+          "words": ["冬雪", "飘"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["青草"],
+          "tts": null
+        },
+        {
+          "words": ["红花"],
+          "tts": null
+        },
+        {
+          "words": ["游鱼"],
+          "tts": null
+        },
+        {
+          "words": ["飞鸟"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["池草", "青"],
+          "tts": null
+        },
+        {
+          "words": ["山花", "红"],
+          "tts": null
+        },
+        {
+          "words": ["鱼", "出水"],
+          "tts": null
+        },
+        {
+          "words": ["鸟", "入林"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

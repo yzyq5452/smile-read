@@ -1,0 +1,81 @@
+{
+  "id": "tang-166",
+  "volume": "八年级下册",
+  "slug": "8b",
+  "title": {
+    "words": [
+      "望",
+      "洞庭湖",
+      "赠",
+      "张丞相"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "孟浩然"
+    ],
+    "tts": null
+  },
+  "author_meta": "孟浩然",
+  "source_text": "八月湖水平，涵虚混太清。\n气蒸云梦泽，波撼岳阳城。\n欲济无舟楫，端居耻圣明。\n坐观垂钓者，徒有羡鱼情。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "八月",
+            "湖水平，",
+            "涵虚",
+            "混",
+            "太清。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "气蒸",
+            "云梦泽，",
+            "波撼",
+            "岳阳城。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "欲济",
+            "无",
+            "舟楫，",
+            "端居",
+            "耻",
+            "圣明。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "坐观",
+            "垂钓者，",
+            "徒有",
+            "羡鱼情。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

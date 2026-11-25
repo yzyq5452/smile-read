@@ -1,0 +1,43 @@
+{
+  "id": "pep-g4-010",
+  "volume": "四年级上册",
+  "slug": "4a",
+  "title": {
+    "words": ["暮江吟"],
+    "tts": null
+  },
+  "author": {
+    "words": ["白居易"],
+    "tts": null
+  },
+  "author_meta": "白居易",
+  "source_text": "一道残阳铺水中，半江瑟瑟半江红。\n可怜九月初三夜，露似真珠月似弓。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["一道", "残阳", "铺", "水中，"],
+          "tts": null
+        },
+        {
+          "words": ["半江", "瑟瑟", "半江红。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["可怜", "九月", "初三", "夜，"],
+          "tts": null
+        },
+        {
+          "words": ["露", "似真珠", "月", "似弓。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

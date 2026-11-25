@@ -1,0 +1,43 @@
+{
+  "id": "pep-g4-036",
+  "volume": "四年级下册",
+  "slug": "4b",
+  "title": {
+    "words": ["清平乐·", "村居"],
+    "tts": null
+  },
+  "author": {
+    "words": ["辛弃疾"],
+    "tts": null
+  },
+  "author_meta": "辛弃疾",
+  "source_text": "茅檐低小，溪上青青草。醉里吴音相媚好，白发谁家翁媪？\n大儿锄豆溪东，中儿正织鸡笼。最喜小儿亡赖，溪头卧剥莲蓬。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["茅檐", "低小，", "溪上", "青青草。"],
+          "tts": null
+        },
+        {
+          "words": ["醉里", "吴音", "相媚好，", "白发", "谁家", "翁媪？"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["大儿", "锄豆", "溪东，", "中儿", "正", "织", "鸡笼。"],
+          "tts": null
+        },
+        {
+          "words": ["最喜", "小儿", "亡赖，", "溪头", "卧", "剥", "莲蓬。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

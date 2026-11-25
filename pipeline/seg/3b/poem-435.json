@@ -1,0 +1,43 @@
+{
+  "id": "poem-435",
+  "volume": "三年级下册",
+  "slug": "3b",
+  "title": {
+    "words": ["元日"],
+    "tts": null
+  },
+  "author": {
+    "words": ["王安石"],
+    "tts": null
+  },
+  "author_meta": "王安石",
+  "source_text": "爆竹声中一岁除，春风送暖入屠苏。\n千门万户曈曈日，总把新桃换旧符。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["爆竹", "声中", "一岁", "除，"],
+          "tts": null
+        },
+        {
+          "words": ["春风", "送暖", "入", "屠苏。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["千门", "万户", "曈曈", "日，"],
+          "tts": null
+        },
+        {
+          "words": ["总把", "新桃", "换", "旧符。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

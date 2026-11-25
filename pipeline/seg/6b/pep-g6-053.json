@@ -1,0 +1,51 @@
+{
+  "id": "pep-g6-053",
+  "volume": "六年级下册",
+  "slug": "6b",
+  "title": {
+    "words": ["清平乐·", "春归", "何处"],
+    "tts": null
+  },
+  "author": {
+    "words": ["黄庭坚"],
+    "tts": null
+  },
+  "author_meta": "黄庭坚",
+  "source_text": "春归何处？寂寞无行路。若有人知春去处，唤取归来同住。\n春无踪迹谁知？除非问取黄鹂。百啭无人能解，因风飞过蔷薇。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["春归", "何处？"],
+          "tts": null
+        },
+        {
+          "words": ["寂寞", "无", "行路。"],
+          "tts": null
+        },
+        {
+          "words": ["若", "有人", "知", "春去处，", "唤取", "归来", "同住。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["春无", "踪迹", "谁知？"],
+          "tts": null
+        },
+        {
+          "words": ["除非", "问取", "黄鹂。"],
+          "tts": null
+        },
+        {
+          "words": ["百啭", "无人", "能解，", "因风", "飞过", "蔷薇。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

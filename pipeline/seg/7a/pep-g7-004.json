@@ -1,0 +1,51 @@
+{
+  "id": "pep-g7-004",
+  "volume": "七年级上册",
+  "slug": "7a",
+  "title": {
+    "words": [
+      "天净沙·",
+      "秋思"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "马致远"
+    ],
+    "tts": null
+  },
+  "author_meta": "马致远",
+  "source_text": "枯藤老树昏鸦，小桥流水人家，古道西风瘦马。夕阳西下，断肠人在天涯。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "枯藤",
+            "老树",
+            "昏鸦，",
+            "小桥",
+            "流水",
+            "人家，",
+            "古道",
+            "西风",
+            "瘦马。"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "夕阳",
+            "西下，",
+            "断肠人",
+            "在天涯。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

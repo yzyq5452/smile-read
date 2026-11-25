@@ -1,0 +1,43 @@
+{
+  "id": "pep-g5-012",
+  "volume": "五年级上册",
+  "slug": "5a",
+  "title": {
+    "words": ["己亥", "杂诗"],
+    "tts": null
+  },
+  "author": {
+    "words": ["龚自珍"],
+    "tts": null
+  },
+  "author_meta": "龚自珍",
+  "source_text": "九州生气恃风雷，万马齐喑究可哀。\n我劝天公重抖擞，不拘一格降人材。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["九州", "生气", "恃", "风雷，"],
+          "tts": null
+        },
+        {
+          "words": ["万马齐喑", "究", "可哀。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["我", "劝", "天公", "重", "抖擞，"],
+          "tts": null
+        },
+        {
+          "words": ["不拘一格", "降", "人材。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

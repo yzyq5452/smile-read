@@ -1,0 +1,43 @@
+{
+  "id": "pep-g6-047",
+  "volume": "六年级下册",
+  "slug": "6b",
+  "title": {
+    "words": ["早春", "呈", "水部", "张十八", "员外"],
+    "tts": null
+  },
+  "author": {
+    "words": ["韩愈"],
+    "tts": null
+  },
+  "author_meta": "韩愈",
+  "source_text": "天街小雨润如酥，草色遥看近却无。\n最是一年春好处，绝胜烟柳满皇都。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["天街", "小雨", "润如酥，"],
+          "tts": null
+        },
+        {
+          "words": ["草色", "遥看", "近却无。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["最是", "一年", "春好处，"],
+          "tts": null
+        },
+        {
+          "words": ["绝胜", "烟柳", "满皇都。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

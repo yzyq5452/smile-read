@@ -1,0 +1,40 @@
+{
+  "id": "pep-g1-052",
+  "volume": "一年级下册",
+  "slug": "1b",
+  "title": {
+    "words": ["动物", "儿歌"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "识字课文",
+  "source_text": "蜻蜓半空展翅飞，蝴蝶花间捉迷藏。\n蚯蚓土里造宫殿，蚂蚁地上运食粮。\n蝌蚪池中游得欢，蜘蛛房前结网忙。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["蜻蜓", "半空", "展翅", "飞，", "蝴蝶", "花间", "捉迷藏。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["蚯蚓", "土里", "造", "宫殿，", "蚂蚁", "地上", "运", "食粮。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["蝌蚪", "池中", "游得欢，", "蜘蛛", "房前", "结网", "忙。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

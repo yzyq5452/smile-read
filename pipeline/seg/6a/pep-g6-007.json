@@ -1,0 +1,67 @@
+{
+  "id": "pep-g6-007",
+  "volume": "六年级上册",
+  "slug": "6a",
+  "title": {
+    "words": ["七律·", "长征"],
+    "tts": null
+  },
+  "author": {
+    "words": ["毛泽东"],
+    "tts": null
+  },
+  "author_meta": "毛泽东",
+  "source_text": "红军不怕远征难，万水千山只等闲。\n五岭逶迤腾细浪，乌蒙磅礴走泥丸。\n金沙水拍云崖暖，大渡桥横铁索寒。\n更喜岷山千里雪，三军过后尽开颜。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["红军", "不怕", "远征", "难，"],
+          "tts": null
+        },
+        {
+          "words": ["万水千山", "只", "等闲。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["五岭", "逶迤", "腾", "细浪，"],
+          "tts": null
+        },
+        {
+          "words": ["乌蒙", "磅礴", "走", "泥丸。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["金沙", "水", "拍", "云崖", "暖，"],
+          "tts": null
+        },
+        {
+          "words": ["大渡桥", "横", "铁索", "寒。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["更", "喜", "岷山", "千里", "雪，"],
+          "tts": null
+        },
+        {
+          "words": ["三军", "过后", "尽", "开颜。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

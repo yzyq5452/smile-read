@@ -1,0 +1,43 @@
+{
+  "id": "pep-g6-004",
+  "volume": "六年级上册",
+  "slug": "6a",
+  "title": {
+    "words": ["六月", "二十七日", "望湖楼", "醉书"],
+    "tts": null
+  },
+  "author": {
+    "words": ["苏轼"],
+    "tts": null
+  },
+  "author_meta": "苏轼",
+  "source_text": "黑云翻墨未遮山，白雨跳珠乱入船。\n卷地风来忽吹散，望湖楼下水如天。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["黑云", "翻墨", "未", "遮山，"],
+          "tts": null
+        },
+        {
+          "words": ["白雨", "跳珠", "乱", "入船。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["卷地", "风来", "忽", "吹散，"],
+          "tts": null
+        },
+        {
+          "words": ["望湖楼", "下", "水", "如天。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

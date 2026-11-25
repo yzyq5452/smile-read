@@ -1,0 +1,32 @@
+{
+  "id": "pep-g1-036",
+  "volume": "一年级下册",
+  "slug": "1b",
+  "title": {
+    "words": ["小青蛙"],
+    "tts": null
+  },
+  "author": null,
+  "author_meta": "识字课文",
+  "source_text": "河水清清天气晴，小小青蛙大眼睛。保护禾苗吃害虫，做了不少好事情。请你爱护小青蛙，好让禾苗不生病。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["河水", "清清", "天气", "晴，", "小小", "青蛙", "大", "眼睛。"],
+          "tts": null
+        },
+        {
+          "words": ["保护", "禾苗", "吃", "害虫，", "做了", "不少", "好", "事情。"],
+          "tts": null
+        },
+        {
+          "words": ["请你", "爱护", "小青蛙，", "好让", "禾苗", "不", "生病。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

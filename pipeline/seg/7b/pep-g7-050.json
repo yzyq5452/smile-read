@@ -1,0 +1,63 @@
+{
+  "id": "pep-g7-050",
+  "volume": "七年级下册",
+  "slug": "7b",
+  "title": {
+    "words": [
+      "登",
+      "飞来峰"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "王安石"
+    ],
+    "tts": null
+  },
+  "author_meta": "王安石",
+  "source_text": "飞来山上千寻塔，闻说鸡鸣见日升。\n不畏浮云遮望眼，自缘身在最高层。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "飞来山上",
+            "千寻塔，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "闻说",
+            "鸡鸣",
+            "见日升。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "不畏",
+            "浮云",
+            "遮望眼，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "自缘",
+            "身在",
+            "最高层。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

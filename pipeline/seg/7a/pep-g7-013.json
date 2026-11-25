@@ -1,0 +1,67 @@
+{
+  "id": "pep-g7-013",
+  "volume": "七年级上册",
+  "slug": "7a",
+  "title": {
+    "words": [
+      "峨眉山月歌"
+    ],
+    "tts": null
+  },
+  "author": {
+    "words": [
+      "李白"
+    ],
+    "tts": null
+  },
+  "author_meta": "李白",
+  "source_text": "峨眉山月半轮秋，影入平羌江水流。\n夜发清溪向三峡，思君不见下渝州。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": [
+            "峨眉山",
+            "月",
+            "半轮",
+            "秋，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "影入",
+            "平羌",
+            "江水",
+            "流。"
+          ],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": [
+            "夜发",
+            "清溪",
+            "向",
+            "三峡，"
+          ],
+          "tts": null
+        },
+        {
+          "words": [
+            "思君",
+            "不见",
+            "下",
+            "渝州。"
+          ],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

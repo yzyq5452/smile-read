@@ -1,0 +1,43 @@
+{
+  "id": "poem-zaofabaidi",
+  "volume": "三年级上册",
+  "slug": "3a",
+  "title": {
+    "words": ["早发", "白帝城"],
+    "tts": null
+  },
+  "author": {
+    "words": ["李白"],
+    "tts": null
+  },
+  "author_meta": "李白",
+  "source_text": "朝辞白帝彩云间，千里江陵一日还。\n两岸猿声啼不住，轻舟已过万重山。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["朝辞", "白帝", "彩云间，"],
+          "tts": null
+        },
+        {
+          "words": ["千里", "江陵", "一日", "还。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["两岸", "猿声", "啼", "不住，"],
+          "tts": null
+        },
+        {
+          "words": ["轻舟", "已过", "万重山。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

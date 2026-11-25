@@ -1,0 +1,83 @@
+{
+  "id": "pep-g1-021",
+  "volume": "一年级上册",
+  "slug": "1a",
+  "title": {
+    "words": ["比", "尾巴"],
+    "tts": null
+  },
+  "author": {
+    "words": ["程宏明"],
+    "tts": null
+  },
+  "author_meta": "程宏明",
+  "source_text": "谁的尾巴长？谁的尾巴短？谁的尾巴好像一把伞？\n猴子的尾巴长。兔子的尾巴短。松鼠的尾巴好像一把伞。\n谁的尾巴弯？谁的尾巴扁？谁的尾巴最好看？\n公鸡的尾巴弯。鸭子的尾巴扁。孔雀的尾巴最好看。",
+  "paragraphs": [
+    {
+      "sentences": [
+        {
+          "words": ["谁的", "尾巴", "长？"],
+          "tts": null
+        },
+        {
+          "words": ["谁的", "尾巴", "短？"],
+          "tts": null
+        },
+        {
+          "words": ["谁的", "尾巴", "好像", "一把伞？"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["猴子的", "尾巴", "长。"],
+          "tts": null
+        },
+        {
+          "words": ["兔子的", "尾巴", "短。"],
+          "tts": null
+        },
+        {
+          "words": ["松鼠的", "尾巴", "好像", "一把伞。"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["谁的", "尾巴", "弯？"],
+          "tts": null
+        },
+        {
+          "words": ["谁的", "尾巴", "扁？"],
+          "tts": null
+        },
+        {
+          "words": ["谁的", "尾巴", "最好看？"],
+          "tts": null
+        }
+      ]
+    },
+    {
+      "sentences": [
+        {
+          "words": ["公鸡的", "尾巴", "弯。"],
+          "tts": null
+        },
+        {
+          "words": ["鸭子的", "尾巴", "扁。"],
+          "tts": null
+        },
+        {
+          "words": ["孔雀的", "尾巴", "最好看。"],
+          "tts": null
+        }
+      ]
+    }
+  ],
+  "status": "segmented",
+  "verified_from_pdf": true
+}

@@ -1,0 +1,23 @@
+# Python environments & caches
+.venv-tts/
+.tts-env/
+.cache/
+__pycache__/
+*.pyc
+*.pyo
+
+# Large AI models & source textbook PDFs (do NOT commit)
+models/
+人教版1-9年级语文电子书/
+
+# Generated audio & intermediate TTS/pipeline artifacts
+starread_data/audio/
+pipeline/tts/meta/
+pipeline/tts/anchors/
+pipeline/backup/
+pipeline/work/
+
+# OS & temporary files
+*.tmp
+.DS_Store
+Thumbs.db
