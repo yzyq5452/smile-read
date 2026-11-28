@@ -100,7 +100,15 @@ class MainActivity : AppCompatActivity() {
                 ): WebResourceResponse? {
                     val uri = request.url
                     if (uri.host.equals("appassets.androidplatform.net", ignoreCase = true)) {
-                        return assetLoader.shouldInterceptRequest(uri)
+                        val res = assetLoader.shouldInterceptRequest(uri)
+                        if (res != null && uri.path?.endsWith(".woff2", ignoreCase = true) == true) {
+                            res.mimeType = "font/woff2"
+                            val mergedHeaders = HashMap<String, String>()
+                            res.responseHeaders?.let { mergedHeaders.putAll(it) }
+                            mergedHeaders["Access-Control-Allow-Origin"] = "*"
+                            res.responseHeaders = mergedHeaders
+                        }
+                        return res
                     }
                     return audioCache.serveOrPrefetch(request)
                 }

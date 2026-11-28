@@ -77,7 +77,7 @@ android {
     }
 
     androidResources {
-        noCompress += listOf("js", "css", "json", "webp")
+        noCompress += listOf("js", "css", "json", "webp", "woff2")
     }
 }
 
