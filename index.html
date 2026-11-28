@@ -31,6 +31,14 @@
   <script src="./starread_data/audio_manifest.js" defer onerror="console.log('暂无本地配音清单')"></script>
 
   <style>
+    @font-face {
+      font-family: "SmileKaiTi";
+      src: url("./starread_data/vendor/smile-kaiti.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       --page-bg: #F7F4ED;
       --surface-bg: #FCFBF7;
@@ -166,7 +174,7 @@
     }
 
     /* 交互触控优化 */
-    .sentence-unit, button, .story-paragraph, .grade-pill, .vol-pill {
+    #reading-view, #mobile-reading-dock, #mobile-assist-sheet, .sentence-unit, button, .story-paragraph, .grade-pill, .vol-pill {
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
@@ -190,7 +198,7 @@
       line-height: 1;
       font-weight: 400;
       font-synthesis: none;
-      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", serif !important;
+      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", "SmileKaiTi", serif !important;
       color: var(--glyph-color);
       display: inline-flex;
       align-items: center;
@@ -200,7 +208,7 @@
     }
 
     #story-title-label {
-      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", serif !important;
+      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", "SmileKaiTi", serif !important;
       font-weight: 400;
       font-synthesis: none;
     }
@@ -246,7 +254,7 @@
     }
 
     .font-kaiti, .reading-text, #story-content {
-      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", serif !important;
+      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", "SmileKaiTi", serif !important;
     }
 
     .stroke-glyph {
@@ -323,7 +331,7 @@
       font-weight: 400;
       font-synthesis: none;
       color: var(--glyph-color);
-      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", serif !important;
+      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", "SmileKaiTi", serif !important;
       display: inline-flex;
       align-items: center;
       letter-spacing: normal;
@@ -510,6 +518,8 @@
     .story-paragraph .verse-line {
       display: block;
       text-indent: 0;
+      max-width: 100%;
+      overflow-wrap: break-word;
     }
     .story-paragraph .verse-line + .verse-line {
       margin-top: 0.14em;
@@ -995,7 +1005,7 @@
       gap: 8px;
       padding: 10.5px 24px 10.5px 21px;
       border-radius: 2px 6px 6px 2px;
-      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", serif;
+      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", "SmileKaiTi", serif;
       font-size: 15.5px;
       font-weight: 600;
       letter-spacing: 0.11em;
@@ -1032,7 +1042,7 @@
       gap: 8px;
       padding: 10.5px 14px;
       border-radius: 4px;
-      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", serif;
+      font-family: "KaiTi", "楷体", "STKaiti", "华文楷体", "楷体_GB2312", "SmileKaiTi", serif;
       font-size: 15px;
       font-weight: 400;
       letter-spacing: 0.10em;
@@ -1439,8 +1449,7 @@
       transition: opacity 0.22s ease, filter 0.22s ease;
     }
     #reading-view .scroll-dot-divider,
-    #reading-view .scroll-bottom-divider,
-    #reading-view .reading-footer-nav {
+    #reading-view .scroll-bottom-divider {
       transition: opacity 0.22s ease;
     }
     #reading-view.focus-ruler-active .sentence-unit {
@@ -1453,8 +1462,7 @@
       filter: blur(1.8px);
     }
     #reading-view.focus-ruler-active .scroll-dot-divider,
-    #reading-view.focus-ruler-active .scroll-bottom-divider,
-    #reading-view.focus-ruler-active .reading-footer-nav {
+    #reading-view.focus-ruler-active .scroll-bottom-divider {
       opacity: 0.42;
     }
     #reading-view.focus-ruler-active .sentence-unit.focus-sentence-current {
@@ -1476,13 +1484,33 @@
       filter: blur(1.8px);
     }
     #reading-view.focus-hover-active:not(.focus-ruler-active) .scroll-dot-divider,
-    #reading-view.focus-hover-active:not(.focus-ruler-active) .scroll-bottom-divider,
-    #reading-view.focus-hover-active:not(.focus-ruler-active) .reading-footer-nav {
+    #reading-view.focus-hover-active:not(.focus-ruler-active) .scroll-bottom-divider {
       opacity: 0.42;
     }
     #reading-view.focus-hover-active:not(.focus-ruler-active) .sentence-unit.focus-sentence-hovered {
       opacity: 1 !important;
       filter: none !important;
+    }
+
+    /* 移动端/触屏 GPU 合成优化：关闭全篇 blur 栅格化，仅用轻量 opacity 过渡消除点句卡顿 */
+    @media (max-width: 1023px), (hover: none), (pointer: coarse) {
+      #reading-view #story-content .sentence-unit,
+      #reading-view #story-title-label .sentence-unit,
+      #reading-view #story-author-label {
+        transition: opacity 0.12s ease !important;
+      }
+      #reading-view.focus-ruler-active #story-content .sentence-unit:not(.focus-sentence-current),
+      #reading-view.focus-ruler-active #story-title-label .sentence-unit:not(.focus-sentence-current),
+      #reading-view.focus-ruler-active #story-author-label:not(.focus-sentence-current) {
+        opacity: 0.22;
+        filter: none !important;
+      }
+      #reading-view.focus-hover-active:not(.focus-ruler-active) #story-content .sentence-unit:not(.focus-sentence-hovered),
+      #reading-view.focus-hover-active:not(.focus-ruler-active) #story-title-label .sentence-unit:not(.focus-sentence-hovered),
+      #reading-view.focus-hover-active:not(.focus-ruler-active) #story-author-label:not(.focus-sentence-hovered) {
+        opacity: 0.22;
+        filter: none !important;
+      }
     }
 
     @media (max-width: 1023px) {
@@ -1500,7 +1528,7 @@
 
     @media (max-width: 639px) {
       #story-title-label {
-        font-size: 30px !important;
+        font-size: 32px !important;
       }
       #story-content {
         line-height: 2.45 !important;
@@ -1584,7 +1612,7 @@
       }
       .m-dock-audio-wrap {
         display: inline-flex;
-        align-items: center;
+        align-items: stretch;
         height: 44px;
         border-radius: 9999px;
         background: var(--surface-subtle);
@@ -1602,24 +1630,40 @@
       }
       .m-dock-audio-main {
         height: 100%;
+        line-height: 1;
         padding: 0 12px;
+        margin: 0;
         border: none;
         background: transparent;
         color: var(--glyph-color);
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 5px;
         font-size: 12px;
         font-weight: 600;
         cursor: pointer;
       }
+      #m-read-aloud-icon {
+        display: block;
+        flex-shrink: 0;
+      }
       .m-dock-audio-wrap.is-playing .m-dock-audio-main {
         color: var(--accent);
+        min-width: 40px;
+        padding: 0 11px;
+        justify-content: center;
+        gap: 0;
+      }
+      .m-dock-audio-wrap.is-playing #m-read-aloud-label {
+        display: none;
       }
       .m-dock-audio-slow {
         height: 100%;
+        line-height: 1;
         max-width: 0;
         padding: 0;
+        margin: 0;
         opacity: 0;
         border: none;
         border-left: 0 solid var(--hairline);
@@ -3731,6 +3775,7 @@
       focusGroupElMap.clear();
       focusGroupAudioRangeMap.clear();
       sentenceToFocusGroupMap.clear();
+      currentFocusedEls = [];
       clearHoverFocus(true);
       activeSentenceEl = null;
 
@@ -3984,13 +4029,13 @@
       syncRulerOverlayVisibility();
     }
 
-    // 古诗词 / 现代诗 / 儿歌 / 蒙学韵文：居中单句成行排版，短中句自动微调字号避免单行折断（放大模式仅按比例放大正文，绝不缩小）
+    // 古诗词 / 现代诗 / 儿歌 / 蒙学韵文：居中单句成行排版，短中句微调字号避免单行折断，超长句按 MIN_FS 自然换行（绝不低于 MIN_FS）
     function fitSentenceLinesTypography() {
       const content = document.getElementById('story-content');
       if (!content) return;
       const isCompactMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-      const BASE_FS = isCompactMobile ? 24 : 32;
-      const MIN_FS = isCompactMobile ? 18 : 23;
+      const BASE_FS = isCompactMobile ? 28 : 32;
+      const MIN_FS = isCompactMobile ? 24 : 28;
       let normalFs = BASE_FS;
 
       if (content.classList.contains('is-sentence-line-story')) {
@@ -4037,12 +4082,14 @@
               normalFs = Math.max(MIN_FS, Math.floor(((colWidth - 2) / longestAfter) * normalFs * 2) / 2);
             }
           }
+          normalFs = Math.max(MIN_FS, normalFs);
         }
 
         if (!wasSegmented) content.classList.remove('segmented-active');
       }
 
-      const finalFs = isLargeMode ? Math.round(normalFs * 1.35) : normalFs;
+      const largeFactor = isCompactMobile ? 1.3 : 1.35;
+      const finalFs = isLargeMode ? Math.round(normalFs * largeFactor) : normalFs;
       content.style.fontSize = finalFs + 'px';
     }
 
@@ -4071,6 +4118,11 @@
         const rv = document.getElementById('reading-view');
         if (rv && !rv.classList.contains('hidden')) {
           scheduleOpticalCenter(100);
+        }
+        const wv = document.getElementById('welcome-view');
+        const isCompactNow = window.innerWidth < 640;
+        if (wv && !wv.classList.contains('hidden') && isCompactNow !== lastQuoteWasCompact) {
+          fetchDailyQuote(false);
         }
       });
     }
@@ -5070,7 +5122,7 @@
     function getStoryBaseFontSize() {
       const isCompactMobile = typeof window !== 'undefined' && window.innerWidth < 640;
       if (isCompactMobile) {
-        return isLargeMode ? 31 : 24;
+        return isLargeMode ? Math.round(28 * 1.3) : 28;
       }
       return isLargeMode ? Math.round(32 * 1.35) : 32;
     }
@@ -5102,6 +5154,7 @@
     let isReadingRulerActive = true;
     let focusedFocusGroupId = 0;
     let sortedFocusGroupIds = [];
+    let currentFocusedEls = [];
     let hoveredFocusGroupId = -1;
     let hoverFocusLeaveTimer = null;
 
@@ -5113,10 +5166,10 @@
     }
 
     function clearFocusSentenceClasses() {
-      if (typeof document === 'undefined') return;
-      const rv = document.getElementById('reading-view');
-      if (!rv) return;
-      rv.querySelectorAll('.focus-sentence-current').forEach(el => el.classList.remove('focus-sentence-current'));
+      for (let i = 0; i < currentFocusedEls.length; i++) {
+        currentFocusedEls[i].classList.remove('focus-sentence-current');
+      }
+      currentFocusedEls = [];
     }
 
     function clearHoverFocus(immediate = false) {
@@ -5209,6 +5262,7 @@
       if (els && els.length > 0) {
         for (let i = 0; i < els.length; i++) {
           els[i].classList.add('focus-sentence-current');
+          currentFocusedEls.push(els[i]);
         }
         if (shouldScroll && typeof window !== 'undefined') {
           const bounds = getFocusGroupBounds(targetGroupId);
@@ -5375,13 +5429,18 @@
     };
 
     function getQuotesPool() {
-      if (typeof window !== 'undefined' && Array.isArray(window.STARREAD_QUOTES) && window.STARREAD_QUOTES.length > 0) {
-        return window.STARREAD_QUOTES;
+      const all = (typeof window !== 'undefined' && Array.isArray(window.STARREAD_QUOTES) && window.STARREAD_QUOTES.length > 0)
+        ? window.STARREAD_QUOTES
+        : [FALLBACK_QUOTE];
+      if (typeof window !== 'undefined' && window.innerWidth < 640) {
+        const concise = all.filter(q => q && typeof q.hitokoto === 'string' && q.hitokoto.trim().length <= 18);
+        if (concise.length > 0) return concise;
       }
-      return [FALLBACK_QUOTE];
+      return all;
     }
 
     let currentQuoteIndex = 0;
+    let lastQuoteWasCompact = (typeof window !== 'undefined' && window.innerWidth < 640);
     let quoteFadeTimer = null;
 
     function renderQuote(text, author, source) {
@@ -5418,7 +5477,9 @@
       const sourceEl = document.getElementById('daily-quote-source');
       if (!textEl || !sourceEl) return;
 
+      lastQuoteWasCompact = (typeof window !== 'undefined' && window.innerWidth < 640);
       const quotes = getQuotesPool();
+      if (currentQuoteIndex >= quotes.length) currentQuoteIndex = -1;
       let nextIndex = currentQuoteIndex;
       if (quotes.length > 1) {
         do {
@@ -5705,7 +5766,7 @@
         audioLoadFailed = false;
         const nextSrc = activeAudioSrcList[activeAudioSrcIndex];
         storyAudioEl.src = nextSrc;
-        storyAudioEl.preload = audioPlayMode !== 'idle' ? 'auto' : 'metadata';
+        storyAudioEl.preload = 'auto';
         try { storyAudioEl.load(); } catch (_) {}
         if (pendingSeekContext && pendingSeekContext.token === audioSeekToken && audioPlayMode !== 'idle') {
           seekAndPlayStoryAudio(pendingSeekContext.target, pendingSeekContext.onStarted);
@@ -5834,7 +5895,7 @@
         activeAudioSrcIndex = 0;
         audioLoadFailed = false;
         storyAudioEl.dataset.storyId = story.id;
-        storyAudioEl.preload = 'metadata';
+        storyAudioEl.preload = 'auto';
         storyAudioEl.src = activeAudioSrcList[0];
         try { storyAudioEl.load(); } catch (_) {}
       }
