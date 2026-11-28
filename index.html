@@ -9,7 +9,17 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233E6B5E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20'/%3E%3Cpath d='M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z'/%3E%3C/svg%3E">
   <script>
     try {
-      if (localStorage.getItem('starread_theme_dark') === 'true') {
+      var darkPref = localStorage.getItem('starread_theme_dark');
+      if (darkPref === null && window.SmileReadAndroid && typeof window.SmileReadAndroid.getAllPrefs === 'function') {
+        var rawPrefs = window.SmileReadAndroid.getAllPrefs();
+        if (rawPrefs) {
+          var parsedPrefs = JSON.parse(rawPrefs);
+          if (parsedPrefs && typeof parsedPrefs.starread_theme_dark === 'string') {
+            darkPref = parsedPrefs.starread_theme_dark;
+          }
+        }
+      }
+      if (darkPref === 'true') {
         document.documentElement.classList.add('dark');
       }
     } catch (e) {}
@@ -1617,6 +1627,10 @@
         color: var(--muted-ink);
         font-size: 11px;
         font-weight: 700;
+        letter-spacing: 0.02em;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         overflow: hidden;
         white-space: nowrap;
         pointer-events: none;
@@ -1624,8 +1638,8 @@
         transition: max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1), padding 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
       }
       .m-dock-audio-wrap.is-playing .m-dock-audio-slow {
-        max-width: 56px;
-        padding: 0 10px;
+        max-width: 60px;
+        padding: 0 11px;
         opacity: 1;
         border-left-width: 1px;
         pointer-events: auto;
@@ -1633,33 +1647,6 @@
       .m-dock-audio-slow.is-on {
         background: var(--accent);
         color: var(--surface-bg);
-      }
-      .m-dock-focus-group {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        flex-shrink: 0;
-      }
-      .m-dock-focus-group.hidden {
-        display: none !important;
-      }
-      .m-dock-step-btn {
-        width: 40px;
-        height: 40px;
-        border-radius: 9999px;
-        border: 1px solid var(--hairline);
-        background: var(--surface-subtle);
-        color: var(--glyph-color);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: background-color 0.16s ease, transform 0.12s ease;
-      }
-      .m-dock-step-btn:active {
-        transform: scale(0.92);
-        background: var(--accent-soft);
-        color: var(--accent);
       }
 
       #mobile-assist-backdrop:not(.hidden) {
@@ -1683,9 +1670,9 @@
         z-index: 48;
         background: var(--page-bg);
         border-top: 1px solid var(--hairline-strong);
-        border-radius: 24px 24px 0 0;
+        border-radius: 22px 22px 0 0;
         box-shadow: 0 -18px 44px rgba(0, 0, 0, 0.18);
-        padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
+        padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
         transform: translateY(105%);
         transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
         pointer-events: none;
@@ -1698,33 +1685,33 @@
         pointer-events: auto;
       }
       .m-sheet-handle {
-        width: 38px;
+        width: 36px;
         height: 4px;
         border-radius: 9999px;
         background: var(--hairline-strong);
-        margin: 0 auto 12px;
+        margin: 0 auto 10px;
       }
       .m-sheet-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 14px;
+        margin-bottom: 10px;
       }
       .m-sheet-title {
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 600;
         color: var(--glyph-color);
         letter-spacing: 0.04em;
       }
       .m-sheet-grid {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 10px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
       }
       .m-sheet-pill {
-        min-height: 68px;
-        padding: 10px 8px;
-        border-radius: 16px;
+        min-height: 54px;
+        padding: 8px 4px;
+        border-radius: 14px;
         border: 1px solid var(--hairline);
         background: var(--surface-bg);
         color: var(--muted-ink);
@@ -1732,11 +1719,16 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 6px;
-        font-size: 12.5px;
+        gap: 4px;
+        font-size: 12px;
         font-weight: 600;
         cursor: pointer;
         transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+      }
+      .m-sheet-pill svg {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
       }
       .m-sheet-pill:active {
         transform: scale(0.96);
@@ -1793,6 +1785,173 @@
       }
       #library-list {
         padding-bottom: calc(28px + env(safe-area-inset-bottom)) !important;
+      }
+    }
+
+    /* 手机横屏模式自适应：防裁剪、防重叠、紧凑底栏与书库 */
+    @media (max-height: 540px) and (orientation: landscape) {
+      .welcome-stage {
+        min-height: 100dvh;
+      }
+      .quiet-topbar,
+      .reading-crumb-bar {
+        padding-top: max(10px, env(safe-area-inset-top));
+        padding-left: max(20px, env(safe-area-inset-left));
+        padding-right: max(20px, env(safe-area-inset-right));
+      }
+      .welcome-center {
+        padding: 10px max(24px, env(safe-area-inset-right)) 16px max(24px, env(safe-area-inset-left));
+        max-width: min(680px, 92vw);
+      }
+      .welcome-quote-row {
+        height: auto;
+        min-height: 82px;
+        max-height: 126px;
+        margin-bottom: 18px;
+        gap: 16px;
+      }
+      .quote-box {
+        height: auto;
+        min-height: 82px;
+      }
+      #daily-quote-text {
+        font-size: 19px;
+        line-height: 1.44;
+      }
+      #daily-quote-source {
+        font-size: 12.5px;
+        margin-top: 6px;
+      }
+      .welcome-bottom-spacer {
+        display: none;
+      }
+      #search-dropdown.inline-search-dropdown {
+        max-height: min(62dvh, 250px);
+      }
+      .reading-column {
+        padding: 12px max(24px, env(safe-area-inset-right)) calc(74px + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+      }
+      #story-title-label {
+        font-size: 28px !important;
+      }
+      .scroll-dot-divider {
+        margin: 10px -6px 12px;
+      }
+      .scroll-bottom-divider {
+        margin: 24px -6px 14px;
+      }
+      #reading-rail {
+        transform: translateY(-50%) scale(0.84);
+        transform-origin: right center;
+        right: max(12px, env(safe-area-inset-right));
+      }
+    }
+
+    @media (max-width: 1023px) and (orientation: landscape) {
+      #mobile-reading-dock:not(.hidden) {
+        bottom: max(8px, calc(env(safe-area-inset-bottom) + 4px));
+        min-height: 46px;
+        padding: 4px 10px;
+        width: min(calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)), 480px);
+        gap: 4px;
+      }
+      .m-dock-btn {
+        height: 36px;
+        min-width: 44px;
+        padding: 0 9px;
+        flex-direction: row;
+        gap: 5px;
+      }
+      .m-dock-lbl {
+        font-size: 11px;
+      }
+      .m-dock-audio-wrap {
+        height: 36px;
+      }
+      #mobile-assist-sheet {
+        left: 50%;
+        right: auto;
+        width: min(520px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+        border: 1px solid var(--hairline-strong);
+        border-bottom: none;
+        transform: translate(-50%, 105%);
+        max-height: 84dvh;
+        overflow-y: auto;
+        padding: 8px 16px calc(12px + env(safe-area-inset-bottom));
+      }
+      #mobile-assist-sheet.is-open {
+        transform: translate(-50%, 0);
+      }
+      .m-sheet-handle {
+        margin-bottom: 6px;
+      }
+      .m-sheet-header {
+        margin-bottom: 8px;
+      }
+      .m-sheet-pill {
+        min-height: 44px;
+        flex-direction: row;
+        gap: 6px;
+      }
+      #library-modal {
+        align-items: center !important;
+        padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+      }
+      #library-modal .lib-modal-card {
+        width: min(94vw, 760px) !important;
+        max-width: min(94vw, 760px) !important;
+        height: 94dvh !important;
+        max-height: 94dvh !important;
+        border-radius: 18px !important;
+        border: 1px solid var(--hairline-strong) !important;
+        padding: 10px 14px 10px !important;
+      }
+      #library-modal .lib-modal-card > * + * {
+        margin-top: 6px !important;
+      }
+      #library-list {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        padding-top: 6px !important;
+        padding-bottom: 12px !important;
+      }
+    }
+
+    /* 轻量状态提示 Toast（音频加载异常 / 偏旁笔画库延迟加载等） */
+    #starread-toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(82px, calc(env(safe-area-inset-bottom) + 74px));
+      transform: translate(-50%, 12px);
+      z-index: 80;
+      max-width: min(calc(100vw - 32px), 380px);
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: rgba(252, 251, 247, 0.96);
+      border: 1px solid var(--hairline-strong);
+      color: var(--glyph-color);
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.4;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(31, 29, 26, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    html.dark #starread-toast {
+      background: rgba(34, 33, 31, 0.96);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+    #starread-toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    @media (min-width: 1024px) {
+      #starread-toast {
+        bottom: 28px;
       }
     }
     .lib-search-box {
@@ -1885,11 +2044,18 @@
       padding: 12px;
     }
 
-    /* 书库卡片性能加速：开启 content-visibility 与 GPU 隔离，600+ 卡片丝滑 60fps */
+    /* 书库列表滚动条：移除导致 scrollHeight 抖动的 content-visibility，桌面可拖拽 + 触屏右侧滑块 */
+    #library-list-wrap {
+      position: relative;
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
     #library-list {
       min-height: 0;
       align-content: start;
-      contain: layout paint;
+      padding-right: 6px;
     }
     @supports not selector(::-webkit-scrollbar) {
       #library-list {
@@ -1898,23 +2064,60 @@
       }
     }
     #library-list::-webkit-scrollbar {
-      width: 10px;
+      width: 12px;
     }
     #library-list::-webkit-scrollbar-track {
       background: transparent;
+      border-radius: 9999px;
     }
     #library-list::-webkit-scrollbar-thumb {
       background-color: var(--hairline-strong);
       border-radius: 9999px;
-      border: 1px solid transparent;
+      border: 2px solid transparent;
       background-clip: content-box;
+      min-height: 44px;
     }
-    #library-list::-webkit-scrollbar-thumb:hover {
+    #library-list::-webkit-scrollbar-thumb:hover,
+    #library-list::-webkit-scrollbar-thumb:active {
       background-color: var(--muted-ink);
     }
-    #library-list > div {
-      content-visibility: auto;
-      contain-intrinsic-size: 150px 220px;
+    .lib-touch-scrollbar {
+      position: absolute;
+      top: 4px;
+      right: 0;
+      bottom: 8px;
+      width: 24px;
+      z-index: 5;
+      touch-action: none;
+      user-select: none;
+      cursor: pointer;
+    }
+    .lib-touch-scrollbar.hidden {
+      display: none !important;
+    }
+    .lib-touch-thumb {
+      position: absolute;
+      right: 3px;
+      top: 0;
+      width: 6px;
+      min-height: 40px;
+      border-radius: 9999px;
+      background: var(--hairline-strong);
+      transition: background-color 0.15s ease, width 0.15s ease;
+    }
+    .lib-touch-scrollbar.is-dragging .lib-touch-thumb,
+    .lib-touch-scrollbar:hover .lib-touch-thumb {
+      width: 8px;
+      background: var(--accent);
+    }
+    @media (max-width: 1023px), (pointer: coarse) {
+      #library-list {
+        padding-right: 18px;
+        scrollbar-width: none;
+      }
+      #library-list::-webkit-scrollbar {
+        display: none;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2054,7 +2257,7 @@
       </div>
     </div>
 
-    <div class="h-8" aria-hidden="true"></div>
+    <div class="h-8 welcome-bottom-spacer" aria-hidden="true"></div>
   </section>
 
   <!-- ================= 2. 沉浸式书卷阅读画布（无外框通铺） ================= -->
@@ -2237,21 +2440,17 @@
         </svg>
         <span id="m-read-aloud-label">朗读</span>
       </button>
-      <button id="m-speed-toggle-btn" type="button" onclick="toggleAudioSlowSpeed()" class="m-dock-audio-slow" title="开启慢速朗读" aria-pressed="false">0.7x</button>
+      <button id="m-speed-toggle-btn" type="button" onclick="toggleAudioSlowSpeed()" class="m-dock-audio-slow" title="开启慢速朗读" aria-pressed="false">慢速</button>
     </div>
 
-    <div id="m-focus-nav-group" class="m-dock-focus-group">
-      <button id="m-focus-prev-btn" type="button" onclick="stepFocusSentence(-1)" class="m-dock-step-btn" title="聚焦上一句" aria-label="聚焦上一句">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 15l-6-6-6 6"></path>
-        </svg>
-      </button>
-      <button id="m-focus-next-btn" type="button" onclick="stepFocusSentence(1)" class="m-dock-step-btn" title="聚焦下一句" aria-label="聚焦下一句">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 9l6 6 6-6"></path>
-        </svg>
-      </button>
-    </div>
+    <button id="m-ruler-btn" type="button" onclick="toggleReadingRuler()" class="m-dock-btn is-active" title="开启或关闭聚焦阅读尺" aria-pressed="true">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="6" x2="21" y2="6" opacity="0.38"></line>
+        <rect x="3" y="9.5" width="18" height="5" rx="1.4" fill="currentColor" fill-opacity="0.16"></rect>
+        <line x1="3" y1="18" x2="21" y2="18" opacity="0.38"></line>
+      </svg>
+      <span class="m-dock-lbl">聚焦尺</span>
+    </button>
 
     <button id="m-assist-btn" type="button" onclick="toggleMobileAssistSheet()" class="m-dock-btn" title="打开阅读辅具" aria-expanded="false" aria-controls="mobile-assist-sheet">
       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -2275,53 +2474,42 @@
     </div>
     <div class="m-sheet-grid">
       <button id="m-pinyin-btn" type="button" onclick="togglePinyinDisplay()" class="m-sheet-pill is-active" aria-pressed="true">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 19h16M7 15l5-10 5 10M8.5 12h7"></path>
           <path d="M10 3.5l2-1.5 2 1.5"></path>
         </svg>
-        <span>拼音标注</span>
+        <span>拼音</span>
       </button>
       <button id="m-segment-btn" type="button" onclick="toggleWordSegmentation()" class="m-sheet-pill is-active" aria-pressed="true">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="5.5" width="6.5" height="13" rx="1.6"></rect>
           <rect x="14.5" y="5.5" width="6.5" height="13" rx="1.6"></rect>
           <path d="M11 12h2"></path>
         </svg>
-        <span>词组间隔</span>
+        <span>分词</span>
       </button>
       <button id="m-radical-btn" type="button" onclick="toggleRadicalHighlight()" class="m-sheet-pill" aria-pressed="false">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3.5" y="4.5" width="6.5" height="15" rx="1.6" fill="currentColor" fill-opacity="0.22"></rect>
           <rect x="13.5" y="4.5" width="7" height="15" rx="1.6"></rect>
         </svg>
-        <span>偏旁高亮</span>
-      </button>
-      <button id="m-ruler-btn" type="button" onclick="toggleReadingRuler()" class="m-sheet-pill is-active" aria-pressed="true">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="3" y1="6" x2="21" y2="6" opacity="0.38"></line>
-          <rect x="3" y="9.5" width="18" height="5" rx="1.4" fill="currentColor" fill-opacity="0.16"></rect>
-          <line x1="3" y1="18" x2="21" y2="18" opacity="0.38"></line>
-        </svg>
-        <span>聚焦尺</span>
+        <span>偏旁</span>
       </button>
       <button id="m-typo-btn" type="button" onclick="toggleLargeMode()" class="m-sheet-pill" aria-pressed="false">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 7V5h11v2"></path>
           <path d="M9.5 5v14"></path>
           <path d="M6.5 19h6"></path>
           <path d="M18 10v6"></path>
           <path d="M15 13h6"></path>
         </svg>
-        <span>大字模式</span>
-      </button>
-      <button id="m-theme-btn" type="button" onclick="toggleThemeMode()" class="m-sheet-pill" aria-pressed="false">
-        <svg id="m-theme-icon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
-        </svg>
-        <span id="m-theme-label">夜读模式</span>
+        <span>放大</span>
       </button>
     </div>
   </section>
+
+  <!-- 轻量状态提示 Toast -->
+  <div id="starread-toast" role="status" aria-live="polite"></div>
 
   <!-- ================= 3. 精致书库模态窗 ================= -->
   <div id="library-modal" role="dialog" aria-modal="true" aria-labelledby="library-modal-title" onclick="if(event.target===this)closeLibraryModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 transition-all">
@@ -2383,18 +2571,55 @@
         </div>
       </div>
 
-      <!-- 课文卡片列表 -->
-      <div id="library-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 pt-3 pb-6 px-1 flex-1 overflow-y-auto overscroll-contain">
-        <!-- 动态生成 -->
+      <!-- 课文卡片列表 + 触屏右侧可拖拽滚动条 -->
+      <div id="library-list-wrap" class="relative flex-1 min-h-0 flex flex-col">
+        <div id="library-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 pt-3 pb-6 px-1 flex-1 overflow-y-auto overscroll-contain">
+          <!-- 动态生成 -->
+        </div>
+        <div id="library-touch-scrollbar" class="lib-touch-scrollbar hidden" aria-hidden="true">
+          <div id="library-touch-thumb" class="lib-touch-thumb"></div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 0. 基础工具、安全存储与非阻塞异步资源加载器
+    // 0. 基础工具、安全存储（localStorage + Android SharedPreferences）与延迟加载器
     // =========================================================================
+    let androidPrefsLoaded = false;
+    let androidPrefsCache = null;
+
+    function loadAndroidPrefsCache() {
+      if (androidPrefsLoaded) return androidPrefsCache;
+      androidPrefsLoaded = true;
+      try {
+        const bridge = (typeof window !== 'undefined') ? window.SmileReadAndroid : null;
+        if (bridge && typeof bridge.getAllPrefs === 'function') {
+          const raw = bridge.getAllPrefs();
+          if (typeof raw === 'string' && raw.trim()) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              androidPrefsCache = parsed;
+              for (const [k, v] of Object.entries(parsed)) {
+                if (typeof v === 'string') {
+                  try {
+                    if (typeof localStorage !== 'undefined') localStorage.setItem(k, v);
+                  } catch (_) {}
+                }
+              }
+            }
+          }
+        }
+      } catch (_) {}
+      return androidPrefsCache;
+    }
+
     function storageGet(key) {
+      const cache = loadAndroidPrefsCache();
+      if (cache && Object.prototype.hasOwnProperty.call(cache, key) && cache[key] != null) {
+        return String(cache[key]);
+      }
       try {
         return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
       } catch (_) {
@@ -2403,14 +2628,48 @@
     }
 
     function storageSet(key, val) {
+      const strVal = val == null ? null : String(val);
+      const cache = loadAndroidPrefsCache();
+      if (cache) {
+        if (strVal === null) delete cache[key];
+        else cache[key] = strVal;
+      }
       try {
-        if (typeof localStorage !== 'undefined') localStorage.setItem(key, val);
+        if (typeof localStorage !== 'undefined') {
+          if (strVal === null) localStorage.removeItem(key);
+          else localStorage.setItem(key, strVal);
+        }
       } catch (_) {}
+      try {
+        const bridge = (typeof window !== 'undefined') ? window.SmileReadAndroid : null;
+        if (bridge && typeof bridge.savePref === 'function') {
+          bridge.savePref(String(key), strVal);
+        }
+      } catch (_) {}
+    }
+
+    let readerToastTimer = null;
+    function showReaderToast(message, options) {
+      if (typeof document === 'undefined' || !message) return;
+      const el = document.getElementById('starread-toast');
+      if (!el) return;
+      const duration = (options && Number(options.duration)) ? Number(options.duration) : 3000;
+      el.textContent = String(message);
+      el.classList.add('is-visible');
+      if (readerToastTimer) {
+        clearTimeout(readerToastTimer);
+      }
+      readerToastTimer = setTimeout(() => {
+        readerToastTimer = null;
+        el.classList.remove('is-visible');
+      }, duration);
     }
 
     const loadedScriptPromises = new Map();
     let readingDataLoaded = false;
     let readingDataPromise = null;
+    let strokesDataLoaded = false;
+    let strokesDataPromise = null;
     let openccPromise = null;
     let openccConverter = null;
     let renderStorySeq = 0;
@@ -2435,7 +2694,7 @@
 
     function ensureReadingDataReady() {
       if (readingDataLoaded) return Promise.resolve();
-      if (typeof window !== 'undefined' && window.STARREAD_SEGMENTS && window.pinyinPro && window.STARREAD_STROKES) {
+      if (typeof window !== 'undefined' && window.STARREAD_SEGMENTS && window.pinyinPro) {
         readingDataLoaded = true;
         return Promise.resolve();
       }
@@ -2443,13 +2702,31 @@
         readingDataPromise = Promise.all([
           loadScriptOnce('./starread_data/segments.js'),
           loadScriptOnce('./starread_data/pinyin-pro.js'),
-          loadScriptOnce('./starread_data/strokes.js?v=20261125'),
         ]).then(() => {
           ensurePinyinDictRegistered();
           readingDataLoaded = true;
         });
       }
       return readingDataPromise;
+    }
+
+    function ensureStrokesDataReady() {
+      if (strokesDataLoaded) return Promise.resolve(true);
+      if (typeof window !== 'undefined' && window.STARREAD_STROKES) {
+        strokesDataLoaded = true;
+        return Promise.resolve(true);
+      }
+      if (!strokesDataPromise) {
+        strokesDataPromise = loadScriptOnce('./starread_data/strokes.js?v=20261125').then(() => {
+          strokesDataLoaded = !!(typeof window !== 'undefined' && window.STARREAD_STROKES);
+          if (!strokesDataLoaded) {
+            strokesDataPromise = null;
+            loadedScriptPromises.delete('./starread_data/strokes.js?v=20261125');
+          }
+          return strokesDataLoaded;
+        });
+      }
+      return strokesDataPromise;
     }
 
     function ensureOpenCCReady() {
@@ -2477,6 +2754,11 @@
       const kickOff = () => {
         ensureReadingDataReady();
         ensureOpenCCReady();
+        if (isRadicalActive) {
+          ensureStrokesDataReady().then((ok) => {
+            if (ok && isRadicalActive) upgradeStoryGlyphsToStrokes();
+          });
+        }
       };
       if (typeof requestIdleCallback === 'function') {
         requestIdleCallback(kickOff, { timeout: 600 });
@@ -3176,8 +3458,7 @@
         authorEl.textContent = '文 / ' + authorText;
       }
 
-      const hasAudioWithAuthor = !!(getStoryAudioInfo(story) && segAuthorWords);
-      if (hasAudioWithAuthor) {
+      if (segAuthorWords) {
         authorEl.classList.add('sentence-unit');
         authorEl.dataset.sentenceIndex = '1';
         authorEl.setAttribute('data-sentence-index', '1');
@@ -3191,6 +3472,23 @@
         authorEl.classList.remove('sentence-unit', 'cursor-pointer', 'sentence-reading-active', 'focus-sentence-current', 'focus-sentence-hovered');
         authorEl.removeAttribute('data-sentence-index');
         authorEl.removeAttribute('data-focus-group');
+      }
+    }
+
+    function upgradeStoryGlyphsToStrokes() {
+      if (typeof document === 'undefined' || !window.STARREAD_STROKES) return;
+      const glyphs = document.querySelectorAll('#story-title-label .hanzi-glyph[data-char], #story-content .hanzi-glyph[data-char]');
+      for (let i = 0; i < glyphs.length; i++) {
+        const hzSpan = glyphs[i];
+        if (hzSpan.querySelector('.stroke-glyph')) continue;
+        const ch = hzSpan.dataset.char;
+        const symbolId = ensureStrokeSymbolId(ch);
+        if (!symbolId) continue;
+        const svgUse = createStrokeUseSvg(symbolId);
+        if (!svgUse) continue;
+        hzSpan.setAttribute('aria-label', ch);
+        hzSpan.textContent = '';
+        hzSpan.appendChild(svgUse);
       }
     }
 
@@ -3678,9 +3976,9 @@
       applyTypographySettings(false);
       centerStoryContentOptically();
       rebuildFocusGroupList();
-      const firstBodySentEl = container.querySelector('.sentence-unit[data-focus-group]');
-      const initialFocusGroupId = firstBodySentEl
-        ? Number(firstBodySentEl.dataset.focusGroup)
+      const titleFocusEl = titleLabel ? titleLabel.querySelector('.sentence-unit[data-focus-group]') : null;
+      const initialFocusGroupId = titleFocusEl
+        ? Number(titleFocusEl.dataset.focusGroup)
         : (sortedFocusGroupIds.length > 0 ? sortedFocusGroupIds[0] : 0);
       focusedFocusGroupId = Number.isNaN(initialFocusGroupId) ? 0 : initialFocusGroupId;
       syncRulerOverlayVisibility();
@@ -4143,14 +4441,161 @@
     }
 
     // =========================================================================
-    // 6. 书库抽屉（封面+标题纯净画廊展示，支持实时搜索与分类过滤）
+    // 6. 书库抽屉（封面+标题纯净画廊展示，支持实时搜索、分类记忆与触屏右缘拖拽条）
     // =========================================================================
+    const VALID_LIBRARY_GRADES = new Set(['all', 'g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9']);
+    const VALID_LIBRARY_VOLUMES = new Set(['all', '上册', '下册']);
     let currentLibraryGrade = 'all';
     let currentLibraryVolume = 'all';
     let librarySearchQuery = '';
     let librarySearchTimer = null;
     let libraryRenderToken = 0;
     let libraryRenderRaf = null;
+    let libraryScrollbarRaf = null;
+    let libraryScrollbarBound = false;
+
+    function isLibraryTouchScrollbarMode() {
+      if (typeof window === 'undefined') return false;
+      if (window.innerWidth < 1024) return true;
+      if (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) return true;
+      return false;
+    }
+
+    function syncLibraryTouchScrollbar() {
+      if (typeof document === 'undefined') return;
+      const list = document.getElementById('library-list');
+      const track = document.getElementById('library-touch-scrollbar');
+      const thumb = document.getElementById('library-touch-thumb');
+      if (!list || !track || !thumb) return;
+
+      const scrollHeight = list.scrollHeight || 0;
+      const clientHeight = list.clientHeight || 0;
+      if (!isLibraryTouchScrollbarMode() || scrollHeight <= clientHeight + 2 || clientHeight <= 0) {
+        track.classList.add('hidden');
+        return;
+      }
+
+      track.classList.remove('hidden');
+      const trackHeight = track.clientHeight || clientHeight;
+      if (trackHeight <= 0) return;
+
+      const thumbHeight = Math.max(40, Math.min(trackHeight, Math.round((clientHeight / scrollHeight) * trackHeight)));
+      const maxScroll = Math.max(1, scrollHeight - clientHeight);
+      const maxTop = Math.max(0, trackHeight - thumbHeight);
+      const thumbTop = Math.max(0, Math.min(maxTop, Math.round((list.scrollTop / maxScroll) * maxTop)));
+
+      thumb.style.height = thumbHeight + 'px';
+      thumb.style.transform = `translateY(${thumbTop}px)`;
+    }
+
+    function scheduleLibraryTouchScrollbarSync() {
+      if (libraryScrollbarRaf !== null) return;
+      const run = () => {
+        libraryScrollbarRaf = null;
+        syncLibraryTouchScrollbar();
+      };
+      if (typeof requestAnimationFrame === 'function') {
+        libraryScrollbarRaf = requestAnimationFrame(run);
+      } else {
+        libraryScrollbarRaf = setTimeout(run, 16);
+      }
+    }
+
+    function initLibraryTouchScrollbar() {
+      if (libraryScrollbarBound || typeof document === 'undefined') return;
+      const list = document.getElementById('library-list');
+      const track = document.getElementById('library-touch-scrollbar');
+      const thumb = document.getElementById('library-touch-thumb');
+      if (!list || !track || !thumb) return;
+      libraryScrollbarBound = true;
+
+      list.addEventListener('scroll', () => {
+        scheduleLibraryTouchScrollbarSync();
+      }, { passive: true });
+
+      let dragState = null;
+
+      const getClientY = (e) => {
+        if (e.touches && e.touches.length > 0) return e.touches[0].clientY;
+        if (e.changedTouches && e.changedTouches.length > 0) return e.changedTouches[0].clientY;
+        return e.clientY;
+      };
+
+      const startDrag = (e) => {
+        const scrollHeight = list.scrollHeight || 0;
+        const clientHeight = list.clientHeight || 0;
+        const trackRect = track.getBoundingClientRect();
+        const trackHeight = trackRect.height || track.clientHeight || 0;
+        if (scrollHeight <= clientHeight + 2 || trackHeight <= 0) return;
+
+        if (e.cancelable) e.preventDefault();
+        const clientY = getClientY(e);
+        const thumbHeight = Math.max(40, Math.min(trackHeight, Math.round((clientHeight / scrollHeight) * trackHeight)));
+        const maxTop = Math.max(1, trackHeight - thumbHeight);
+        const maxScroll = Math.max(1, scrollHeight - clientHeight);
+
+        if (e.target !== thumb) {
+          const relY = Math.max(0, Math.min(maxTop, clientY - trackRect.top - thumbHeight / 2));
+          list.scrollTop = (relY / maxTop) * maxScroll;
+          syncLibraryTouchScrollbar();
+        }
+
+        dragState = {
+          startY: clientY,
+          startScrollTop: list.scrollTop,
+          maxTop,
+          maxScroll,
+          pointerId: e.pointerId !== undefined ? e.pointerId : null
+        };
+        track.classList.add('is-dragging');
+        if (dragState.pointerId !== null && typeof track.setPointerCapture === 'function') {
+          try { track.setPointerCapture(dragState.pointerId); } catch (_) {}
+        }
+      };
+
+      const moveDrag = (e) => {
+        if (!dragState) return;
+        if (e.cancelable) e.preventDefault();
+        const clientY = getClientY(e);
+        const dy = clientY - dragState.startY;
+        const nextScroll = dragState.startScrollTop + (dy / dragState.maxTop) * dragState.maxScroll;
+        list.scrollTop = Math.max(0, Math.min(dragState.maxScroll, nextScroll));
+        syncLibraryTouchScrollbar();
+      };
+
+      const endDrag = () => {
+        if (!dragState) return;
+        if (dragState.pointerId !== null && typeof track.releasePointerCapture === 'function') {
+          try { track.releasePointerCapture(dragState.pointerId); } catch (_) {}
+        }
+        dragState = null;
+        track.classList.remove('is-dragging');
+      };
+
+      if (typeof window !== 'undefined' && 'PointerEvent' in window) {
+        track.addEventListener('pointerdown', startDrag);
+        track.addEventListener('pointermove', moveDrag);
+        track.addEventListener('pointerup', endDrag);
+        track.addEventListener('pointercancel', endDrag);
+      } else {
+        track.addEventListener('touchstart', startDrag, { passive: false });
+        track.addEventListener('touchmove', moveDrag, { passive: false });
+        track.addEventListener('touchend', endDrag);
+        track.addEventListener('touchcancel', endDrag);
+        track.addEventListener('mousedown', startDrag);
+        window.addEventListener('mousemove', moveDrag);
+        window.addEventListener('mouseup', endDrag);
+      }
+
+      if (typeof window !== 'undefined') {
+        window.addEventListener('resize', () => {
+          const modal = document.getElementById('library-modal');
+          if (modal && !modal.classList.contains('hidden')) {
+            scheduleLibraryTouchScrollbarSync();
+          }
+        });
+      }
+    }
 
     function cancelLibraryRender() {
       libraryRenderToken++;
@@ -4162,6 +4607,7 @@
 
     function openLibraryModal() {
       clearHoverFocus(true);
+      initLibraryTouchScrollbar();
       const searchWrap = document.getElementById('inline-search-wrap');
       if (searchWrap && searchWrap.classList.contains('is-open')) {
         closeSearchModal();
@@ -4173,10 +4619,11 @@
       syncRulerOverlayVisibility();
       if (document.body) document.body.style.overflow = 'hidden';
       clearLibrarySearch(false);
-      currentLibraryGrade = 'all';
-      currentLibraryVolume = 'all';
+      if (!VALID_LIBRARY_GRADES.has(currentLibraryGrade)) currentLibraryGrade = 'all';
+      if (!VALID_LIBRARY_VOLUMES.has(currentLibraryVolume)) currentLibraryVolume = 'all';
       updateGradeVolumePills();
       renderLibraryItems();
+      scheduleLibraryTouchScrollbarSync();
     }
 
     function closeLibraryModal() {
@@ -4188,6 +4635,8 @@
       }
       const list = document.getElementById('library-list');
       if (list) list.innerHTML = '';
+      const track = document.getElementById('library-touch-scrollbar');
+      if (track) track.classList.add('hidden');
       if (document.body) document.body.style.overflow = '';
       syncRulerOverlayVisibility();
     }
@@ -4219,13 +4668,15 @@
     }
 
     function setLibraryGrade(grade, shouldRender = true) {
-      currentLibraryGrade = grade || 'g1';
+      currentLibraryGrade = VALID_LIBRARY_GRADES.has(grade) ? grade : 'all';
+      storageSet('starread_library_grade', currentLibraryGrade);
       updateGradeVolumePills();
       if (shouldRender) renderLibraryItems();
     }
 
     function setLibraryVolume(vol, shouldRender = true) {
-      currentLibraryVolume = vol || '上册';
+      currentLibraryVolume = VALID_LIBRARY_VOLUMES.has(vol) ? vol : 'all';
+      storageSet('starread_library_volume', currentLibraryVolume);
       updateGradeVolumePills();
       if (shouldRender) renderLibraryItems();
     }
@@ -4316,6 +4767,7 @@
             <p class="text-xs font-medium">未找到匹配的课文篇目</p>
           </div>
         `;
+        scheduleLibraryTouchScrollbarSync();
         return;
       }
 
@@ -4327,7 +4779,9 @@
         fragment.appendChild(createLibraryCardNode(filtered[i]));
       }
       list.innerHTML = '';
+      list.scrollTop = 0;
       list.appendChild(fragment);
+      scheduleLibraryTouchScrollbarSync();
 
       if (firstEnd < filtered.length) {
         let cursor = firstEnd;
@@ -4341,6 +4795,7 @@
           }
           list.appendChild(batchFrag);
           cursor = end;
+          scheduleLibraryTouchScrollbarSync();
           if (cursor < filtered.length) {
             if (typeof requestAnimationFrame === 'function') {
               libraryRenderRaf = requestAnimationFrame(appendNextBatch);
@@ -4373,11 +4828,26 @@
         btn.classList.toggle('is-active', isRadicalActive);
         btn.setAttribute('aria-pressed', isRadicalActive ? 'true' : 'false');
       }
+      if (isRadicalActive && (typeof window === 'undefined' || !window.STARREAD_STROKES)) {
+        ensureStrokesDataReady().then((ok) => {
+          if (ok && isRadicalActive) {
+            upgradeStoryGlyphsToStrokes();
+          } else if (!ok && isRadicalActive) {
+            showReaderToast('偏旁笔画库加载失败，请检查网络', { duration: 3000 });
+          }
+        });
+      } else if (isRadicalActive) {
+        upgradeStoryGlyphsToStrokes();
+      }
       syncMobileUIState();
     }
 
     function toggleRadicalHighlight() {
-      applyRadicalUIState(!isRadicalActive);
+      const nextActive = !isRadicalActive;
+      if (nextActive && (typeof window === 'undefined' || !window.STARREAD_STROKES)) {
+        showReaderToast('正在加载偏旁笔画库…', { duration: 2200 });
+      }
+      applyRadicalUIState(nextActive);
       storageSet('starread_radical', isRadicalActive ? 'true' : 'false');
     }
 
@@ -5082,7 +5552,7 @@
     }
 
     // =========================================================================
-    // 9. 本地高质量配音播放器（整篇朗读按钮 + 逐句点击精准停顿）
+    // 9. 本地高质量配音播放器（多镜像容错 + 精准 seek 校验 + 整篇/逐句双步点击朗读）
     // =========================================================================
     const storyAudioEl = (typeof Audio !== 'undefined') ? new Audio() : null;
     if (storyAudioEl) {
@@ -5090,6 +5560,7 @@
     }
     let audioPlayMode = 'idle'; // 'idle' | 'full' | 'sentence'
     let activeAudioSentenceIndex = -1;
+    let activeAudioGroupId = -1;
     let sentenceStopAt = 0;
     let audioRafId = null;
     let audioSeekToken = 0;
@@ -5098,6 +5569,19 @@
     let isAudioPlayingActive = false;
     let audioPlaybackRate = 1; // 0.7 = 慢速, 1 = 正常
     let rulerWasOffBeforeFullRead = false;
+    let activeAudioStoryId = '';
+    let activeAudioSrcList = [];
+    let activeAudioSrcIndex = 0;
+    let audioLoadFailed = false;
+    let audioLoadTimeoutId = null;
+    let pendingSeekContext = null;
+
+    function clearAudioLoadTimeout() {
+      if (audioLoadTimeoutId) {
+        clearTimeout(audioLoadTimeoutId);
+        audioLoadTimeoutId = null;
+      }
+    }
 
     function applyAudioPlaybackRateToEl() {
       if (!storyAudioEl) return;
@@ -5132,9 +5616,9 @@
       setAudioPlaybackRate(audioPlaybackRate === 0.7 ? 1 : 0.7);
     }
 
-    function resolveStoryAudioSrc(rawSrc) {
-      if (!rawSrc) return '';
-      if (/^https?:\/\//i.test(rawSrc)) return rawSrc;
+    function resolveStoryAudioSrcList(rawSrc) {
+      if (!rawSrc) return [];
+      if (/^https?:\/\//i.test(rawSrc)) return [rawSrc];
       const loc = (typeof window !== 'undefined' && window.location) ? window.location : null;
       const protocol = loc ? loc.protocol : '';
       const hostname = loc ? loc.hostname : '';
@@ -5142,18 +5626,39 @@
       const cfg = (typeof window !== 'undefined' && window.STARREAD_CONFIG && typeof window.STARREAD_CONFIG === 'object')
         ? window.STARREAD_CONFIG
         : null;
-      const base = cfg && typeof cfg.audioBaseUrl === 'string' ? cfg.audioBaseUrl.trim().replace(/\/+$/, '') : '';
       const preferRemoteOnLocal = !!(cfg && cfg.preferRemoteOnLocal);
 
       if (isLocal && !preferRemoteOnLocal) {
-        return rawSrc;
+        return [rawSrc];
       }
-      if (base) {
-        const filename = rawSrc.split('/').pop();
-        return filename ? `${base}/${filename}` : rawSrc;
+
+      const baseList = [];
+      const addBase = (b) => {
+        if (typeof b !== 'string') return;
+        const clean = b.trim().replace(/\/+$/, '');
+        if (clean && !baseList.includes(clean)) baseList.push(clean);
+      };
+      if (cfg && Array.isArray(cfg.audioBaseUrls)) {
+        for (let i = 0; i < cfg.audioBaseUrls.length; i++) {
+          addBase(cfg.audioBaseUrls[i]);
+        }
+      }
+      if (cfg && typeof cfg.audioBaseUrl === 'string') {
+        addBase(cfg.audioBaseUrl);
+      }
+
+      const filename = rawSrc.split('/').pop();
+      if (baseList.length > 0) {
+        if (!filename) return [rawSrc];
+        return baseList.map(base => `${base}/${filename}`);
       }
       // 线上环境尚未配置远程音频地址时，隐藏朗读入口避免 404
-      return '';
+      return [];
+    }
+
+    function resolveStoryAudioSrc(rawSrc) {
+      const list = resolveStoryAudioSrcList(rawSrc);
+      return list.length > 0 ? list[0] : '';
     }
 
     function getStoryAudioInfo(story) {
@@ -5162,9 +5667,58 @@
       if (!manifest || typeof manifest !== 'object') return null;
       const info = manifest[story.id];
       if (!info || !info.src || !Array.isArray(info.s) || info.s.length === 0) return null;
-      const resolvedSrc = resolveStoryAudioSrc(info.src);
-      if (!resolvedSrc) return null;
-      return Object.assign({}, info, { src: resolvedSrc });
+      const resolvedSrcs = resolveStoryAudioSrcList(info.src);
+      if (resolvedSrcs.length === 0) return null;
+      return Object.assign({}, info, { src: resolvedSrcs[0], srcs: resolvedSrcs });
+    }
+
+    function isAudioTargetSeekable(el, target) {
+      if (!el) return false;
+      try {
+        const seekable = el.seekable;
+        if (seekable && typeof seekable.length === 'number') {
+          if (seekable.length === 0) return false;
+          for (let i = 0; i < seekable.length; i++) {
+            const start = seekable.start(i);
+            const end = seekable.end(i);
+            if (target >= start - 0.05 && target <= end + 0.05) return true;
+          }
+          return false;
+        }
+      } catch (_) {}
+      return el.readyState >= 3;
+    }
+
+    function isAudioReadyToSeek(el, target) {
+      if (!el) return false;
+      if (el.readyState >= 3) return true;
+      if (el.readyState >= 2 && target <= 0.05) return true;
+      if (el.readyState >= 2 && isAudioTargetSeekable(el, target)) return true;
+      return false;
+    }
+
+    function tryNextAudioMirror(reason) {
+      clearAudioLoadTimeout();
+      if (!storyAudioEl) return false;
+      if (activeAudioSrcIndex + 1 < activeAudioSrcList.length) {
+        activeAudioSrcIndex++;
+        audioLoadFailed = false;
+        const nextSrc = activeAudioSrcList[activeAudioSrcIndex];
+        storyAudioEl.src = nextSrc;
+        storyAudioEl.preload = audioPlayMode !== 'idle' ? 'auto' : 'metadata';
+        try { storyAudioEl.load(); } catch (_) {}
+        if (pendingSeekContext && pendingSeekContext.token === audioSeekToken && audioPlayMode !== 'idle') {
+          seekAndPlayStoryAudio(pendingSeekContext.target, pendingSeekContext.onStarted);
+        }
+        return true;
+      }
+      audioLoadFailed = true;
+      if (audioPlayMode !== 'idle') {
+        console.warn('全部音频镜像加载失败:', reason);
+        stopStoryAudio(false);
+        showReaderToast('朗读音频加载失败，请检查网络或稍后重试', { duration: 3600 });
+      }
+      return false;
     }
 
     function updateReadAloudButtonUI(isPlaying) {
@@ -5233,11 +5787,14 @@
 
     function stopStoryAudio(hideButton = false) {
       audioSeekToken++;
+      clearAudioLoadTimeout();
+      pendingSeekContext = null;
       awaitingAudioSeek = false;
       isAudioPlayingActive = false;
       rulerWasOffBeforeFullRead = false;
       cancelAudioLoop();
       audioPlayMode = 'idle';
+      activeAudioGroupId = -1;
       sentenceStopAt = 0;
       if (storyAudioEl) {
         try { storyAudioEl.pause(); } catch (_) {}
@@ -5259,6 +5816,10 @@
       const rv = document.getElementById('reading-view');
       const info = getStoryAudioInfo(story);
       if (!info) {
+        activeAudioStoryId = '';
+        activeAudioSrcList = [];
+        activeAudioSrcIndex = 0;
+        audioLoadFailed = false;
         if (wrap) wrap.classList.add('hidden');
         if (rv) rv.classList.remove('has-story-audio');
         syncMobileUIState();
@@ -5267,9 +5828,14 @@
       if (rv) rv.classList.add('has-story-audio');
       if (wrap) wrap.classList.remove('hidden');
       updateReadAloudButtonUI(false);
-      if (storyAudioEl && storyAudioEl.dataset.storyId !== story.id) {
+      if (storyAudioEl && (activeAudioStoryId !== story.id || storyAudioEl.dataset.storyId !== story.id || audioLoadFailed)) {
+        activeAudioStoryId = story.id;
+        activeAudioSrcList = info.srcs.slice();
+        activeAudioSrcIndex = 0;
+        audioLoadFailed = false;
         storyAudioEl.dataset.storyId = story.id;
-        storyAudioEl.src = info.src;
+        storyAudioEl.preload = 'metadata';
+        storyAudioEl.src = activeAudioSrcList[0];
         try { storyAudioEl.load(); } catch (_) {}
       }
       applyAudioPlaybackRateToEl();
@@ -5278,14 +5844,47 @@
 
     function seekAndPlayStoryAudio(startSec, onStarted) {
       if (!storyAudioEl) return;
+      if (audioLoadFailed && activeAudioSrcList.length > 0) {
+        activeAudioSrcIndex = 0;
+        audioLoadFailed = false;
+        storyAudioEl.src = activeAudioSrcList[0];
+        try { storyAudioEl.load(); } catch (_) {}
+      }
+
       const token = ++audioSeekToken;
       const target = Math.max(0, Number(startSec) || 0);
       pendingSeekStart = target;
-      awaitingAudioSeek = true;
+      awaitingAudioSeek = target > 0.025;
       isAudioPlayingActive = false;
+      pendingSeekContext = { token, target, onStarted, retriedSnap: false };
+      storyAudioEl.preload = 'auto';
+      clearAudioLoadTimeout();
+
+      const verifyAndReseekOnce = () => {
+        if (token !== audioSeekToken || audioPlayMode === 'idle') return;
+        const actual = storyAudioEl.currentTime || 0;
+        if (target > 0.35 && Math.abs(actual - target) > 0.35 && pendingSeekContext && pendingSeekContext.token === token && !pendingSeekContext.retriedSnap) {
+          pendingSeekContext.retriedSnap = true;
+          awaitingAudioSeek = true;
+          const doReseek = () => {
+            if (token !== audioSeekToken || audioPlayMode === 'idle') return;
+            try {
+              storyAudioEl.currentTime = target;
+            } catch (_) {
+              awaitingAudioSeek = false;
+            }
+          };
+          if (storyAudioEl.readyState >= 2) {
+            doReseek();
+          } else {
+            storyAudioEl.addEventListener('canplay', doReseek, { once: true });
+          }
+        }
+      };
 
       const beginPlay = () => {
-        if (token !== audioSeekToken) return;
+        clearAudioLoadTimeout();
+        if (token !== audioSeekToken || audioPlayMode === 'idle') return;
         try {
           if (Math.abs((storyAudioEl.currentTime || 0) - target) > 0.025) {
             storyAudioEl.currentTime = target;
@@ -5301,23 +5900,49 @@
           playPromise.then(() => {
             if (token === audioSeekToken && audioPlayMode !== 'idle') {
               isAudioPlayingActive = true;
+              verifyAndReseekOnce();
             }
           }).catch((err) => {
-            if (token === audioSeekToken) {
+            if (token === audioSeekToken && audioPlayMode !== 'idle') {
               console.warn('音频播放未能启动:', err);
-              stopStoryAudio(false);
+              if (!tryNextAudioMirror(err && err.message ? err.message : 'play-rejected')) {
+                // tryNextAudioMirror already stopped and toasted when mirrors exhausted
+              }
             }
           });
         } else {
           isAudioPlayingActive = true;
+          verifyAndReseekOnce();
         }
         if (typeof onStarted === 'function') onStarted();
       };
 
-      if (storyAudioEl.readyState >= 1) {
+      if (isAudioReadyToSeek(storyAudioEl, target)) {
         beginPlay();
-      } else {
-        storyAudioEl.addEventListener('loadedmetadata', beginPlay, { once: true });
+        return;
+      }
+
+      let settled = false;
+      const onReady = () => {
+        if (settled || token !== audioSeekToken) return;
+        if (!isAudioReadyToSeek(storyAudioEl, target)) return;
+        settled = true;
+        storyAudioEl.removeEventListener('canplay', onReady);
+        storyAudioEl.removeEventListener('loadeddata', onReady);
+        beginPlay();
+      };
+
+      storyAudioEl.addEventListener('canplay', onReady);
+      storyAudioEl.addEventListener('loadeddata', onReady);
+      audioLoadTimeoutId = setTimeout(() => {
+        audioLoadTimeoutId = null;
+        if (settled || token !== audioSeekToken || audioPlayMode === 'idle') return;
+        storyAudioEl.removeEventListener('canplay', onReady);
+        storyAudioEl.removeEventListener('loadeddata', onReady);
+        tryNextAudioMirror('timeout');
+      }, 9000);
+
+      if (storyAudioEl.readyState === 0) {
         try { storyAudioEl.load(); } catch (_) {}
       }
     }
@@ -5354,7 +5979,7 @@
           return;
         }
         const curT = storyAudioEl.currentTime || 0;
-        if (awaitingAudioSeek && !storyAudioEl.seeking && Math.abs(curT - pendingSeekStart) <= 0.25) {
+        if (awaitingAudioSeek && !storyAudioEl.seeking && Math.abs(curT - pendingSeekStart) <= 0.35) {
           awaitingAudioSeek = false;
         }
 
@@ -5388,6 +6013,7 @@
       const wasOff = !isReadingRulerActive;
       rulerWasOffBeforeFullRead = wasOff;
       audioPlayMode = 'full';
+      activeAudioGroupId = -1;
       clearHoverFocus(true);
       if (wasOff) {
         applyReadingRulerUIState(true);
@@ -5413,6 +6039,7 @@
 
       stopStoryAudio(false);
       audioPlayMode = 'sentence';
+      activeAudioGroupId = Number(groupId);
       sentenceStopAt = Number(endSpan[1]) || 0;
       clearHoverFocus(true);
       if (!isReadingRulerActive) {
@@ -5434,6 +6061,48 @@
       playFocusGroupAudio(groupId, idx);
     }
 
+    function handleReadingSentenceClick(unit) {
+      if (!unit) return;
+      const rv = document.getElementById('reading-view');
+      if (!rv) return;
+      const idx = Number(unit.dataset.sentenceIndex);
+      if (Number.isNaN(idx)) return;
+      const rawGroup = unit.dataset.focusGroup;
+      const groupId = rawGroup !== undefined
+        ? Number(rawGroup)
+        : (sentenceToFocusGroupMap.has(idx) ? sentenceToFocusGroupMap.get(idx) : idx);
+      if (Number.isNaN(groupId)) return;
+
+      const wasAlreadyFocused = isReadingRulerActive && focusedFocusGroupId === groupId;
+      if (!wasAlreadyFocused) {
+        if (audioPlayMode !== 'idle') {
+          stopStoryAudio(false);
+        }
+        if (!isReadingRulerActive) {
+          applyReadingRulerUIState(true);
+          storageSet('starread_ruler_v2', 'true');
+        }
+        setFocusedGroup(groupId, false);
+        return;
+      }
+
+      const isPlayingThisGroup =
+        (audioPlayMode === 'sentence' && activeAudioGroupId === groupId) ||
+        (audioPlayMode === 'full' && sentenceToFocusGroupMap.get(activeAudioSentenceIndex) === groupId);
+      if (isPlayingThisGroup) {
+        stopStoryAudio(false);
+        return;
+      }
+
+      if (rv.classList.contains('has-story-audio')) {
+        if (focusGroupElMap.has(groupId)) {
+          playFocusGroupAudio(groupId, idx);
+        } else {
+          playSingleSentence(idx);
+        }
+      }
+    }
+
     if (storyAudioEl) {
       storyAudioEl.addEventListener('loadedmetadata', () => {
         applyAudioPlaybackRateToEl();
@@ -5441,7 +6110,27 @@
       storyAudioEl.addEventListener('play', () => {
         applyAudioPlaybackRateToEl();
       });
+      storyAudioEl.addEventListener('playing', () => {
+        if (audioPlayMode === 'sentence' && awaitingAudioSeek && pendingSeekStart > 0.35) {
+          const curT = storyAudioEl.currentTime || 0;
+          if (Math.abs(curT - pendingSeekStart) > 0.35 && pendingSeekContext && pendingSeekContext.token === audioSeekToken && !pendingSeekContext.retriedSnap) {
+            pendingSeekContext.retriedSnap = true;
+            try { storyAudioEl.currentTime = pendingSeekStart; } catch (_) {}
+          }
+        }
+      });
       storyAudioEl.addEventListener('seeked', () => {
+        if (awaitingAudioSeek && pendingSeekStart > 0.35 && Math.abs((storyAudioEl.currentTime || 0) - pendingSeekStart) > 0.35) {
+          if (pendingSeekContext && pendingSeekContext.token === audioSeekToken && !pendingSeekContext.retriedSnap) {
+            pendingSeekContext.retriedSnap = true;
+            try {
+              storyAudioEl.currentTime = pendingSeekStart;
+            } catch (_) {
+              awaitingAudioSeek = false;
+            }
+            return;
+          }
+        }
         awaitingAudioSeek = false;
       });
       storyAudioEl.addEventListener('pause', () => {
@@ -5459,9 +6148,7 @@
         }
       });
       storyAudioEl.addEventListener('error', () => {
-        if (audioPlayMode !== 'idle') {
-          stopStoryAudio(false);
-        }
+        tryNextAudioMirror('media-error');
       });
     }
 
@@ -5469,6 +6156,8 @@
     // 10. 启动、事件委托与全局初始化
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
+      loadAndroidPrefsCache();
+
       const corpus = getFullCorpus();
       if (corpus.length > 0 && !currentStory) {
         currentStory = corpus[0];
@@ -5478,13 +6167,18 @@
       const savedThemeDark = storageGet('starread_theme_dark');
       switchTheme(savedThemeDark === 'true', false);
 
-      // 恢复拼音、分词、偏旁、大字排版、聚焦尺与朗读倍速偏好
+      // 恢复拼音、分词、偏旁、大字排版、聚焦尺、朗读倍速与书库筛选记忆
       const savedPinyin = storageGet('starread_pinyin');
       const savedSegment = storageGet('starread_segment');
       const savedRadical = storageGet('starread_radical');
       const savedAudioRate = storageGet('starread_audio_rate');
       const savedLargeMode = storageGet('starread_large_mode');
       const savedRuler = storageGet('starread_ruler_v2');
+      const savedLibGrade = storageGet('starread_library_grade');
+      const savedLibVol = storageGet('starread_library_volume');
+      currentLibraryGrade = VALID_LIBRARY_GRADES.has(savedLibGrade) ? savedLibGrade : 'all';
+      currentLibraryVolume = VALID_LIBRARY_VOLUMES.has(savedLibVol) ? savedLibVol : 'all';
+
       applyPinyinUIImmediate(savedPinyin !== 'false');
       applySegmentUIState(savedSegment === '0' ? 0 : 1);
       applyRadicalUIState(savedRadical === 'true');
@@ -5496,7 +6190,7 @@
       showWelcomeView();
       fetchDailyQuote(false);
 
-      // 句级点击切换焦点 / 悬停聚焦 / 同步播放事件委托
+      // 句级点击切换焦点 / 悬停聚焦 / 同步播放事件委托（双步点击：第1次仅聚焦，第2次朗读）
       const rv = document.getElementById('reading-view');
       if (rv) {
         rv.addEventListener('pointerover', (e) => {
@@ -5530,20 +6224,7 @@
             ? e.target.closest('.sentence-unit[data-sentence-index]')
             : null;
           if (!unit) return;
-          const idx = Number(unit.dataset.sentenceIndex);
-          const rawGroup = unit.dataset.focusGroup;
-          const groupId = rawGroup !== undefined ? Number(rawGroup) : sentenceToFocusGroupMap.get(idx);
-          if (Number.isNaN(idx)) return;
-          if (isReadingRulerActive && groupId !== undefined && !Number.isNaN(groupId)) {
-            setFocusedGroup(groupId, false);
-          }
-          if (rv.classList.contains('has-story-audio')) {
-            if (groupId !== undefined && !Number.isNaN(groupId)) {
-              playFocusGroupAudio(groupId, idx);
-            } else {
-              playSingleSentence(idx);
-            }
-          }
+          handleReadingSentenceClick(unit);
         });
       }
 
@@ -5565,7 +6246,9 @@
         });
       }
 
-      // 空闲时后台静默预载分词、拼音与笔画矢量库
+      initLibraryTouchScrollbar();
+
+      // 空闲时后台静默预载分词与拼音（不预载 13MB strokes.js，仅在开启偏旁高亮时按需加载）
       scheduleIdlePreload();
     });
 
@@ -5672,23 +6355,6 @@
       syncPill('m-radical-btn', typeof isRadicalActive !== 'undefined' ? isRadicalActive : false);
       syncPill('m-ruler-btn', typeof isReadingRulerActive !== 'undefined' ? isReadingRulerActive : true);
       syncPill('m-typo-btn', typeof isLargeMode !== 'undefined' ? isLargeMode : false);
-      syncPill('m-theme-btn', typeof isCurrentDark !== 'undefined' ? isCurrentDark : false);
-
-      const mThemeIcon = document.getElementById('m-theme-icon');
-      const mThemeLbl = document.getElementById('m-theme-label');
-      if (mThemeIcon && typeof isCurrentDark !== 'undefined') {
-        mThemeIcon.innerHTML = isCurrentDark
-          ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
-          : '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
-      }
-      if (mThemeLbl && typeof isCurrentDark !== 'undefined') {
-        mThemeLbl.textContent = isCurrentDark ? '日间模式' : '夜读模式';
-      }
-
-      const focusGroup = document.getElementById('m-focus-nav-group');
-      if (focusGroup && typeof isReadingRulerActive !== 'undefined') {
-        focusGroup.classList.toggle('hidden', !isReadingRulerActive);
-      }
 
       const rv = document.getElementById('reading-view');
       const hasAudio = !!(rv && rv.classList.contains('has-story-audio'));

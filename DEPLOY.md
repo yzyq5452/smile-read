@@ -27,20 +27,19 @@
 
 ---
 
-## 二、全量 643 篇录音托管说明
+## 二、全量 643 篇录音与国内免代理加速配置
 
-全量音频已永久托管在独立公开仓库的 GitHub Pages 上，由 [`starread_data/config.js`](starread_data/config.js) 指定远程地址：
+全量音频已永久托管在独立公开仓库的 GitHub Pages 上，并由 [`starread_data/config.js`](starread_data/config.js) 配置按国内直连实测优先级排序的多镜像回退列表 `audioBaseUrls`（支持 HTTP 200 与 Range 206，单节点失败或超时自动切换下一镜像）：
 
-```js
-window.STARREAD_CONFIG = {
-  audioBaseUrl: 'https://yzyq5452.github.io/smile-read-audio',
-  preferRemoteOnLocal: false,
-};
-```
+- `https://fastly.jsdelivr.net/gh/yzyq5452/smile-read-audio@main`（主 CDN，稳定性高）
+- `https://cdn.jsdmirror.com/gh/yzyq5452/smile-read-audio@main`（国内节点加速）
+- `gh-proxy` 系列直连镜像（`v6.gh-proxy.org` / `gh-proxy.org` / `gh-proxy.com` / `hk.gh-proxy.com`）
+- `https://yzyq5452.github.io/smile-read-audio`（源站最终兜底，同时保留兼容字段 `audioBaseUrl`）
 
 - 在本地双击 [`index.html`](index.html) 或 [`启动微笑伴读.bat`](启动微笑伴读.bat) 时，仍会自动读取本地 `./starread_data/audio/`。
-- 在线上网页或安卓 APK 中打开时，会自动从 `audioBaseUrl` 拉取对应篇目的 `.mp3` 播放（安卓端还会在后台把已听过的音频自动缓存到手机本地）。
-- **关于已同步上传的 EdgeOne 音频项目 `smile-read-audio`（项目 ID：`makers-ajfioayam6pg`）**：全部 643 篇录音也已完整上传至该 EdgeOne 项目；如果你以后购买了自定义域名并在 EdgeOne 控制台绑定到该项目，只需把 [`starread_data/config.js`](starread_data/config.js) 的 `audioBaseUrl` 改成你的自定义域名并推送即可一键切换。
+- 在线上网页或安卓 APK 中打开时，会按 `audioBaseUrls` 顺序拉取对应篇目的 `.mp3` 播放（安卓端还会在后台把已听过的音频自动缓存到手机本地）。
+- **免自定义域名静态主站建议**：除 GitHub Pages 外，可将 `yzyq5452/smile-read` 直接接入 **Netlify**（`*.netlify.app`，空 Build command、Publish directory 设为 `.`）作为国内免翻墙免费主站入口；**偏旁笔画库 `strokes.js`（13.21 MB）已改为仅在开启「偏旁」高亮时按需懒加载**，打开课文首屏无需等待其下载。
+- **关于已同步上传的 EdgeOne 音频项目 `smile-read-audio`（项目 ID：`makers-ajfioayam6pg`）**：全部 643 篇录音也已完整上传至该 EdgeOne 项目；如果你以后购买了自定义域名并在 EdgeOne 控制台绑定到该项目，只需把自定义域名加到 [`starread_data/config.js`](starread_data/config.js) 的 `audioBaseUrls` 首位即可一键切换。
 
 ---
 
