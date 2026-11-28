@@ -2065,7 +2065,7 @@
       transform: scale(0.97);
     }
     .lib-card-cover {
-      background-color: var(--surface-bg);
+      background: linear-gradient(155deg, var(--surface-subtle), var(--surface-bg));
       border: 1px solid var(--hairline);
       box-shadow: 0 2px 8px rgba(31, 29, 26, 0.05);
       transition: border-color 0.18s ease, box-shadow 0.2s ease;
@@ -2805,11 +2805,34 @@
             if (ok && isRadicalActive) upgradeStoryGlyphsToStrokes();
           });
         }
+        prewarmFirstScreenCovers();
       };
       if (typeof requestIdleCallback === 'function') {
         requestIdleCallback(kickOff, { timeout: 600 });
       } else {
         setTimeout(kickOff, 60);
+      }
+    }
+
+    let coversPrewarmed = false;
+    function prewarmFirstScreenCovers() {
+      if (coversPrewarmed || typeof Image === 'undefined') return;
+      coversPrewarmed = true;
+      const corpus = getFullCorpus();
+      if (!corpus || corpus.length === 0) return;
+      let count = 0;
+      for (let i = 0; i < corpus.length && count < 12; i++) {
+        const s = corpus[i];
+        if (!s || !s.cover || typeof s.cover !== 'string') continue;
+        if (currentLibraryGrade && currentLibraryGrade !== 'all' && s.g !== currentLibraryGrade) continue;
+        if (currentLibraryVolume && currentLibraryVolume !== 'all' && !(s.v || '').includes(currentLibraryVolume)) continue;
+        const candidates = resolveCoverCandidates(s.cover.trim());
+        if (candidates.length > 0 && !candidates[0].startsWith('<svg')) {
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = candidates[0];
+          count++;
+        }
       }
     }
 
@@ -4651,6 +4674,13 @@
       }
     }
 
+    let lastRenderedLibraryKey = '';
+    let isLibraryRenderComplete = false;
+
+    function getCurrentLibraryRenderKey() {
+      return `${currentLibraryGrade}|${currentLibraryVolume}|${librarySearchQuery}`;
+    }
+
     function cancelLibraryRender() {
       libraryRenderToken++;
       if (libraryRenderRaf !== null && typeof cancelAnimationFrame === 'function') {
@@ -4676,6 +4706,13 @@
       if (!VALID_LIBRARY_GRADES.has(currentLibraryGrade)) currentLibraryGrade = 'all';
       if (!VALID_LIBRARY_VOLUMES.has(currentLibraryVolume)) currentLibraryVolume = 'all';
       updateGradeVolumePills();
+      const list = document.getElementById('library-list');
+      const targetKey = getCurrentLibraryRenderKey();
+      if (list && list.childElementCount > 0 && isLibraryRenderComplete && lastRenderedLibraryKey === targetKey) {
+        isLibraryRenderComplete = true;
+        scheduleLibraryTouchScrollbarSync();
+        return;
+      }
       renderLibraryItems();
       scheduleLibraryTouchScrollbarSync();
     }
@@ -4687,8 +4724,6 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       }
-      const list = document.getElementById('library-list');
-      if (list) list.innerHTML = '';
       const track = document.getElementById('library-touch-scrollbar');
       if (track) track.classList.add('hidden');
       if (document.body) document.body.style.overflow = '';
@@ -4754,18 +4789,65 @@
         .replace(/'/g, '&#39;');
     }
 
-    function getBookCoverHtml(story) {
+    function resolveCoverCandidates(rawCover) {
+      if (!rawCover) return [];
+      const cov = String(rawCover).trim();
+      if (!cov || cov.startsWith('<svg') || /^https?:\/\//i.test(cov)) return [cov];
+      const loc = (typeof window !== 'undefined' && window.location) ? window.location : null;
+      const protocol = loc ? loc.protocol : '';
+      const hostname = loc ? loc.hostname : '';
+      const isLocal = protocol === 'file:' || hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1' || hostname === 'appassets.androidplatform.net' || hostname === '';
+      const cfg = (typeof window !== 'undefined' && window.STARREAD_CONFIG && typeof window.STARREAD_CONFIG === 'object')
+        ? window.STARREAD_CONFIG
+        : null;
+      if (isLocal && !(cfg && cfg.preferRemoteOnLocal)) {
+        return [cov];
+      }
+      const filename = cov.split('/').pop();
+      const urls = [];
+      if (cfg && Array.isArray(cfg.coverBaseUrls) && filename) {
+        for (let i = 0; i < cfg.coverBaseUrls.length; i++) {
+          const base = String(cfg.coverBaseUrls[i] || '').trim().replace(/\/+$/, '');
+          if (!base) continue;
+          const u = base.startsWith('.') || base.startsWith('/') ? `${base}/${filename}` : `${base}/${filename}`;
+          if (!urls.includes(u)) urls.push(u);
+        }
+      }
+      if (!urls.includes(cov)) urls.push(cov);
+      return urls;
+    }
+
+    function handleCoverImgError(img) {
+      if (!img) return;
+      const rawList = img.getAttribute('data-cover-urls') || '';
+      const list = rawList ? rawList.split('|').filter(Boolean) : [];
+      const nextIdx = Number(img.getAttribute('data-fallback-idx') || '0') + 1;
+      if (nextIdx < list.length) {
+        img.setAttribute('data-fallback-idx', String(nextIdx));
+        img.src = list[nextIdx];
+        return;
+      }
+      img.style.display = 'none';
+      if (img.nextElementSibling) img.nextElementSibling.classList.remove('hidden');
+    }
+
+    function getBookCoverHtml(story, cardIndex = 999) {
       if (!story) return '';
       const safeTitle = escapeHtml(extractTitleAndAuthor(story).title || story.t || '');
       if (story.cover && typeof story.cover === 'string') {
         const cov = story.cover.trim();
         if (cov.startsWith('<svg')) return cov;
-        return `<img src="${escapeHtml(cov)}" alt="${safeTitle}" loading="lazy" decoding="async" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden');" class="w-full h-full object-cover rounded-xl select-none" /><div class="lib-cover-fallback hidden w-full h-full flex items-center justify-center text-center font-kaiti text-sm">${safeTitle}</div>`;
+        const candidates = resolveCoverCandidates(cov);
+        const primaryUrl = candidates[0] || cov;
+        const isFirstScreen = cardIndex < 16;
+        const loadAttr = isFirstScreen ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+        const urlsAttr = escapeHtml(candidates.join('|'));
+        return `<img src="${escapeHtml(primaryUrl)}" data-cover-urls="${urlsAttr}" data-fallback-idx="0" alt="${safeTitle}" width="240" height="320" ${loadAttr} decoding="async" onerror="handleCoverImgError(this)" class="w-full h-full object-cover rounded-xl select-none" /><div class="lib-cover-fallback hidden w-full h-full flex items-center justify-center text-center font-kaiti text-sm">${safeTitle}</div>`;
       }
       return `<div class="lib-cover-fallback w-full h-full flex items-center justify-center text-center font-kaiti text-sm">${safeTitle}</div>`;
     }
 
-    function createLibraryCardNode(s) {
+    function createLibraryCardNode(s, cardIndex = 999) {
       const { title: cardTitle, author: cardAuthor } = extractTitleAndAuthor(s);
       const card = document.createElement('div');
       card.className = 'lib-card group flex flex-col items-center cursor-pointer p-2';
@@ -4773,7 +4855,7 @@
       if (s.id) card.setAttribute('data-story-id', s.id);
       card.innerHTML = `
         <div class="lib-card-cover w-full aspect-[3/4] rounded-xl overflow-hidden relative flex items-center justify-center">
-          ${getBookCoverHtml(s)}
+          ${getBookCoverHtml(s, cardIndex)}
         </div>
         <h4 class="mt-2 text-xs sm:text-sm font-medium text-center leading-normal pt-0.5 line-clamp-1 w-full px-1" style="color: var(--glyph-color);">${escapeHtml(cardTitle)}</h4>
         <p class="text-[11px] text-center truncate w-full px-1 mt-0.5 leading-normal line-clamp-1" style="color: var(--muted-ink);">${escapeHtml(cardAuthor || s.v || '统编教材')}</p>
@@ -4787,6 +4869,8 @@
       if (!list) return;
 
       cancelLibraryRender();
+      isLibraryRenderComplete = false;
+      lastRenderedLibraryKey = getCurrentLibraryRenderKey();
       const token = libraryRenderToken;
 
       let filtered = corpus;
@@ -4821,6 +4905,7 @@
             <p class="text-xs font-medium">未找到匹配的课文篇目</p>
           </div>
         `;
+        isLibraryRenderComplete = true;
         scheduleLibraryTouchScrollbarSync();
         return;
       }
@@ -4830,14 +4915,16 @@
       const firstEnd = Math.min(INITIAL_BATCH, filtered.length);
       const fragment = document.createDocumentFragment();
       for (let i = 0; i < firstEnd; i++) {
-        fragment.appendChild(createLibraryCardNode(filtered[i]));
+        fragment.appendChild(createLibraryCardNode(filtered[i], i));
       }
       list.innerHTML = '';
       list.scrollTop = 0;
       list.appendChild(fragment);
       scheduleLibraryTouchScrollbarSync();
 
-      if (firstEnd < filtered.length) {
+      if (firstEnd >= filtered.length) {
+        isLibraryRenderComplete = true;
+      } else {
         let cursor = firstEnd;
         const appendNextBatch = () => {
           libraryRenderRaf = null;
@@ -4845,7 +4932,7 @@
           const end = Math.min(cursor + NEXT_BATCH, filtered.length);
           const batchFrag = document.createDocumentFragment();
           for (let i = cursor; i < end; i++) {
-            batchFrag.appendChild(createLibraryCardNode(filtered[i]));
+            batchFrag.appendChild(createLibraryCardNode(filtered[i], i));
           }
           list.appendChild(batchFrag);
           cursor = end;
@@ -4856,6 +4943,8 @@
             } else {
               setTimeout(appendNextBatch, 16);
             }
+          } else {
+            isLibraryRenderComplete = true;
           }
         };
         if (typeof requestAnimationFrame === 'function') {
