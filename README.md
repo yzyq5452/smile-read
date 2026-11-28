@@ -3,13 +3,13 @@
 <div align="center">
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
-[![Architecture](https://img.shields.io/badge/Architecture-Pure%20Static%20HTML%2FJS-emerald.svg?style=flat-square)](#architecture)
-[![Corpus](https://img.shields.io/badge/Corpus-643%20Chinese%20Texts%20(G1--G9)-amber.svg?style=flat-square)](#curated-library)
+[![Build Android APK](https://github.com/yzyq5452/smile-read/actions/workflows/build-android.yml/badge.svg)](https://github.com/yzyq5452/smile-read/actions)
+[![Corpus](https://img.shields.io/badge/Corpus-643%20Texts%20%2B%20100%25%20Voice-amber.svg?style=flat-square)](#curated-library)
 [![Language](https://img.shields.io/badge/Docs-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-teal.svg?style=flat-square)](README.zh-CN.md)
 
-**A zero-dependency, sensory-inclusive Chinese reading companion designed for children and learners with Chinese Dyslexia and ADHD.**
+**A zero-dependency, sensory-inclusive Chinese reading companion for children and learners with Chinese Dyslexia and ADHD — available on Web (Desktop & Mobile) and lightweight Native Android.**
 
-[简体中文文档](README.zh-CN.md) · [English](README.md) · [Free Deployment & Audio Mounting Guide (中文)](DEPLOY.md)
+[简体中文文档](README.zh-CN.md) · [English](README.md) · [Android APK (Releases)](https://github.com/yzyq5452/smile-read/releases) · [Deployment Guide (中文)](DEPLOY.md)
 
 </div>
 
@@ -21,9 +21,9 @@ Chinese is a logographic (morphosyllabic) writing system with dense two-dimensio
 
 - **Visual Crowding & Radical Confusion**: Unspaced character blocks make boundary detection difficult and cause left-right or top-bottom radical reversals.
 - **Phonological Mapping Gaps**: Unlike alphabetic scripts, Chinese characters do not directly encode pronunciation, slowing decoding and reading fluency.
-- **Visual Glare & Attention Fatigue**: Harsh black-on-white contrast triggers visual stress and distraction during sustained reading.
+- **Visual Glare & Attention Fatigue**: Harsh black-on-white contrast and full-page text walls trigger visual stress and distraction during sustained reading.
 
-SmileRead turns reading into a calm, paper-like, multi-sensory experience — running directly in any browser with **no installation, no build step, and no backend required**.
+SmileRead turns reading into a calm, paper-like, multi-sensory experience — running directly in any browser with **no build step**, or installed as a lightweight **Native Android APK** with offline text reading and cached audio streaming.
 
 ---
 
@@ -31,33 +31,25 @@ SmileRead turns reading into a calm, paper-like, multi-sensory experience — ru
 
 | Feature | Target Need | Implementation |
 | :--- | :--- | :--- |
-| **Top-Aligned Ruby Pinyin** | Phonological decoding | Standard tone-marked Pinyin rendered cleanly above every character via [`pinyin-pro`](starread_data/pinyin-pro.js), with one-click toggle. |
-| **Semantic Word Segmentation Spacing** | Visual crowding & phrase parsing | Subtle micro-spacing between multi-character words across **all 643 pre-segmented texts** ([`segments.js`](starread_data/segments.js)), with one-click toggle. |
-| **Compound Radical Highlighting** | Character structure recognition | Vector stroke and radical decomposition ([`strokes.js`](starread_data/strokes.js)) highlighting semantic radicals in warm vermilion (`#C83E2B` / `#F27461`), with one-click toggle. |
-| **Sentence-Synced Audio Read-Aloud** | Multi-sensory reinforcement | Full-article read-aloud and click-any-sentence precision playback with auto-scrolling active-sentence highlighting ([`audio_manifest.js`](starread_data/audio_manifest.js)). Decoupled via [`starread_data/config.js`](starread_data/config.js) (424/643 generated locally; online audio mounts once 643/643 finish). |
-| **Paper-Like Light & Soft Dark Modes** | Visual ergonomics | Warm cream paper palette (`#F7F4ED`) and soft charcoal dark mode (`#171716`) with smooth View Transitions. |
-| **643-Text Curated Library & Search** | Grades 1–9 reading | Covers 18 textbook volumes (Grades 1–9, 上/下册) across 7 genres (`school`, `poem`, `tale`, `guwen`, `science`, `fable`, `mengxue`), 643 WebP covers, classic literary quotes ([`quotes.js`](starread_data/quotes.js)), instant search with Traditional-to-Simplified conversion ([`opencc-t2cn.js`](starread_data/opencc-t2cn.js)), and **Random Chapter (随机一章)**. |
-| **Zero-Install Pure Static Design** | Accessibility & offline use | Pure `index.html` + static `starread_data/` assets — works offline via `file://` or on any static CDN. |
+| **Top-Aligned Ruby Pinyin** | Phonological decoding | Standard tone-marked Pinyin rendered above every character via [`pinyin-pro`](starread_data/pinyin-pro.js) with context-aware polyphone correction, toggleable anytime. |
+| **Semantic Word Segmentation Spacing** | Visual crowding & phrase parsing | Subtle micro-spacing between multi-character words across **all 643 pre-segmented texts** ([`segments.js`](starread_data/segments.js)), toggleable with smooth FLIP transition. |
+| **Sentence-Level Focus Reading Ruler (聚焦尺)** | ADHD line-skipping & distraction | Softly blurs non-focused sentences while keeping the active sentence crisp; supports click-to-focus, desktop arrow keys, and mobile thumb steppers (`↑` / `↓`). |
+| **Compound Radical Highlighting** | Character structure recognition | Vector stroke and radical decomposition ([`strokes.js`](starread_data/strokes.js)) highlighting semantic radicals in warm vermilion (`#C83E2B` / `#F27461`). |
+| **Full 643-Story Synced Audio + 0.7x Slow Mode** | Multi-sensory reinforcement | **643 / 643 stories (40.3 hours)** with sentence-level timestamps ([`audio_manifest.js`](starread_data/audio_manifest.js)), full-article read-aloud, click-any-sentence playback, and expandable **0.7x slow speed** toggle. |
+| **Large Font Mode & Paper Light/Dark Themes** | Visual ergonomics | One-tap large-type magnification, warm cream paper (`#F7F4ED`), and soft charcoal dark mode (`#171716`) with View Transitions. |
+| **Mobile-First Bottom Dock & Native Android App** | Phone & tablet comfort | Dedicated mobile bottom bar (`书库` / `朗读+0.7x` / `聚焦上·下句` / `辅读`), frosted-glass assist drawer, full-screen slide-up library, and a lightweight Kotlin WebView Android wrapper ([`android/`](android/)). |
+| **643-Text Curated Library & Instant Search** | Grades 1–9 reading | Covers 18 textbook volumes (Grades 1–9, 上/下册) across 7 genres (`school` 285, `poem` 177, `tale` 52, `guwen` 50, `science` 48, `fable` 16, `mengxue` 15), 643 WebP covers, classic quotes ([`quotes.js`](starread_data/quotes.js)), and OpenCC Traditional→Simplified search ([`opencc-t2cn.js`](starread_data/opencc-t2cn.js)). |
 
 ---
 
-## Curated Library
+## Quick Start
 
-The built-in corpus ([`starread_data/corpus.js`](starread_data/corpus.js)) contains **643 verified Chinese texts**:
+### 1. Android App (Phone / Tablet)
+- Download the latest signed **`SmileRead-Android.apk`** directly from [GitHub Releases](https://github.com/yzyq5452/smile-read/releases) (~22–28 MB).
+- All 643 texts, Pinyin, word segmentation, radical vectors, and covers are bundled **offline** inside the APK; audio streams cleanly on demand and automatically caches to device storage for offline replay.
 
-- **School Textbooks (`school`)**: 285 texts across Grades 1–9 (18 volumes)
-- **Classical Poems (`poem`)**: 177 poems
-- **Fairy Tales & Stories (`tale`)**: 52 stories
-- **Classical Prose (`guwen`)**: 50 passages
-- **Science & Nature (`science`)**: 48 articles
-- **Idioms & Fables (`fable`)**: 16 fables
-- **Enlightenment Classics (`mengxue`)**: 15 texts
-
----
-
-## Quick Start (Local)
-
-No Node.js, Python, or build server is needed to run the reader:
+### 2. Local Desktop / Browser
+No Node.js, Python, or build server is needed:
 
 ```bash
 git clone https://github.com/yzyq5452/smile-read.git
@@ -67,45 +59,29 @@ cd smile-read
 - **Windows**: Double-click [`启动微笑伴读.bat`](启动微笑伴读.bat) or [`index.html`](index.html).
 - **macOS / Linux**: Open `index.html` directly in Chrome, Edge, Safari, or Firefox (or run `python3 -m http.server 8080`).
 
-> **Note on Local Audio**: If you place generated `.mp3` files under `starread_data/audio/`, opening `index.html` locally automatically loads them from `./starread_data/audio/`.
-
----
-
-## Free Deployment & Audio Architecture
-
-SmileRead separates **lightweight static web assets (~30 MB)** from **bulk audio files (~840 MB for all 643 stories at 48 kbps MP3)** so the repository stays fast and 100% free to host:
-
-1. **Main Web App**: Connect this GitHub repository to **Tencent EdgeOne Pages (Free Plan)** for fast HTTPS access in Mainland China and worldwide (zero domain or credit card required).
-2. **Audio Files**: When all 643 MP3 recordings are generated, upload `starread_data/audio/` to a dedicated static project (e.g., a second EdgeOne Pages project) and set `audioBaseUrl` in [`starread_data/config.js`](starread_data/config.js).
-3. See [`DEPLOY.md`](DEPLOY.md) for the complete step-by-step Chinese deployment and audio mounting guide.
-
 ---
 
 ## Project Structure
 
 ```text
 smile-read/
-├── index.html                   # Complete single-file reader UI & application logic
+├── index.html                   # Single-file responsive reader (Desktop Rail + Mobile Dock/Sheet)
 ├── 启动微笑伴读.bat              # Windows one-click launcher
 ├── starread_data/
-│   ├── config.js                # Remote audioBaseUrl configuration (decoupled hosting)
+│   ├── config.js                # Remote audioBaseUrl configuration (decoupled EdgeOne audio host)
 │   ├── corpus.js                # 643 curated texts (Grades 1–9)
 │   ├── segments.js              # Pre-computed word segmentation data (643/643 verified)
 │   ├── strokes.js               # Vector strokes & radical decomposition data
 │   ├── quotes.js                # Welcome page classic literary quotes
-│   ├── audio_manifest.js        # Sentence-level timestamps & duration manifest
+│   ├── audio_manifest.js        # Sentence-level timestamps & duration manifest (643/643)
 │   ├── pinyin-pro.js            # Client-side Pinyin annotation engine
 │   ├── opencc-t2cn.js           # Traditional-to-Simplified search converter
 │   ├── covers/                  # 643 WebP book covers
 │   └── vendor/tailwind.css      # Pre-built local stylesheet (no CDN dependency)
-└── pipeline/                    # Offline Python data processing, segmentation & TTS scripts
-    ├── common.py                # Volume mappings & corpus helpers
-    ├── build.py                 # Generates segments.js & updates corpus.js
-    ├── validate.py              # Verifies segmentation schema & character fidelity
-    ├── build_strokes.py         # Builds radical & stroke dataset
-    ├── compress_assets.py       # Duration-preserving MP3 & cover compression
-    ├── seg/                     # Verified per-article segmentation JSONs (643 files)
-    └── tts/                     # TTS synthesis, forced alignment & manifest builder
+├── android/                     # Lightweight native Kotlin WebView wrapper + Range-safe MP3 disk cache
+├── .github/workflows/
+│   └── build-android.yml        # Automated GitHub Actions APK build & Releases publisher
+└── pipeline/                    # Offline Python segmentation, validation & TTS generation toolchain
 ```
 
 ---

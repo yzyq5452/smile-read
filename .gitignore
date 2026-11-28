@@ -17,7 +17,22 @@ pipeline/tts/anchors/
 pipeline/backup/
 pipeline/work/
 
+# Android build outputs & auto-synced web assets
+android/app/src/main/assets/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
+*.keystore
+
 # OS & temporary files
 *.tmp
 .DS_Store
 Thumbs.db
+
+# Tencent Cloud EdgeOne
+.env
+.edgeone/*
+.tef_dist/*
+  

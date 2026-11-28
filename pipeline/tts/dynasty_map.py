@@ -179,10 +179,11 @@ def clean_spoken_text(text: str, is_title: bool = False) -> str:
     if not t:
         return ""
 
-    # Normalize title bracket annotations such as 绝句（迟日江山丽） -> 绝句，迟日江山丽
+    # Strip editorial （节选） and normalize numbered title annotations such as 悯农（其二） -> 悯农，其二
     if is_title:
         t = t.replace("·", "，")
         t = re.sub(r"—+", "，", t)
+        t = re.sub(r"[（\(]\s*节选\s*[）\)]", "", t)
         t = re.sub(r"[（\(]([^）\)]+)[）\)]", r"，\1", t)
         t = t.replace("《", "").replace("》", "")
         t = re.sub(r"[，,]{2,}", "，", t).strip("，, ")

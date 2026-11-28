@@ -276,7 +276,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g1-023.webp"
   },
   {
-    "t": "古朗月行（节选）",
+    "t": "古朗月行",
     "a": "李白",
     "g": "g1",
     "v": "一年级上册",
@@ -1940,7 +1940,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g3-029.webp"
   },
   {
-    "t": "绝句（迟日江山丽）",
+    "t": "绝句",
     "a": "杜甫",
     "g": "g3",
     "v": "三年级下册",
@@ -2979,7 +2979,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g4-051.webp"
   },
   {
-    "t": "小英雄雨来（节选）",
+    "t": "小英雄雨来",
     "a": "管桦",
     "g": "g4",
     "v": "四年级下册",
@@ -3078,7 +3078,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g4-058.webp"
   },
   {
-    "t": "宝葫芦的秘密（节选）",
+    "t": "宝葫芦的秘密",
     "a": "张天翼",
     "g": "g4",
     "v": "四年级下册",
@@ -3276,7 +3276,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g5-012.webp"
   },
   {
-    "t": "少年中国说（节选）",
+    "t": "少年中国说",
     "a": "梁启超",
     "g": "g5",
     "v": "五年级上册",
@@ -4265,7 +4265,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g6-032.webp"
   },
   {
-    "t": "鲁滨逊漂流记（节选）",
+    "t": "鲁滨逊漂流记",
     "a": "丹尼尔·笛福",
     "g": "g6",
     "v": "六年级下册",
@@ -4276,7 +4276,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g6-033.webp"
   },
   {
-    "t": "骑鹅旅行记（节选）",
+    "t": "骑鹅旅行记",
     "a": "塞尔玛·拉格洛芙",
     "g": "g6",
     "v": "六年级下册",
@@ -4287,7 +4287,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g6-034.webp"
   },
   {
-    "t": "汤姆·索亚历险记（节选）",
+    "t": "汤姆·索亚历险记",
     "a": "马克·吐温",
     "g": "g6",
     "v": "六年级下册",
@@ -4481,7 +4481,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g6-061.webp"
   },
   {
-    "t": "采薇（节选）",
+    "t": "采薇",
     "a": "诗经",
     "g": "g6",
     "v": "六年级下册",
@@ -4569,7 +4569,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g6-051.webp"
   },
   {
-    "t": "浣溪沙（游蕲水清泉寺）",
+    "t": "浣溪沙",
     "a": "苏轼",
     "g": "g6",
     "v": "六年级下册",
@@ -5067,7 +5067,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g7-032.webp"
   },
   {
-    "t": "回忆鲁迅先生（节选）",
+    "t": "回忆鲁迅先生",
     "a": "萧红",
     "g": "g7",
     "v": "七年级下册",
@@ -5978,7 +5978,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/tang-94.webp"
   },
   {
-    "t": "渔家傲（天接云涛连晓雾）",
+    "t": "渔家傲",
     "a": "李清照",
     "g": "g8",
     "v": "八年级上册",
@@ -6000,7 +6000,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/tang-110.webp"
   },
   {
-    "t": "浣溪沙（一曲新词酒一杯）",
+    "t": "浣溪沙",
     "a": "晏殊",
     "g": "g8",
     "v": "八年级上册",
@@ -6011,7 +6011,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g8-024.webp"
   },
   {
-    "t": "采桑子（轻舟短棹西湖好）",
+    "t": "采桑子",
     "a": "欧阳修",
     "g": "g8",
     "v": "八年级上册",
@@ -6022,7 +6022,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g8-025.webp"
   },
   {
-    "t": "相见欢（金陵城上西楼）",
+    "t": "相见欢",
     "a": "朱敦儒",
     "g": "g8",
     "v": "八年级上册",
@@ -6033,7 +6033,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g8-026.webp"
   },
   {
-    "t": "如梦令（常记溪亭日暮）",
+    "t": "如梦令",
     "a": "李清照",
     "g": "g8",
     "v": "八年级上册",
@@ -6643,7 +6643,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g9-008.webp"
   },
   {
-    "t": "水调歌头（明月几时有）",
+    "t": "水调歌头",
     "a": "苏轼",
     "g": "g9",
     "v": "九年级上册",
@@ -6841,7 +6841,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g9-013.webp"
   },
   {
-    "t": "行香子（树绕村庄）",
+    "t": "行香子",
     "a": "秦观",
     "g": "g9",
     "v": "九年级上册",
@@ -6990,7 +6990,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g9-056.webp"
   },
   {
-    "t": "蒲柳人家（节选）",
+    "t": "蒲柳人家",
     "a": "刘绍棠",
     "g": "g9",
     "v": "九年级下册",
@@ -7079,7 +7079,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g9-022.webp"
   },
   {
-    "t": "满江红（小住京华）",
+    "t": "满江红",
     "a": "秋瑾",
     "g": "g9",
     "v": "九年级下册",
@@ -7090,7 +7090,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g9-023.webp"
   },
   {
-    "t": "定风波（莫听穿林打叶声）",
+    "t": "定风波",
     "a": "苏轼",
     "g": "g9",
     "v": "九年级下册",
@@ -7123,7 +7123,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g9-059.webp"
   },
   {
-    "t": "浣溪沙（身向云山那畔行）",
+    "t": "浣溪沙",
     "a": "纳兰性德",
     "g": "g9",
     "v": "九年级下册",
@@ -7189,7 +7189,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g9-062.webp"
   },
   {
-    "t": "屈原（节选）",
+    "t": "屈原",
     "a": "郭沫若",
     "g": "g9",
     "v": "九年级下册",
@@ -7200,7 +7200,7 @@ window.STARREAD_CORPUS = [
     "cover": "./starread_data/covers/pep-g9-063.webp"
   },
   {
-    "t": "天下第一楼（节选）",
+    "t": "天下第一楼",
     "a": "何冀平",
     "g": "g9",
     "v": "九年级下册",

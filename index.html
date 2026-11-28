@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" id="meta-theme-color" content="#F7F4ED">
   <title>微笑伴读 · 专注阅读器</title>
   <!-- 品牌名称：微笑伴读 · 少儿专注伴读系统 -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233E6B5E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20'/%3E%3Cpath d='M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z'/%3E%3C/svg%3E">
@@ -33,7 +34,6 @@
       --accent-ring: rgba(62, 107, 94, 0.42);
       --rad-color: #C83E2B;
       --stroke-rad-fill: #1F1D1A;
-      --sent-active-bg: rgba(62, 107, 94, 0.12);
     }
 
     html {
@@ -54,7 +54,6 @@
       --accent-ring: rgba(111, 163, 147, 0.48);
       --rad-color: #F27461;
       --stroke-rad-fill: #E0DAD0;
-      --sent-active-bg: rgba(111, 163, 147, 0.17);
     }
 
     .radical-active {
@@ -174,16 +173,6 @@
     .has-story-audio #story-title-label .sentence-unit,
     .has-story-audio .sentence-unit {
       cursor: pointer;
-    }
-    #story-content .sentence-unit:hover > .chunk-group,
-    #story-content .sentence-unit.sentence-reading-active > .chunk-group {
-      background-color: var(--sent-active-bg) !important;
-    }
-    #story-title-label .sentence-unit:hover,
-    #story-author-label.sentence-unit:hover,
-    #story-title-label .sentence-unit.sentence-reading-active,
-    #story-author-label.sentence-unit.sentence-reading-active {
-      background-color: var(--sent-active-bg) !important;
     }
 
     .hanzi-glyph {
@@ -1096,6 +1085,8 @@
       gap: 12px;
       font-size: 13px;
       color: var(--muted-ink);
+      position: relative;
+      z-index: 30;
     }
     .reading-crumb-left {
       display: flex;
@@ -1289,7 +1280,7 @@
       color: var(--glyph-color);
     }
     .rail-btn.is-active .rail-orb {
-      background: var(--accent-soft);
+      background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface-bg);
       border: 1.5px solid var(--accent);
       color: var(--accent);
       box-shadow: 0 4px 14px rgba(62, 107, 94, 0.14);
@@ -1309,40 +1300,451 @@
       margin: 1px 0;
     }
 
+    /* 倍速方案 2：朗读与慢速竖向连体双态胶囊（仅朗读时自然展开慢速按钮） */
+    .rail-audio-cap-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .rail-audio-cap-wrap.hidden {
+      display: none !important;
+    }
+    .rail-audio-capsule {
+      box-sizing: border-box;
+      width: 42px;
+      border-radius: 9999px;
+      background: var(--surface-bg);
+      border: 1px solid var(--hairline);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    html.dark .rail-audio-capsule {
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.34);
+    }
+    #read-aloud-wrap.is-playing .rail-audio-capsule {
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 4px 14px rgba(62, 107, 94, 0.14);
+    }
+    html.dark #read-aloud-wrap.is-playing .rail-audio-capsule {
+      box-shadow: 0 4px 16px rgba(111, 163, 147, 0.18);
+    }
+    #read-aloud-wrap.is-playing .rail-lbl {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .rail-cap-top {
+      width: 100%;
+      height: 40px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--muted-ink);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .rail-cap-top:hover {
+      background: var(--surface-subtle);
+      color: var(--glyph-color);
+    }
+    #read-aloud-wrap.is-playing .rail-cap-top {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .rail-cap-divider {
+      width: 24px;
+      height: 0;
+      opacity: 0;
+      background: var(--hairline);
+      flex-shrink: 0;
+      transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    }
+    #read-aloud-wrap.is-playing .rail-cap-divider {
+      height: 1px;
+      opacity: 1;
+    }
+    .rail-cap-slow {
+      width: 100%;
+      height: 0;
+      max-height: 0;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      line-height: 1;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border: none;
+      padding: 0;
+      background: transparent;
+      color: var(--muted-ink);
+      cursor: pointer;
+      transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.2s ease,
+                  background-color 0.18s ease,
+                  color 0.18s ease;
+    }
+    #read-aloud-wrap.is-playing .rail-cap-slow {
+      height: 28px;
+      max-height: 28px;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .rail-cap-slow:hover {
+      background: var(--surface-subtle);
+      color: var(--glyph-color);
+    }
+    .rail-cap-slow.is-on {
+      background: var(--accent);
+      color: var(--surface-bg);
+    }
+    .rail-cap-slow.is-on:hover {
+      background: var(--accent);
+      color: var(--surface-bg);
+      opacity: 0.92;
+    }
+    .rail-cap-top:focus-visible,
+    .rail-cap-slow:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* 句级聚焦尺（开启态 + 关闭态鼠标悬停聚焦）：统一按完整句子虚化非焦点句，彻底替代绿色高亮 */
+    #reading-view #story-content .sentence-unit,
+    #reading-view #story-title-label .sentence-unit,
+    #reading-view #story-author-label {
+      transition: opacity 0.22s ease, filter 0.22s ease;
+    }
+    #reading-view .scroll-dot-divider,
+    #reading-view .scroll-bottom-divider,
+    #reading-view .reading-footer-nav {
+      transition: opacity 0.22s ease;
+    }
+    #reading-view.focus-ruler-active .sentence-unit {
+      cursor: pointer;
+    }
+    #reading-view.focus-ruler-active #story-content .sentence-unit:not(.focus-sentence-current),
+    #reading-view.focus-ruler-active #story-title-label .sentence-unit:not(.focus-sentence-current),
+    #reading-view.focus-ruler-active #story-author-label:not(.focus-sentence-current) {
+      opacity: 0.26;
+      filter: blur(1.8px);
+    }
+    #reading-view.focus-ruler-active .scroll-dot-divider,
+    #reading-view.focus-ruler-active .scroll-bottom-divider,
+    #reading-view.focus-ruler-active .reading-footer-nav {
+      opacity: 0.42;
+    }
+    #reading-view.focus-ruler-active .sentence-unit.focus-sentence-current {
+      opacity: 1 !important;
+      filter: none !important;
+    }
+    #reading-view.focus-ruler-active #story-content .sentence-unit.focus-sentence-hovered:not(.focus-sentence-current),
+    #reading-view.focus-ruler-active #story-title-label .sentence-unit.focus-sentence-hovered:not(.focus-sentence-current),
+    #reading-view.focus-ruler-active #story-author-label.focus-sentence-hovered:not(.focus-sentence-current) {
+      opacity: 0.65;
+      filter: blur(0.35px);
+    }
+
+    /* 聚焦尺关闭时，鼠标悬停任意句子临时呈现同款句级聚焦尺效果（无绿色高亮） */
+    #reading-view.focus-hover-active:not(.focus-ruler-active) #story-content .sentence-unit:not(.focus-sentence-hovered),
+    #reading-view.focus-hover-active:not(.focus-ruler-active) #story-title-label .sentence-unit:not(.focus-sentence-hovered),
+    #reading-view.focus-hover-active:not(.focus-ruler-active) #story-author-label:not(.focus-sentence-hovered) {
+      opacity: 0.26;
+      filter: blur(1.8px);
+    }
+    #reading-view.focus-hover-active:not(.focus-ruler-active) .scroll-dot-divider,
+    #reading-view.focus-hover-active:not(.focus-ruler-active) .scroll-bottom-divider,
+    #reading-view.focus-hover-active:not(.focus-ruler-active) .reading-footer-nav {
+      opacity: 0.42;
+    }
+    #reading-view.focus-hover-active:not(.focus-ruler-active) .sentence-unit.focus-sentence-hovered {
+      opacity: 1 !important;
+      filter: none !important;
+    }
+
     @media (max-width: 1023px) {
       #reading-rail {
-        right: auto;
+        display: none !important;
+      }
+      .quiet-topbar,
+      .reading-crumb-bar {
+        padding-top: max(18px, calc(env(safe-area-inset-top) + 10px));
+      }
+      .reading-column {
+        padding-bottom: calc(108px + env(safe-area-inset-bottom));
+      }
+    }
+
+    @media (max-width: 639px) {
+      #story-title-label {
+        font-size: 30px !important;
+      }
+      #story-content {
+        line-height: 2.45 !important;
+      }
+      .pinyin-top {
+        font-size: 11px;
+        height: 17px;
+        max-height: 17px;
+        margin-bottom: 2px;
+      }
+      .pinyin-spacer {
+        height: 17px;
+        margin-bottom: 2px;
+      }
+    }
+
+    /* 手机端专属：极简专注底栏 + 辅读底抽屉（仅 < 1024px 显示） */
+    #mobile-reading-dock {
+      display: none;
+    }
+    #mobile-assist-backdrop,
+    #mobile-assist-sheet {
+      display: none;
+    }
+
+    @media (max-width: 1023px) {
+      #mobile-reading-dock:not(.hidden) {
+        position: fixed;
         left: 50%;
-        top: auto;
-        bottom: 16px;
+        bottom: max(14px, calc(env(safe-area-inset-bottom) + 8px));
         transform: translateX(-50%);
-        flex-direction: row;
-        gap: 8px;
-        padding: 6px 12px;
-        max-width: calc(100vw - 24px);
-        overflow-x: auto;
+        z-index: 42;
+        width: min(calc(100vw - 24px), 440px);
+        min-height: 58px;
+        padding: 6px 10px;
+        box-sizing: border-box;
         border-radius: 9999px;
-        background: var(--surface-bg);
+        background: rgba(252, 251, 247, 0.94);
+        border: 1px solid var(--hairline-strong);
+        box-shadow: 0 12px 32px rgba(31, 29, 26, 0.14);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        gap: 4px;
+      }
+      html.dark #mobile-reading-dock:not(.hidden) {
+        background: rgba(34, 33, 31, 0.94);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
+      }
+      .m-dock-btn {
+        min-width: 48px;
+        height: 44px;
+        padding: 0 10px;
+        border-radius: 9999px;
+        border: none;
+        background: transparent;
+        color: var(--muted-ink);
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+      }
+      .m-dock-btn:active {
+        transform: scale(0.94);
+      }
+      .m-dock-btn.is-active {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .m-dock-lbl {
+        font-size: 10px;
+        line-height: 1;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+      }
+      .m-dock-audio-wrap {
+        display: inline-flex;
+        align-items: center;
+        height: 44px;
+        border-radius: 9999px;
+        background: var(--surface-subtle);
         border: 1px solid var(--hairline);
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
-        backdrop-filter: blur(10px);
+        overflow: hidden;
+        flex-shrink: 0;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
       }
-      html.dark #reading-rail {
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      .m-dock-audio-wrap.hidden {
+        display: none !important;
       }
-      .rail-orb {
-        width: 36px;
-        height: 36px;
-        box-shadow: none;
+      .m-dock-audio-wrap.is-playing {
+        border-color: var(--accent);
+        background: var(--accent-soft);
       }
-      .rail-lbl {
-        font-size: 9.5px;
+      .m-dock-audio-main {
+        height: 100%;
+        padding: 0 12px;
+        border: none;
+        background: transparent;
+        color: var(--glyph-color);
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
       }
-      .rail-dot-sep {
-        width: 1px;
-        height: 20px;
-        border-radius: 1px;
-        margin: 0 2px;
+      .m-dock-audio-wrap.is-playing .m-dock-audio-main {
+        color: var(--accent);
+      }
+      .m-dock-audio-slow {
+        height: 100%;
+        max-width: 0;
+        padding: 0;
+        opacity: 0;
+        border: none;
+        border-left: 0 solid var(--hairline);
+        background: transparent;
+        color: var(--muted-ink);
+        font-size: 11px;
+        font-weight: 700;
+        overflow: hidden;
+        white-space: nowrap;
+        pointer-events: none;
+        cursor: pointer;
+        transition: max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1), padding 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      }
+      .m-dock-audio-wrap.is-playing .m-dock-audio-slow {
+        max-width: 56px;
+        padding: 0 10px;
+        opacity: 1;
+        border-left-width: 1px;
+        pointer-events: auto;
+      }
+      .m-dock-audio-slow.is-on {
+        background: var(--accent);
+        color: var(--surface-bg);
+      }
+      .m-dock-focus-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+      .m-dock-focus-group.hidden {
+        display: none !important;
+      }
+      .m-dock-step-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 9999px;
+        border: 1px solid var(--hairline);
+        background: var(--surface-subtle);
+        color: var(--glyph-color);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.16s ease, transform 0.12s ease;
+      }
+      .m-dock-step-btn:active {
+        transform: scale(0.92);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      #mobile-assist-backdrop:not(.hidden) {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 47;
+        background: rgba(31, 29, 26, 0.32);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+      }
+      html.dark #mobile-assist-backdrop:not(.hidden) {
+        background: rgba(0, 0, 0, 0.56);
+      }
+      #mobile-assist-sheet {
+        display: block;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 48;
+        background: var(--page-bg);
+        border-top: 1px solid var(--hairline-strong);
+        border-radius: 24px 24px 0 0;
+        box-shadow: 0 -18px 44px rgba(0, 0, 0, 0.18);
+        padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
+        transform: translateY(105%);
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: none;
+      }
+      html.dark #mobile-assist-sheet {
+        box-shadow: 0 -20px 52px rgba(0, 0, 0, 0.62);
+      }
+      #mobile-assist-sheet.is-open {
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .m-sheet-handle {
+        width: 38px;
+        height: 4px;
+        border-radius: 9999px;
+        background: var(--hairline-strong);
+        margin: 0 auto 12px;
+      }
+      .m-sheet-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .m-sheet-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--glyph-color);
+        letter-spacing: 0.04em;
+      }
+      .m-sheet-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .m-sheet-pill {
+        min-height: 68px;
+        padding: 10px 8px;
+        border-radius: 16px;
+        border: 1px solid var(--hairline);
+        background: var(--surface-bg);
+        color: var(--muted-ink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+      }
+      .m-sheet-pill:active {
+        transform: scale(0.96);
+      }
+      .m-sheet-pill.is-active {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent);
       }
     }
 
@@ -1372,6 +1774,26 @@
     }
     html.dark .lib-modal-card {
       box-shadow: 0 26px 64px rgba(0, 0, 0, 0.62);
+    }
+    @media (max-width: 1023px) {
+      #library-modal {
+        align-items: flex-end !important;
+        padding: 0 !important;
+      }
+      #library-modal .lib-modal-card {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 92dvh !important;
+        max-height: 92dvh !important;
+        border-radius: 22px 22px 0 0 !important;
+        padding: 16px 16px calc(12px + env(safe-area-inset-bottom)) !important;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+      }
+      #library-list {
+        padding-bottom: calc(28px + env(safe-area-inset-bottom)) !important;
+      }
     }
     .lib-search-box {
       background-color: var(--surface-bg);
@@ -1506,7 +1928,16 @@
       .rail-orb,
       .lib-card,
       .quote-box,
-      #search-results-list > div {
+      #search-results-list > div,
+      .rail-audio-capsule,
+      .rail-cap-top,
+      .rail-cap-divider,
+      .rail-cap-slow,
+      #reading-view .sentence-unit,
+      #reading-view #story-author-label,
+      #reading-view .scroll-dot-divider,
+      #reading-view .scroll-bottom-divider,
+      #reading-view .reading-footer-nav {
         transition: none !important;
       }
       #search-dropdown.inline-search-dropdown {
@@ -1715,16 +2146,20 @@
 
     <span class="rail-dot-sep" aria-hidden="true"></span>
 
-    <button id="read-aloud-btn" type="button" onclick="toggleFullStoryAudio()" class="rail-btn hidden" title="从头朗读全文" aria-pressed="false">
-      <span class="rail-orb">
-        <svg id="read-aloud-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-        </svg>
-      </span>
+    <div id="read-aloud-wrap" class="rail-audio-cap-wrap hidden">
+      <div id="read-aloud-capsule" class="rail-audio-capsule">
+        <button id="read-aloud-btn" type="button" onclick="toggleFullStoryAudio()" class="rail-cap-top" title="从头朗读全文" aria-pressed="false">
+          <svg id="read-aloud-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+        <span class="rail-cap-divider" aria-hidden="true"></span>
+        <button id="speed-toggle-btn" type="button" onclick="toggleAudioSlowSpeed()" class="rail-cap-slow" title="开启慢速朗读" aria-pressed="false">慢速</button>
+      </div>
       <span id="read-aloud-label" class="rail-lbl">朗读</span>
-    </button>
+    </div>
 
     <button id="pinyin-toggle-btn" type="button" onclick="togglePinyinDisplay()" class="rail-btn is-active" title="拼音置顶切换" aria-pressed="true">
       <span class="rail-orb">
@@ -1756,7 +2191,137 @@
       </span>
       <span class="rail-lbl">偏旁</span>
     </button>
+
+    <span class="rail-dot-sep" aria-hidden="true"></span>
+
+    <button id="ruler-btn" type="button" onclick="toggleReadingRuler()" class="rail-btn is-active" title="开启或关闭聚焦阅读尺" aria-pressed="true">
+      <span class="rail-orb">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="6" x2="21" y2="6" opacity="0.38"></line>
+          <rect x="3" y="9.5" width="18" height="5" rx="1.4" fill="currentColor" fill-opacity="0.16"></rect>
+          <line x1="3" y1="18" x2="21" y2="18" opacity="0.38"></line>
+        </svg>
+      </span>
+      <span class="rail-lbl">聚焦尺</span>
+    </button>
+
+    <button id="typo-btn" type="button" onclick="toggleLargeMode()" class="rail-btn" title="放大正文文字" aria-pressed="false">
+      <span class="rail-orb">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7V5h11v2"></path>
+          <path d="M9.5 5v14"></path>
+          <path d="M6.5 19h6"></path>
+          <path d="M18 10v6"></path>
+          <path d="M15 13h6"></path>
+        </svg>
+      </span>
+      <span class="rail-lbl">放大</span>
+    </button>
   </aside>
+
+  <!-- ================= 2.6 手机端专属：极简专注底栏 + 辅读底抽屉（仅 < 1024px 显示） ================= -->
+  <nav id="mobile-reading-dock" class="hidden select-none" aria-label="手机阅读工具栏">
+    <button id="m-library-btn" type="button" onclick="openLibraryModal()" class="m-dock-btn" title="打开课文书库" aria-label="打开课文书库">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+      </svg>
+      <span class="m-dock-lbl">书库</span>
+    </button>
+
+    <div id="m-read-aloud-wrap" class="m-dock-audio-wrap hidden">
+      <button id="m-read-aloud-btn" type="button" onclick="toggleFullStoryAudio()" class="m-dock-audio-main" title="从头朗读全文" aria-pressed="false">
+        <svg id="m-read-aloud-icon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+        <span id="m-read-aloud-label">朗读</span>
+      </button>
+      <button id="m-speed-toggle-btn" type="button" onclick="toggleAudioSlowSpeed()" class="m-dock-audio-slow" title="开启慢速朗读" aria-pressed="false">0.7x</button>
+    </div>
+
+    <div id="m-focus-nav-group" class="m-dock-focus-group">
+      <button id="m-focus-prev-btn" type="button" onclick="stepFocusSentence(-1)" class="m-dock-step-btn" title="聚焦上一句" aria-label="聚焦上一句">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 15l-6-6-6 6"></path>
+        </svg>
+      </button>
+      <button id="m-focus-next-btn" type="button" onclick="stepFocusSentence(1)" class="m-dock-step-btn" title="聚焦下一句" aria-label="聚焦下一句">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9l6 6 6-6"></path>
+        </svg>
+      </button>
+    </div>
+
+    <button id="m-assist-btn" type="button" onclick="toggleMobileAssistSheet()" class="m-dock-btn" title="打开阅读辅具" aria-expanded="false" aria-controls="mobile-assist-sheet">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="6" x2="20" y2="6"></line>
+        <circle cx="9" cy="6" r="2" fill="currentColor"></circle>
+        <line x1="4" y1="12" x2="20" y2="12"></line>
+        <circle cx="15" cy="12" r="2" fill="currentColor"></circle>
+        <line x1="4" y1="18" x2="20" y2="18"></line>
+        <circle cx="10" cy="18" r="2" fill="currentColor"></circle>
+      </svg>
+      <span class="m-dock-lbl">辅读</span>
+    </button>
+  </nav>
+
+  <div id="mobile-assist-backdrop" class="hidden" onclick="closeMobileAssistSheet()" aria-hidden="true"></div>
+  <section id="mobile-assist-sheet" class="select-none" role="dialog" aria-modal="true" aria-labelledby="mobile-assist-title" aria-hidden="true">
+    <div class="m-sheet-handle" aria-hidden="true"></div>
+    <div class="m-sheet-header">
+      <h3 id="mobile-assist-title" class="m-sheet-title font-kaiti">阅读辅具</h3>
+      <button type="button" onclick="closeMobileAssistSheet()" class="quiet-orb-btn w-8 h-8" aria-label="关闭阅读辅具">✕</button>
+    </div>
+    <div class="m-sheet-grid">
+      <button id="m-pinyin-btn" type="button" onclick="togglePinyinDisplay()" class="m-sheet-pill is-active" aria-pressed="true">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19h16M7 15l5-10 5 10M8.5 12h7"></path>
+          <path d="M10 3.5l2-1.5 2 1.5"></path>
+        </svg>
+        <span>拼音标注</span>
+      </button>
+      <button id="m-segment-btn" type="button" onclick="toggleWordSegmentation()" class="m-sheet-pill is-active" aria-pressed="true">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5.5" width="6.5" height="13" rx="1.6"></rect>
+          <rect x="14.5" y="5.5" width="6.5" height="13" rx="1.6"></rect>
+          <path d="M11 12h2"></path>
+        </svg>
+        <span>词组间隔</span>
+      </button>
+      <button id="m-radical-btn" type="button" onclick="toggleRadicalHighlight()" class="m-sheet-pill" aria-pressed="false">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3.5" y="4.5" width="6.5" height="15" rx="1.6" fill="currentColor" fill-opacity="0.22"></rect>
+          <rect x="13.5" y="4.5" width="7" height="15" rx="1.6"></rect>
+        </svg>
+        <span>偏旁高亮</span>
+      </button>
+      <button id="m-ruler-btn" type="button" onclick="toggleReadingRuler()" class="m-sheet-pill is-active" aria-pressed="true">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="6" x2="21" y2="6" opacity="0.38"></line>
+          <rect x="3" y="9.5" width="18" height="5" rx="1.4" fill="currentColor" fill-opacity="0.16"></rect>
+          <line x1="3" y1="18" x2="21" y2="18" opacity="0.38"></line>
+        </svg>
+        <span>聚焦尺</span>
+      </button>
+      <button id="m-typo-btn" type="button" onclick="toggleLargeMode()" class="m-sheet-pill" aria-pressed="false">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7V5h11v2"></path>
+          <path d="M9.5 5v14"></path>
+          <path d="M6.5 19h6"></path>
+          <path d="M18 10v6"></path>
+          <path d="M15 13h6"></path>
+        </svg>
+        <span>大字模式</span>
+      </button>
+      <button id="m-theme-btn" type="button" onclick="toggleThemeMode()" class="m-sheet-pill" aria-pressed="false">
+        <svg id="m-theme-icon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+        <span id="m-theme-label">夜读模式</span>
+      </button>
+    </div>
+  </section>
 
   <!-- ================= 3. 精致书库模态窗 ================= -->
   <div id="library-modal" role="dialog" aria-modal="true" aria-labelledby="library-modal-title" onclick="if(event.target===this)closeLibraryModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 transition-all">
@@ -1880,6 +2445,7 @@
           loadScriptOnce('./starread_data/pinyin-pro.js'),
           loadScriptOnce('./starread_data/strokes.js?v=20261125'),
         ]).then(() => {
+          ensurePinyinDictRegistered();
           readingDataLoaded = true;
         });
       }
@@ -2180,9 +2746,243 @@
     };
 
     const pinyinCache = new Map();
+    const sentencePinyinCache = new Map();
     const strokeSymbolCache = new Map();
     const HANZI_RE = /[\u4e00-\u9fa5]/;
     const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    // 针对统编教材、古诗文言及高频现代多音词补充纠偏词典（供 pinyin-pro.addDict 注册）
+    const STARREAD_PINYIN_DICT = {
+      // 古诗文言高频多音
+      '朝辞': 'zhāo cí',
+      '一日还': 'yī rì huán',
+      '千里江陵一日还': 'qiān lǐ jiāng líng yī rì huán',
+      '挑促织': 'tiǎo cù zhī',
+      '亡赖': 'wú lài',
+      '山重水复': 'shān chóng shuǐ fù',
+      '不亦说乎': 'bù yì yuè hū',
+      '还看今朝': 'hái kàn jīn zhāo',
+      '今朝': 'jīn zhāo',
+      '数风流': 'shǔ fēng liú',
+      '数风流人物': 'shǔ fēng liú rén wù',
+      '著我旧时裳': 'zhuó wǒ jiù shí cháng',
+      '属予作文': 'zhǔ yú zuò wén',
+      '甚蕃': 'shèn fán',
+      '予独爱': 'yú dú ài',
+      '便要还家': 'biàn yāo huán jiā',
+      '屋舍俨然': 'wū shè yǎn rán',
+      '陶后鲜有闻': 'táo hòu xiǎn yǒu wén',
+      '历历数也': 'lì lì shǔ yě',
+      '三十有四': 'sān shí yòu sì',
+      '曾不盈寸': 'zēng bù yíng cùn',
+      '见牛羊': 'xiàn niú yáng',
+      '风吹草低见牛羊': 'fēng chuī cǎo dī xiàn niú yáng',
+      '卧剥莲蓬': 'wò bō lián peng',
+      '中间力拉': 'zhōng jiàn lì lā',
+      '好读书': 'hào dú shū',
+      '知者乐': 'zhì zhě yào',
+      '仁者乐': 'rén zhě yào',
+      '乐山': 'yào shān',
+      '乐水': 'yào shuǐ',
+      '一行行': 'yī háng háng',
+      '一骑红尘': 'yī qí hóng chén',
+      '阿房宫': 'ē páng gōng',
+      '吐蕃': 'tǔ bō',
+      '会稽': 'kuài jī',
+      '扁舟': 'piān zhōu',
+      '龟裂': 'jūn liè',
+      '单于': 'chán yú',
+      '可汗': 'kè hán',
+      // 现代文高频多音
+      '背上小书包': 'bēi shàng xiǎo shū bāo',
+      '背书包': 'bēi shū bāo',
+      '背着': 'bēi zhe',
+      '背起': 'bēi qǐ',
+      '背了': 'bēi le',
+      '背不动': 'bēi bù dòng',
+      '背柴': 'bēi chái',
+      '数数': 'shǔ shù',
+      '数一数': 'shǔ yī shǔ',
+      '数着': 'shǔ zhe',
+      '数了数': 'shǔ le shǔ',
+      '种花': 'zhòng huā',
+      '种田': 'zhòng tián',
+      '种下': 'zhòng xià',
+      '种了': 'zhòng le',
+      '种在': 'zhòng zài',
+      '种的': 'zhòng de',
+      '种瓜': 'zhòng guā',
+      '种豆': 'zhòng dòu',
+      '种草': 'zhòng cǎo',
+      '种树': 'zhòng shù',
+      '种菜': 'zhòng cài',
+      '种粮': 'zhòng liáng',
+      '还书': 'huán shū',
+      '还钱': 'huán qián',
+      '还给': 'huán gěi',
+      '还回去': 'huán huí qù',
+      '长出': 'zhǎng chū',
+      '长满': 'zhǎng mǎn',
+      '长成': 'zhǎng chéng',
+      '长高': 'zhǎng gāo',
+      '长胖': 'zhǎng pàng',
+      '长毛': 'zhǎng máo',
+      '长着': 'zhǎng zhe',
+      '长起来': 'zhǎng qǐ lái',
+      '长出来': 'zhǎng chū lái',
+      '只得': 'zhǐ dé',
+      '就得': 'jiù děi',
+      '还得': 'hái děi',
+      '总得': 'zǒng děi',
+      '非得': 'fēi děi',
+      '湖泊': 'hú pō',
+      '盛饭': 'chéng fàn',
+      '盛菜': 'chéng cài',
+      '盛汤': 'chéng tāng',
+      '盛水': 'chéng shuǐ',
+      '盛满': 'chéng mǎn',
+      '花骨朵': 'huā gū duǒ',
+      '花骨朵儿': 'huā gū duǒ er'
+    };
+
+    let pinyinDictRegistered = false;
+    function ensurePinyinDictRegistered() {
+      if (pinyinDictRegistered) return;
+      if (typeof window !== 'undefined' && window.pinyinPro && typeof window.pinyinPro.addDict === 'function') {
+        try {
+          window.pinyinPro.addDict(STARREAD_PINYIN_DICT);
+          pinyinDictRegistered = true;
+        } catch (_) {}
+      }
+    }
+
+    // 名词性/成语性“地”字词例外表，避免误标为副词助词 de
+    const DI_PLACE_NOUN_SET = new Set([
+      '天和地', '油麻地', '玉米地', '顶天立地', '目的地', '根据地', '宿营地', '庄稼地',
+      '冰天雪地', '随时随地', '惊天动地', '震天动地', '殖民地', '半殖民地', '沼泽地',
+      '脚踏地', '四脚着地', '不败之地', '用武之地', '死心塌地', '出人头地', '呱呱坠地',
+      '指天画地', '声震天地', '一败涂地', '那块地', '这块地', '谁的地', '三角地',
+      '那步田地', '给大地', '种下地', '置于地', '落了地', '露天地', '新天地', '大盆地',
+      '高粱地', '西瓜地', '何时何地', '居住地', '栖息地', '所在地', '发源地', '在离地',
+      '这么大地'
+    ]);
+    const DI_PLACE_SUFFIX_RE = /(?:玉米|庄稼|油麻|高粱|西瓜|蔬菜|水稻|根据|宿营|殖民|目的|沼泽|居住|栖息|所在|发源|盆)地$|(?:天地|雪地|大地|田地|块地|之地|随地|何地|头地|立地|塌地|坠地|画地|着地|涂地)$/;
+    const DI_ADV_2CHAR_SET = new Set(['怎地', '猛地', '蓦地', '霍地', '忽地', '倏地', '噗地', '腾地', '恁地', '嗖地', '啪地', '哧地']);
+    const DE_KEEP_DE2_SET = new Set([
+      '获得', '取得', '赢得', '值得', '难得', '求得', '测得', '算得', '博得', '夺得',
+      '挣得', '赚得', '分得', '购得', '捕得', '拾得', '采得', '习得', '觅得', '录得',
+      '修得', '只得', '不得', '自得', '心得', '所得', '实得', '应得', '既得', '易得',
+      '了得', '百得', '复得', '穿得'
+    ]);
+    const DE_MODAL_WORDS_SET = new Set(['就得', '还得', '总得', '非得', '也得', '都得', '我得', '你得', '他得', '她得', '它得']);
+    const DE_MODAL_PREV_SET = new Set(['我', '你', '他', '她', '它', '我们', '你们', '他们', '咱们', '大家', '就', '还', '总', '一定', '必须']);
+    const DE_MODAL_NEXT_BLOCK_SET = new Set(['到', '了', '出', '起', '过', '失', '意', '知', '力', '罪', '胜', '名', '分', '手', '救', '奖', '一']);
+
+    function resolveSentencePinyins(rawText, words) {
+      const text = String(rawText || '');
+      const chars = Array.from(text);
+      if (chars.length === 0) return [];
+
+      ensurePinyinDictRegistered();
+      const cacheKey = Array.isArray(words) ? (text + '\u0001' + words.join('\u0002')) : text;
+      if (sentencePinyinCache.has(cacheKey)) {
+        return sentencePinyinCache.get(cacheKey);
+      }
+
+      let result = null;
+      if (typeof window !== 'undefined' && window.pinyinPro && typeof window.pinyinPro.pinyin === 'function') {
+        try {
+          const items = window.pinyinPro.pinyin(text, {
+            type: 'all',
+            toneType: 'symbol',
+            toneSandhi: false
+          });
+          if (Array.isArray(items) && items.length === chars.length) {
+            result = items.map((item, idx) => {
+              const ch = chars[idx];
+              if (!HANZI_RE.test(ch)) return '';
+              return (item && item.pinyin) ? String(item.pinyin).trim() : getCharPinyin(ch);
+            });
+          }
+        } catch (_) {}
+      }
+
+      if (!result) {
+        result = chars.map(ch => (HANZI_RE.test(ch) ? getCharPinyin(ch) : ''));
+      }
+
+      // 结合已精校的分词边界进行上下文语法消歧（“地”“得”“长”等）
+      if (Array.isArray(words) && words.length > 0 && words.join('') === text) {
+        let cursor = 0;
+        const wordMeta = [];
+        for (let wIdx = 0; wIdx < words.length; wIdx++) {
+          const wStr = String(words[wIdx] || '');
+          const wChars = Array.from(wStr);
+          const hanziIndices = [];
+          let clean = '';
+          for (let k = 0; k < wChars.length; k++) {
+            if (HANZI_RE.test(wChars[k])) {
+              hanziIndices.push(cursor + k);
+              clean += wChars[k];
+            }
+          }
+          wordMeta.push({ clean, hanziIndices });
+          cursor += wChars.length;
+        }
+
+        for (let wIdx = 0; wIdx < wordMeta.length; wIdx++) {
+          const { clean, hanziIndices } = wordMeta[wIdx];
+          if (!clean) continue;
+
+          // 1. 副词状语助词“地” -> de
+          if (clean.endsWith('地')) {
+            const lastIdx = hanziIndices[hanziIndices.length - 1];
+            if (clean.length >= 3 && !DI_PLACE_NOUN_SET.has(clean) && !DI_PLACE_SUFFIX_RE.test(clean)) {
+              result[lastIdx] = 'de';
+            } else if (clean.length === 2 && DI_ADV_2CHAR_SET.has(clean)) {
+              result[lastIdx] = 'de';
+            }
+          }
+
+          // 2. 补语/情态“得”消歧
+          if (clean.length >= 2 && clean.endsWith('得')) {
+            const lastIdx = hanziIndices[hanziIndices.length - 1];
+            if (DE_MODAL_WORDS_SET.has(clean)) {
+              result[lastIdx] = 'děi';
+              if (clean === '还得' && hanziIndices.length >= 2) {
+                result[hanziIndices[0]] = 'hái';
+              }
+            } else if (clean.length === 2 && !DE_KEEP_DE2_SET.has(clean)) {
+              result[lastIdx] = 'de';
+              if (clean === '长得' && hanziIndices.length >= 2) {
+                result[hanziIndices[0]] = 'zhǎng';
+              }
+            } else if (clean.length >= 3 && !clean.endsWith('不得') && !clean.endsWith('获得') && !clean.endsWith('取得') && !clean.endsWith('赢得') && !clean.endsWith('值得') && !clean.endsWith('难得') && !clean.endsWith('只得')) {
+              result[lastIdx] = 'de';
+            }
+          } else if (clean === '得很' || clean === '得多' || clean === '得了') {
+            if (clean !== '得了') {
+              result[hanziIndices[0]] = 'de';
+            }
+          } else if (clean === '得' && hanziIndices.length === 1) {
+            const prevClean = wIdx > 0 ? wordMeta[wIdx - 1].clean : '';
+            const nextClean = wIdx + 1 < wordMeta.length ? wordMeta[wIdx + 1].clean : '';
+            const nextFirst = nextClean ? Array.from(nextClean)[0] : '';
+            if (prevClean && DE_MODAL_PREV_SET.has(prevClean) && nextFirst && !DE_MODAL_NEXT_BLOCK_SET.has(nextFirst)) {
+              result[hanziIndices[0]] = 'děi';
+            } else if (prevClean && prevClean.length >= 2 && nextClean && !DE_MODAL_PREV_SET.has(prevClean) && !/^(我们|你们|他们|咱们|大家|这里|那里|现在|今天|明天|以后|必须|应该)$/.test(prevClean) && !DE_MODAL_NEXT_BLOCK_SET.has(nextFirst)) {
+              result[hanziIndices[0]] = 'de';
+            }
+          }
+        }
+      }
+
+      if (sentencePinyinCache.size > 2000) {
+        sentencePinyinCache.clear();
+      }
+      sentencePinyinCache.set(cacheKey, result);
+      return result;
+    }
     const strokeUseTemplate = (() => {
       if (typeof document === 'undefined' || typeof document.createElementNS !== 'function') return null;
       const svg = document.createElementNS(SVG_NS, 'svg');
@@ -2305,7 +3105,34 @@
     let currentStory = null;
     let currentStoryIndex = 0;
     const sentenceElMap = new Map();
+    const focusGroupElMap = new Map();
+    const focusGroupAudioRangeMap = new Map();
+    const sentenceToFocusGroupMap = new Map();
     let activeSentenceEl = null;
+
+    function registerFocusUnit(el, audioIdx, groupId) {
+      if (!el) return;
+      const gId = Number(groupId);
+      const aIdx = Number(audioIdx);
+      el.dataset.focusGroup = String(gId);
+      el.setAttribute('data-focus-group', String(gId));
+      let arr = focusGroupElMap.get(gId);
+      if (!arr) {
+        arr = [];
+        focusGroupElMap.set(gId, arr);
+      }
+      arr.push(el);
+      if (!Number.isNaN(aIdx)) {
+        sentenceToFocusGroupMap.set(aIdx, gId);
+        const existing = focusGroupAudioRangeMap.get(gId);
+        if (!existing) {
+          focusGroupAudioRangeMap.set(gId, { startIdx: aIdx, endIdx: aIdx });
+        } else {
+          if (aIdx < existing.startIdx) existing.startIdx = aIdx;
+          if (aIdx > existing.endIdx) existing.endIdx = aIdx;
+        }
+      }
+    }
 
     function renderAuthorBadge(story) {
       const segEntry = (typeof window !== 'undefined' && window.STARREAD_SEGMENTS && story && story.id)
@@ -2334,8 +3161,9 @@
       if (!isSpecificAuthor) {
         authorEl.textContent = '';
         authorEl.style.display = 'none';
-        authorEl.classList.remove('sentence-unit', 'cursor-pointer', 'sentence-reading-active');
+        authorEl.classList.remove('sentence-unit', 'cursor-pointer', 'sentence-reading-active', 'focus-sentence-current', 'focus-sentence-hovered');
         authorEl.removeAttribute('data-sentence-index');
+        authorEl.removeAttribute('data-focus-group');
         return;
       }
 
@@ -2354,19 +3182,21 @@
         authorEl.dataset.sentenceIndex = '1';
         authorEl.setAttribute('data-sentence-index', '1');
         sentenceElMap.set(1, authorEl);
+        registerFocusUnit(authorEl, 1, 1);
         if (activeAudioSentenceIndex === 1) {
           authorEl.classList.add('sentence-reading-active');
           activeSentenceEl = authorEl;
         }
       } else {
-        authorEl.classList.remove('sentence-unit', 'cursor-pointer', 'sentence-reading-active');
+        authorEl.classList.remove('sentence-unit', 'cursor-pointer', 'sentence-reading-active', 'focus-sentence-current', 'focus-sentence-hovered');
         authorEl.removeAttribute('data-sentence-index');
+        authorEl.removeAttribute('data-focus-group');
       }
     }
 
-    function createCharUnitDOM(ch, extraClass) {
+    function createCharUnitDOM(ch, extraClass, explicitPinyin) {
       const isHanzi = HANZI_RE.test(ch);
-      const py = isHanzi ? getCharPinyin(ch) : '';
+      const py = isHanzi ? (explicitPinyin !== undefined ? explicitPinyin : getCharPinyin(ch)) : '';
 
       const charUnit = document.createElement('span');
       charUnit.className = extraClass ? ('char-unit ' + extraClass) : 'char-unit';
@@ -2403,7 +3233,8 @@
 
     function renderTitleGlyphs(titleLabel, displayTitle, segTitleWords) {
       titleLabel.innerHTML = '';
-      const rawTitleText = (Array.isArray(segTitleWords) && segTitleWords.length > 0) ? segTitleWords.join('') : displayTitle;
+      const hasSegWords = Array.isArray(segTitleWords) && segTitleWords.length > 0;
+      const rawTitleText = hasSegWords ? segTitleWords.join('') : displayTitle;
       if (!rawTitleText) return;
 
       const titleUnit = document.createElement('span');
@@ -2411,9 +3242,12 @@
       titleUnit.dataset.sentenceIndex = '0';
       titleUnit.setAttribute('data-sentence-index', '0');
       sentenceElMap.set(0, titleUnit);
+      registerFocusUnit(titleUnit, 0, 0);
 
-      for (const ch of rawTitleText) {
-        titleUnit.appendChild(createCharUnitDOM(ch, 'title-char-unit'));
+      const titleChars = Array.from(rawTitleText);
+      const titlePinyins = resolveSentencePinyins(rawTitleText, hasSegWords ? segTitleWords : null);
+      for (let i = 0; i < titleChars.length; i++) {
+        titleUnit.appendChild(createCharUnitDOM(titleChars[i], 'title-char-unit', titlePinyins[i]));
       }
 
       titleLabel.appendChild(titleUnit);
@@ -2421,7 +3255,7 @@
       titleLabel.classList.toggle('radical-active', isRadicalActive);
     }
 
-    function buildChunkWrapDOM(chunkObj, cIdx, chunks) {
+    function buildChunkWrapDOM(chunkObj, cIdx, chunks, chunkPinyins) {
       const chunkWrap = document.createElement('span');
       chunkWrap.className = 'chunk-group inline-flex items-end';
 
@@ -2437,8 +3271,10 @@
 
       const charUnits = [];
       if (chunkObj.text) {
-        for (const ch of chunkObj.text) {
-          charUnits.push(createCharUnitDOM(ch, ''));
+        const textChars = Array.from(chunkObj.text);
+        for (let i = 0; i < textChars.length; i++) {
+          const explicitPy = Array.isArray(chunkPinyins) ? chunkPinyins[i] : undefined;
+          charUnits.push(createCharUnitDOM(textChars[i], '', explicitPy));
         }
       }
 
@@ -2594,6 +3430,10 @@
       showReadingView();
       currentStory = story;
       sentenceElMap.clear();
+      focusGroupElMap.clear();
+      focusGroupAudioRangeMap.clear();
+      sentenceToFocusGroupMap.clear();
+      clearHoverFocus(true);
       activeSentenceEl = null;
 
       const { corpus, storyIndexByIdMap } = ensureCorpusIndex();
@@ -2621,28 +3461,35 @@
         progressFill.style.transform = 'scaleX(0)';
       }
 
-      const NURSERY_RHYME_IDS = new Set([
+      const CENTERED_VERSE_IDS = new Set([
+        // 误归为 school/guwen 的古典诗文韵体
+        'tang-110', 'guwen-1319',
+        // 一至三年级儿歌 / 童谣 / 儿童诗 / 识字韵文
         'pep-g1-001', 'pep-g1-002', 'pep-g1-003', 'school-15', 'school-17',
         'pep-g1-018', 'pep-g1-019', 'pep-g1-020', 'pep-g1-021', 'pep-g1-013',
-        'pep-g1-024', 'pep-g1-036', 'pep-g1-046', 'pep-g1-048', 'pep-g1-052',
-        'pep-g1-054', 'school-22', 'pep-g2-006', 'pep-g2-007', 'pep-g2-008',
-        'pep-g2-040', 'pep-g2-047', 'pep-g2-056', 'pep-g2-063', 'pep-g3-009',
-        'pep-g4-004'
+        'pep-g1-024', 'pep-g1-036', 'pep-g1-041', 'pep-g1-046', 'pep-g1-048',
+        'pep-g1-052', 'pep-g1-054', 'school-22', 'pep-g2-006', 'pep-g2-007',
+        'pep-g2-008', 'pep-g2-040', 'pep-g2-046', 'pep-g2-047', 'pep-g2-056',
+        'pep-g2-063', 'pep-g3-009', 'pep-g3-049',
+        // 四至九年级现代诗
+        'pep-g4-003', 'pep-g4-004', 'pep-g4-029', 'pep-g4-044', 'pep-g4-045',
+        'pep-g4-046', 'pep-g4-063', 'pep-g4-064', 'pep-g4-065', 'pep-g6-026',
+        'pep-g6-057', 'pep-g7-034', 'pep-g7-046', 'pep-g7-047', 'pep-g8-029',
+        'pep-g9-002', 'pep-g9-003', 'pep-g9-004', 'pep-g9-015', 'pep-g9-016',
+        'pep-g9-034', 'pep-g9-053', 'pep-g9-054', 'pep-g9-055'
       ]);
-      const SENTENCE_TERMINAL_RE = /[。！？!?…][”’」』）)]*$/;
+      const SENTENCE_TERMINAL_RE = /[。！？!?；;…][”’」』）)]*$/;
 
       function isPoemStoryMeta(story) {
         if (!story) return false;
         const cat = story.c || '';
-        return cat === 'poem' || cat === 'tang' || cat === 'song' || cat === 'shijing';
+        if (cat === 'poem' || cat === 'tang' || cat === 'song' || cat === 'shijing' || cat === 'mengxue') return true;
+        if (story.id && CENTERED_VERSE_IDS.has(story.id)) return true;
+        return /(?:儿歌|童谣)$/.test(story.t || '');
       }
 
       function isSentenceLineStoryMeta(story) {
-        if (!story) return false;
-        const cat = story.c || '';
-        if (isPoemStoryMeta(story) || cat === 'guwen' || cat === 'mengxue') return true;
-        if (story.id && NURSERY_RHYME_IDS.has(story.id)) return true;
-        return /(?:儿歌|童谣)$/.test(story.t || '');
+        return isPoemStoryMeta(story);
       }
 
       const isPoemStory = isPoemStoryMeta(story);
@@ -2657,6 +3504,9 @@
       container.classList.toggle('hide-pinyin', !isPinyinVisible);
       container.classList.toggle('radical-active', isRadicalActive);
 
+      const CLAUSE_CONTINUE_RE = /[，,、][”’」』）)]*$/;
+      let nextFocusGroupId = 2;
+
       if (segEntry && Array.isArray(segEntry.paragraphs) && segEntry.paragraphs.length > 0) {
         const hasAuthorSentence = !!(segEntry.author && Array.isArray(segEntry.author.words) && segEntry.author.words.length > 0);
         let globalSentenceIndex = hasAuthorSentence ? 2 : 1;
@@ -2670,17 +3520,43 @@
           }
           const sents = Array.isArray(pObj.sentences) ? pObj.sentences : [];
           let currentLineWrap = null;
+          let activeParaGroupId = null;
 
           for (let j = 0; j < sents.length; j++) {
             const words = Array.isArray(sents[j].words) ? sents[j].words : [];
             if (words.length === 0) continue;
 
+            if (activeParaGroupId === null) {
+              activeParaGroupId = nextFocusGroupId++;
+            }
+
             const sentenceSpan = document.createElement('span');
             setupSentenceUnit(sentenceSpan, globalSentenceIndex);
+            registerFocusUnit(sentenceSpan, globalSentenceIndex, activeParaGroupId);
+
+            let hasNextNonEmpty = false;
+            for (let nx = j + 1; nx < sents.length; nx++) {
+              if (Array.isArray(sents[nx].words) && sents[nx].words.length > 0) {
+                hasNextNonEmpty = true;
+                break;
+              }
+            }
+            const sentRawText = words.join('').trim();
+            if (!(hasNextNonEmpty && CLAUSE_CONTINUE_RE.test(sentRawText))) {
+              activeParaGroupId = null;
+            }
 
             const chunks = words.map(parseSegWordToChunk);
+            const sentPinyins = resolveSentencePinyins(words.join(''), words);
+            let charCursor = 0;
             for (let cIdx = 0; cIdx < chunks.length; cIdx++) {
-              sentenceSpan.appendChild(buildChunkWrapDOM(chunks[cIdx], cIdx, chunks));
+              const ck = chunks[cIdx];
+              const leadLen = Array.from(ck.leadingPunct).length;
+              const textLen = Array.from(ck.text).length;
+              const trailLen = Array.from(ck.trailingPunct).length;
+              const chunkPinyins = sentPinyins.slice(charCursor + leadLen, charCursor + leadLen + textLen);
+              charCursor += leadLen + textLen + trailLen;
+              sentenceSpan.appendChild(buildChunkWrapDOM(ck, cIdx, chunks, chunkPinyins));
             }
 
             if (isSentenceLineStory && !isSubheading) {
@@ -2725,20 +3601,27 @@
           storyFragment.appendChild(p);
         }
       } else {
-        // 兜底分支：若存在未写入 segments.js 的自定义课文，按段落与句读优雅渲染
+        // 兜底分支：若存在未写入 segments.js 的自定义课文，按段落与完整句读渲染
         const lines = String(story.x || '').split(/\n+/).map(l => l.trim()).filter(Boolean);
         let globalSentenceIndex = 1;
         lines.forEach((lineText, idx) => {
           const p = createParagraphElement(idx + 1);
           const rawTokens = lineText.split(/\s+/).filter(Boolean);
           const chunks = rawTokens.map(parseSegWordToChunk);
+          const lineJoined = chunks.map(ck => ck.leadingPunct + ck.text + ck.trailingPunct).join('');
+          const linePinyins = resolveSentencePinyins(lineJoined, null);
+          let lineCharCursor = 0;
           let sentenceSpan = document.createElement('span');
           setupSentenceUnit(sentenceSpan, globalSentenceIndex);
+          registerFocusUnit(sentenceSpan, globalSentenceIndex, nextFocusGroupId++);
           chunks.forEach((chunkObj, cIdx) => {
-            sentenceSpan.appendChild(buildChunkWrapDOM(chunkObj, cIdx, chunks));
-            const isEnd = isPoemStory
-              ? (chunkObj.trailingPunct && /[，。！？；]/.test(chunkObj.trailingPunct))
-              : (chunkObj.trailingPunct && /[。！？；…]+/.test(chunkObj.trailingPunct));
+            const leadLen = Array.from(chunkObj.leadingPunct).length;
+            const textLen = Array.from(chunkObj.text).length;
+            const trailLen = Array.from(chunkObj.trailingPunct).length;
+            const chunkPinyins = linePinyins.slice(lineCharCursor + leadLen, lineCharCursor + leadLen + textLen);
+            lineCharCursor += leadLen + textLen + trailLen;
+            sentenceSpan.appendChild(buildChunkWrapDOM(chunkObj, cIdx, chunks, chunkPinyins));
+            const isEnd = chunkObj.trailingPunct && /[。！？；…]+/.test(chunkObj.trailingPunct);
             if (isEnd && cIdx < chunks.length - 1) {
               if (isSentenceLineStory) {
                 const lineWrap = document.createElement('span');
@@ -2751,6 +3634,7 @@
               globalSentenceIndex++;
               sentenceSpan = document.createElement('span');
               setupSentenceUnit(sentenceSpan, globalSentenceIndex);
+              registerFocusUnit(sentenceSpan, globalSentenceIndex, nextFocusGroupId++);
             }
           });
           if (sentenceSpan.firstChild) {
@@ -2791,74 +3675,77 @@
       container.classList.remove('pinyin-anim-hidden');
 
       fitSentenceLinesTypography();
+      applyTypographySettings(false);
       centerStoryContentOptically();
+      rebuildFocusGroupList();
+      const firstBodySentEl = container.querySelector('.sentence-unit[data-focus-group]');
+      const initialFocusGroupId = firstBodySentEl
+        ? Number(firstBodySentEl.dataset.focusGroup)
+        : (sortedFocusGroupIds.length > 0 ? sortedFocusGroupIds[0] : 0);
+      focusedFocusGroupId = Number.isNaN(initialFocusGroupId) ? 0 : initialFocusGroupId;
+      syncRulerOverlayVisibility();
     }
 
-    // 儿歌 / 古诗 / 文言文：自适应单句成行排版，短中句自动微调字号避免单行折断（下限 23px 保可读性）
+    // 古诗词 / 现代诗 / 儿歌 / 蒙学韵文：居中单句成行排版，短中句自动微调字号避免单行折断（放大模式仅按比例放大正文，绝不缩小）
     function fitSentenceLinesTypography() {
       const content = document.getElementById('story-content');
       if (!content) return;
-      const BASE_FS = 32;
-      const MIN_FS = 23;
-      if (!content.classList.contains('is-sentence-line-story')) {
+      const isCompactMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+      const BASE_FS = isCompactMobile ? 24 : 32;
+      const MIN_FS = isCompactMobile ? 18 : 23;
+      let normalFs = BASE_FS;
+
+      if (content.classList.contains('is-sentence-line-story')) {
+        const wasSegmented = content.classList.contains('segmented-active');
+        if (!wasSegmented) content.classList.add('segmented-active');
+
         content.style.fontSize = BASE_FS + 'px';
-        return;
-      }
+        const colWidth = content.getBoundingClientRect().width;
+        const allLines = (colWidth && colWidth > 0) ? content.querySelectorAll('.verse-line') : null;
 
-      const wasSegmented = content.classList.contains('segmented-active');
-      if (!wasSegmented) content.classList.add('segmented-active');
+        if (colWidth && colWidth > 0 && allLines && allLines.length > 0) {
+          const sampleCount = Math.min(allLines.length, 40);
+          content.classList.add('measuring-verse-lines');
+          const widths = [];
+          for (let i = 0; i < sampleCount; i++) {
+            widths.push(allLines[i].getBoundingClientRect().width);
+          }
+          content.classList.remove('measuring-verse-lines');
 
-      content.style.fontSize = BASE_FS + 'px';
-      const colWidth = content.getBoundingClientRect().width;
-      if (!colWidth || colWidth <= 0) {
+          const maxFittable = colWidth * (BASE_FS / MIN_FS);
+          let longestFittable = 0;
+          const fittableIndices = [];
+          for (let i = 0; i < sampleCount; i++) {
+            const w = widths[i];
+            if (w <= maxFittable) {
+              fittableIndices.push(i);
+              if (w > longestFittable) longestFittable = w;
+            }
+          }
+
+          if (longestFittable > colWidth) {
+            normalFs = Math.max(MIN_FS, Math.floor(((colWidth - 2) / longestFittable) * BASE_FS * 2) / 2);
+            content.style.fontSize = normalFs + 'px';
+
+            content.classList.add('measuring-verse-lines');
+            let longestAfter = 0;
+            for (let k = 0; k < fittableIndices.length; k++) {
+              const w = allLines[fittableIndices[k]].getBoundingClientRect().width;
+              if (w > longestAfter) longestAfter = w;
+            }
+            content.classList.remove('measuring-verse-lines');
+
+            if (longestAfter > colWidth && normalFs > MIN_FS) {
+              normalFs = Math.max(MIN_FS, Math.floor(((colWidth - 2) / longestAfter) * normalFs * 2) / 2);
+            }
+          }
+        }
+
         if (!wasSegmented) content.classList.remove('segmented-active');
-        return;
       }
 
-      const allLines = content.querySelectorAll('.verse-line');
-      if (!allLines || allLines.length === 0) {
-        if (!wasSegmented) content.classList.remove('segmented-active');
-        return;
-      }
-      const sampleCount = Math.min(allLines.length, 40);
-
-      content.classList.add('measuring-verse-lines');
-      const widths = [];
-      for (let i = 0; i < sampleCount; i++) {
-        widths.push(allLines[i].getBoundingClientRect().width);
-      }
-      content.classList.remove('measuring-verse-lines');
-
-      const maxFittable = colWidth * (BASE_FS / MIN_FS);
-      let longestFittable = 0;
-      const fittableIndices = [];
-      for (let i = 0; i < sampleCount; i++) {
-        const w = widths[i];
-        if (w <= maxFittable) {
-          fittableIndices.push(i);
-          if (w > longestFittable) longestFittable = w;
-        }
-      }
-
-      if (longestFittable > colWidth) {
-        let targetFs = Math.max(MIN_FS, Math.floor(((colWidth - 2) / longestFittable) * BASE_FS * 2) / 2);
-        content.style.fontSize = targetFs + 'px';
-
-        content.classList.add('measuring-verse-lines');
-        let longestAfter = 0;
-        for (let k = 0; k < fittableIndices.length; k++) {
-          const w = allLines[fittableIndices[k]].getBoundingClientRect().width;
-          if (w > longestAfter) longestAfter = w;
-        }
-        content.classList.remove('measuring-verse-lines');
-
-        if (longestAfter > colWidth && targetFs > MIN_FS) {
-          targetFs = Math.max(MIN_FS, Math.floor(((colWidth - 2) / longestAfter) * targetFs * 2) / 2);
-          content.style.fontSize = targetFs + 'px';
-        }
-      }
-
-      if (!wasSegmented) content.classList.remove('segmented-active');
+      const finalFs = isLargeMode ? Math.round(normalFs * 1.35) : normalFs;
+      content.style.fontSize = finalFs + 'px';
     }
 
     // 保持固定左栏边界，禁止横向偏移导致切换分词时整篇文章跳动
@@ -3274,6 +4161,7 @@
     }
 
     function openLibraryModal() {
+      clearHoverFocus(true);
       const searchWrap = document.getElementById('inline-search-wrap');
       if (searchWrap && searchWrap.classList.contains('is-open')) {
         closeSearchModal();
@@ -3282,6 +4170,7 @@
       if (!modal) return;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      syncRulerOverlayVisibility();
       if (document.body) document.body.style.overflow = 'hidden';
       clearLibrarySearch(false);
       currentLibraryGrade = 'all';
@@ -3300,6 +4189,7 @@
       const list = document.getElementById('library-list');
       if (list) list.innerHTML = '';
       if (document.body) document.body.style.overflow = '';
+      syncRulerOverlayVisibility();
     }
 
     function searchLibrary(query) {
@@ -3483,6 +4373,7 @@
         btn.classList.toggle('is-active', isRadicalActive);
         btn.setAttribute('aria-pressed', isRadicalActive ? 'true' : 'false');
       }
+      syncMobileUIState();
     }
 
     function toggleRadicalHighlight() {
@@ -3504,6 +4395,7 @@
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       }
+      syncMobileUIState();
     }
 
     function toggleWordSegmentation() {
@@ -3637,6 +4529,7 @@
         btn.classList.toggle('is-active', isPinyinVisible);
         btn.setAttribute('aria-pressed', isPinyinVisible ? 'true' : 'false');
       }
+      syncMobileUIState();
     }
 
     function togglePinyinDisplay() {
@@ -3696,6 +4589,220 @@
         btn.classList.toggle('is-active', isPinyinVisible);
         btn.setAttribute('aria-pressed', isPinyinVisible ? 'true' : 'false');
       }
+      syncMobileUIState();
+    }
+
+    // =========================================================================
+    // 7.5 句级聚焦阅读尺（非焦点模糊虚化）与一键正文字体放大
+    // =========================================================================
+    let isLargeMode = false;
+
+    function getStoryBaseFontSize() {
+      const isCompactMobile = typeof window !== 'undefined' && window.innerWidth < 640;
+      if (isCompactMobile) {
+        return isLargeMode ? 31 : 24;
+      }
+      return isLargeMode ? Math.round(32 * 1.35) : 32;
+    }
+
+    function applyTypographySettings(shouldRefit = true) {
+      const btn = document.getElementById('typo-btn');
+      if (btn) {
+        btn.classList.toggle('is-active', isLargeMode);
+        btn.setAttribute('aria-pressed', isLargeMode ? 'true' : 'false');
+        btn.title = isLargeMode ? '恢复标准字号' : '放大正文文字';
+      }
+      if (shouldRefit) {
+        fitSentenceLinesTypography();
+      }
+      syncMobileUIState();
+    }
+
+    function applyLargeModeUIState(large) {
+      isLargeMode = !!large;
+      applyTypographySettings(true);
+    }
+
+    function toggleLargeMode() {
+      isLargeMode = !isLargeMode;
+      storageSet('starread_large_mode', isLargeMode ? 'true' : 'false');
+      applyTypographySettings(true);
+    }
+
+    let isReadingRulerActive = true;
+    let focusedFocusGroupId = 0;
+    let sortedFocusGroupIds = [];
+    let hoveredFocusGroupId = -1;
+    let hoverFocusLeaveTimer = null;
+
+    function rebuildFocusGroupList() {
+      sortedFocusGroupIds = Array.from(focusGroupElMap.keys())
+        .map(k => Number(k))
+        .filter(n => !Number.isNaN(n))
+        .sort((a, b) => a - b);
+    }
+
+    function clearFocusSentenceClasses() {
+      if (typeof document === 'undefined') return;
+      const rv = document.getElementById('reading-view');
+      if (!rv) return;
+      rv.querySelectorAll('.focus-sentence-current').forEach(el => el.classList.remove('focus-sentence-current'));
+    }
+
+    function clearHoverFocus(immediate = false) {
+      if (hoverFocusLeaveTimer) {
+        clearTimeout(hoverFocusLeaveTimer);
+        hoverFocusLeaveTimer = null;
+      }
+      const doClear = () => {
+        hoveredFocusGroupId = -1;
+        if (typeof document === 'undefined') return;
+        const rv = document.getElementById('reading-view');
+        if (!rv) return;
+        rv.classList.remove('focus-hover-active');
+        rv.querySelectorAll('.focus-sentence-hovered').forEach(el => el.classList.remove('focus-sentence-hovered'));
+      };
+      if (immediate) {
+        doClear();
+      } else {
+        hoverFocusLeaveTimer = setTimeout(() => {
+          hoverFocusLeaveTimer = null;
+          doClear();
+        }, 60);
+      }
+    }
+
+    function setHoverFocusGroup(groupId) {
+      if (hoverFocusLeaveTimer) {
+        clearTimeout(hoverFocusLeaveTimer);
+        hoverFocusLeaveTimer = null;
+      }
+      if (typeof document === 'undefined') return;
+      const rv = document.getElementById('reading-view');
+      if (!rv || rv.classList.contains('hidden')) return;
+      const lib = document.getElementById('library-modal');
+      if (lib && !lib.classList.contains('hidden')) return;
+
+      const targetId = Number(groupId);
+      const els = focusGroupElMap.get(targetId);
+      if (!els || els.length === 0) {
+        clearHoverFocus(false);
+        return;
+      }
+
+      if (hoveredFocusGroupId !== targetId) {
+        if (hoveredFocusGroupId !== -1) {
+          const prevEls = focusGroupElMap.get(hoveredFocusGroupId);
+          if (prevEls) {
+            for (let i = 0; i < prevEls.length; i++) {
+              prevEls[i].classList.remove('focus-sentence-hovered');
+            }
+          }
+        }
+        hoveredFocusGroupId = targetId;
+        for (let i = 0; i < els.length; i++) {
+          els[i].classList.add('focus-sentence-hovered');
+        }
+      }
+      rv.classList.toggle('focus-hover-active', !isReadingRulerActive);
+    }
+
+    function getFocusGroupBounds(groupId) {
+      const els = focusGroupElMap.get(groupId);
+      if (!els || els.length === 0) return null;
+      let top = Infinity;
+      let bottom = -Infinity;
+      let hasRect = false;
+      for (let i = 0; i < els.length; i++) {
+        const el = els[i];
+        if (!el || typeof el.getBoundingClientRect !== 'function') continue;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0) continue;
+        hasRect = true;
+        if (r.top < top) top = r.top;
+        if (r.bottom > bottom) bottom = r.bottom;
+      }
+      return hasRect ? { top, bottom, firstEl: els[0] } : null;
+    }
+
+    function setFocusedGroup(groupId, shouldScroll = true) {
+      if (sortedFocusGroupIds.length === 0) rebuildFocusGroupList();
+      if (sortedFocusGroupIds.length === 0) return;
+      let targetGroupId = Number(groupId);
+      if (!focusGroupElMap.has(targetGroupId)) {
+        targetGroupId = sortedFocusGroupIds[0];
+      }
+      focusedFocusGroupId = targetGroupId;
+
+      clearFocusSentenceClasses();
+      const els = focusGroupElMap.get(targetGroupId);
+      if (els && els.length > 0) {
+        for (let i = 0; i < els.length; i++) {
+          els[i].classList.add('focus-sentence-current');
+        }
+        if (shouldScroll && typeof window !== 'undefined') {
+          const bounds = getFocusGroupBounds(targetGroupId);
+          const vh = window.innerHeight || 800;
+          if (bounds && (bounds.top < 100 || bounds.bottom > vh - 110)) {
+            if (typeof bounds.firstEl.scrollIntoView === 'function') {
+              bounds.firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }
+        }
+      }
+    }
+
+    function stepFocusSentence(delta) {
+      if (!isReadingRulerActive) return;
+      if (sortedFocusGroupIds.length === 0) rebuildFocusGroupList();
+      if (sortedFocusGroupIds.length === 0) return;
+      let pos = sortedFocusGroupIds.indexOf(focusedFocusGroupId);
+      if (pos < 0) pos = 0;
+      const nextPos = pos + (delta > 0 ? 1 : -1);
+      if (nextPos < 0 || nextPos >= sortedFocusGroupIds.length) return;
+      if (audioPlayMode !== 'idle') {
+        stopStoryAudio(false);
+      }
+      setFocusedGroup(sortedFocusGroupIds[nextPos], true);
+    }
+
+    function syncRulerOverlayVisibility() {
+      const rv = document.getElementById('reading-view');
+      const lib = document.getElementById('library-modal');
+      const inReading = !!(rv && !rv.classList.contains('hidden'));
+      const libClosed = !lib || lib.classList.contains('hidden');
+      const shouldShow = isReadingRulerActive && inReading && libClosed;
+
+      if (rv) {
+        rv.classList.toggle('focus-ruler-active', shouldShow);
+        if (shouldShow || !inReading || !libClosed) {
+          rv.classList.remove('focus-hover-active');
+        }
+      }
+
+      if (shouldShow) {
+        setFocusedGroup(focusedFocusGroupId, false);
+      } else {
+        clearFocusSentenceClasses();
+      }
+    }
+
+    function applyReadingRulerUIState(active) {
+      isReadingRulerActive = !!active;
+      const btn = document.getElementById('ruler-btn');
+      if (btn) {
+        btn.classList.toggle('is-active', isReadingRulerActive);
+        btn.setAttribute('aria-pressed', isReadingRulerActive ? 'true' : 'false');
+      }
+      syncRulerOverlayVisibility();
+      syncMobileUIState();
+    }
+
+    function toggleReadingRuler() {
+      rulerWasOffBeforeFullRead = false;
+      clearHoverFocus(true);
+      applyReadingRulerUIState(!isReadingRulerActive);
+      storageSet('starread_ruler_v2', isReadingRulerActive ? 'true' : 'false');
     }
 
     // =========================================================================
@@ -3726,6 +4833,16 @@
       if (welcomeThemeIcon) {
         welcomeThemeIcon.innerHTML = dark ? sunSvg : moonSvg;
       }
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', dark ? '#171716' : '#F7F4ED');
+      }
+      try {
+        if (typeof window !== 'undefined' && window.SmileReadAndroid && typeof window.SmileReadAndroid.onThemeChanged === 'function') {
+          window.SmileReadAndroid.onThemeChanged(!!dark);
+        }
+      } catch (_) {}
+      syncMobileUIState();
     }
 
     function switchTheme(isDark, animate = true) {
@@ -3895,10 +5012,13 @@
     }
 
     function showWelcomeView() {
+      clearHoverFocus(true);
       stopStoryAudio(true);
+      closeMobileAssistSheet();
       const welcomeView = document.getElementById('welcome-view');
       const readingView = document.getElementById('reading-view');
       const rail = document.getElementById('reading-rail');
+      const mDock = document.getElementById('mobile-reading-dock');
       const progTrack = document.getElementById('reading-progress-track');
       if (welcomeView) {
         welcomeView.classList.remove('hidden');
@@ -3909,11 +5029,14 @@
         readingView.classList.remove('flex');
       }
       if (rail) rail.classList.add('hidden');
+      if (mDock) mDock.classList.add('hidden');
       if (progTrack) progTrack.classList.add('hidden');
 
+      syncRulerOverlayVisibility();
       closeSearchModal();
       mountInlineSearch('welcome');
       closeLibraryModal();
+      syncMobileUIState();
 
       if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3922,10 +5045,12 @@
 
     function showReadingView() {
       closeSearchModal();
+      closeMobileAssistSheet();
       mountInlineSearch('reading');
       const welcomeView = document.getElementById('welcome-view');
       const readingView = document.getElementById('reading-view');
       const rail = document.getElementById('reading-rail');
+      const mDock = document.getElementById('mobile-reading-dock');
       const progTrack = document.getElementById('reading-progress-track');
       if (welcomeView) {
         welcomeView.classList.add('hidden');
@@ -3936,8 +5061,11 @@
         readingView.classList.add('flex');
       }
       if (rail) rail.classList.remove('hidden');
+      if (mDock) mDock.classList.remove('hidden');
       if (progTrack) progTrack.classList.remove('hidden');
+      syncRulerOverlayVisibility();
       updateReadingProgress();
+      syncMobileUIState();
     }
 
     function triggerRandomStory() {
@@ -3968,6 +5096,41 @@
     let awaitingAudioSeek = false;
     let pendingSeekStart = 0;
     let isAudioPlayingActive = false;
+    let audioPlaybackRate = 1; // 0.7 = 慢速, 1 = 正常
+    let rulerWasOffBeforeFullRead = false;
+
+    function applyAudioPlaybackRateToEl() {
+      if (!storyAudioEl) return;
+      try {
+        storyAudioEl.playbackRate = audioPlaybackRate;
+        storyAudioEl.defaultPlaybackRate = audioPlaybackRate;
+        if ('preservesPitch' in storyAudioEl) storyAudioEl.preservesPitch = true;
+        if ('mozPreservesPitch' in storyAudioEl) storyAudioEl.mozPreservesPitch = true;
+        if ('webkitPreservesPitch' in storyAudioEl) storyAudioEl.webkitPreservesPitch = true;
+      } catch (_) {}
+    }
+
+    function applySpeedUIState(rate) {
+      audioPlaybackRate = Number(rate) === 0.7 ? 0.7 : 1;
+      const speedBtn = document.getElementById('speed-toggle-btn');
+      const isSlow = audioPlaybackRate === 0.7;
+      if (speedBtn) {
+        speedBtn.classList.toggle('is-on', isSlow);
+        speedBtn.setAttribute('aria-pressed', isSlow ? 'true' : 'false');
+        speedBtn.title = isSlow ? '当前慢速（点击恢复正常）' : '开启慢速朗读';
+      }
+      applyAudioPlaybackRateToEl();
+      syncMobileUIState();
+    }
+
+    function setAudioPlaybackRate(rate) {
+      applySpeedUIState(rate);
+      storageSet('starread_audio_rate', String(audioPlaybackRate));
+    }
+
+    function toggleAudioSlowSpeed() {
+      setAudioPlaybackRate(audioPlaybackRate === 0.7 ? 1 : 0.7);
+    }
 
     function resolveStoryAudioSrc(rawSrc) {
       if (!rawSrc) return '';
@@ -4004,14 +5167,18 @@
       return Object.assign({}, info, { src: resolvedSrc });
     }
 
-    function updateReadAloudButtonUI(isPlayingFull) {
+    function updateReadAloudButtonUI(isPlaying) {
+      const wrap = document.getElementById('read-aloud-wrap');
       const btn = document.getElementById('read-aloud-btn');
       const label = document.getElementById('read-aloud-label');
       const icon = document.getElementById('read-aloud-icon');
+      if (wrap) {
+        wrap.classList.toggle('is-playing', !!isPlaying);
+      }
       if (!btn || !label || !icon) return;
-      btn.classList.toggle('is-active', !!isPlayingFull);
-      btn.setAttribute('aria-pressed', isPlayingFull ? 'true' : 'false');
-      if (isPlayingFull) {
+      btn.classList.toggle('is-active', !!isPlaying);
+      btn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+      if (isPlaying) {
         btn.title = '停止朗读';
         label.textContent = '停止';
         icon.innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2.2" fill="currentColor"></rect>';
@@ -4020,6 +5187,12 @@
         label.textContent = '朗读';
         icon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
       }
+      try {
+        if (typeof window !== 'undefined' && window.SmileReadAndroid && typeof window.SmileReadAndroid.onAudioPlayingChanged === 'function') {
+          window.SmileReadAndroid.onAudioPlayingChanged(!!isPlaying);
+        }
+      } catch (_) {}
+      syncMobileUIState();
     }
 
     function setActiveReadingSentence(idx, autoScroll) {
@@ -4043,6 +5216,12 @@
           target.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
       }
+      if (isReadingRulerActive) {
+        const groupId = sentenceToFocusGroupMap.get(idx);
+        if (groupId !== undefined && focusedFocusGroupId !== groupId) {
+          setFocusedGroup(groupId, false);
+        }
+      }
     }
 
     function cancelAudioLoop() {
@@ -4056,6 +5235,7 @@
       audioSeekToken++;
       awaitingAudioSeek = false;
       isAudioPlayingActive = false;
+      rulerWasOffBeforeFullRead = false;
       cancelAudioLoop();
       audioPlayMode = 'idle';
       sentenceStopAt = 0;
@@ -4066,30 +5246,34 @@
       updateReadAloudButtonUI(false);
 
       if (hideButton) {
-        const btn = document.getElementById('read-aloud-btn');
-        if (btn) btn.classList.add('hidden');
+        const wrap = document.getElementById('read-aloud-wrap');
+        if (wrap) wrap.classList.add('hidden');
         const rv = document.getElementById('reading-view');
         if (rv) rv.classList.remove('has-story-audio');
+        syncMobileUIState();
       }
     }
 
     function syncAudioUIForStory(story) {
-      const btn = document.getElementById('read-aloud-btn');
+      const wrap = document.getElementById('read-aloud-wrap');
       const rv = document.getElementById('reading-view');
       const info = getStoryAudioInfo(story);
       if (!info) {
-        if (btn) btn.classList.add('hidden');
+        if (wrap) wrap.classList.add('hidden');
         if (rv) rv.classList.remove('has-story-audio');
+        syncMobileUIState();
         return;
       }
       if (rv) rv.classList.add('has-story-audio');
-      if (btn) btn.classList.remove('hidden');
+      if (wrap) wrap.classList.remove('hidden');
       updateReadAloudButtonUI(false);
       if (storyAudioEl && storyAudioEl.dataset.storyId !== story.id) {
         storyAudioEl.dataset.storyId = story.id;
         storyAudioEl.src = info.src;
         try { storyAudioEl.load(); } catch (_) {}
       }
+      applyAudioPlaybackRateToEl();
+      syncMobileUIState();
     }
 
     function seekAndPlayStoryAudio(startSec, onStarted) {
@@ -4111,6 +5295,7 @@
         } catch (_) {
           awaitingAudioSeek = false;
         }
+        applyAudioPlaybackRateToEl();
         const playPromise = storyAudioEl.play();
         if (playPromise && typeof playPromise.then === 'function') {
           playPromise.then(() => {
@@ -4200,31 +5385,62 @@
         stopStoryAudio(false);
         return;
       }
+      const wasOff = !isReadingRulerActive;
+      rulerWasOffBeforeFullRead = wasOff;
       audioPlayMode = 'full';
+      clearHoverFocus(true);
+      if (wasOff) {
+        applyReadingRulerUIState(true);
+      }
       updateReadAloudButtonUI(true);
       setActiveReadingSentence(0, false);
+      setFocusedGroup(0, false);
       seekAndPlayStoryAudio(0, () => {
         startAudioRafLoop();
       });
     }
 
-    function playSingleSentence(idx) {
+    function playFocusGroupAudio(groupId, fallbackIdx = -1) {
       const info = getStoryAudioInfo(currentStory);
       if (!info || !storyAudioEl) return;
-      if (idx < 0 || idx >= info.s.length) return;
-      const span = info.s[idx];
-      if (!span) return;
+      const range = focusGroupAudioRangeMap.get(Number(groupId));
+      const startIdx = range ? range.startIdx : Number(fallbackIdx);
+      const endIdx = range ? range.endIdx : Number(fallbackIdx);
+      if (startIdx < 0 || startIdx >= info.s.length || endIdx < 0 || endIdx >= info.s.length) return;
+      const startSpan = info.s[startIdx];
+      const endSpan = info.s[endIdx];
+      if (!startSpan || !endSpan) return;
 
       stopStoryAudio(false);
       audioPlayMode = 'sentence';
-      sentenceStopAt = Number(span[1]) || 0;
-      setActiveReadingSentence(idx, false);
-      seekAndPlayStoryAudio(Number(span[0]) || 0, () => {
+      sentenceStopAt = Number(endSpan[1]) || 0;
+      clearHoverFocus(true);
+      if (!isReadingRulerActive) {
+        applyReadingRulerUIState(true);
+        storageSet('starread_ruler_v2', 'true');
+      }
+      updateReadAloudButtonUI(true);
+      setActiveReadingSentence(startIdx, false);
+      setFocusedGroup(Number(groupId), false);
+      seekAndPlayStoryAudio(Number(startSpan[0]) || 0, () => {
         startAudioRafLoop();
       });
     }
 
+    function playSingleSentence(idx) {
+      const groupId = sentenceToFocusGroupMap.has(Number(idx))
+        ? sentenceToFocusGroupMap.get(Number(idx))
+        : Number(idx);
+      playFocusGroupAudio(groupId, idx);
+    }
+
     if (storyAudioEl) {
+      storyAudioEl.addEventListener('loadedmetadata', () => {
+        applyAudioPlaybackRateToEl();
+      });
+      storyAudioEl.addEventListener('play', () => {
+        applyAudioPlaybackRateToEl();
+      });
       storyAudioEl.addEventListener('seeked', () => {
         awaitingAudioSeek = false;
       });
@@ -4235,7 +5451,11 @@
       });
       storyAudioEl.addEventListener('ended', () => {
         if (audioPlayMode !== 'idle') {
+          const shouldTurnOffRuler = (audioPlayMode === 'full' && rulerWasOffBeforeFullRead);
           stopStoryAudio(false);
+          if (shouldTurnOffRuler) {
+            applyReadingRulerUIState(false);
+          }
         }
       });
       storyAudioEl.addEventListener('error', () => {
@@ -4258,30 +5478,71 @@
       const savedThemeDark = storageGet('starread_theme_dark');
       switchTheme(savedThemeDark === 'true', false);
 
-      // 恢复拼音、分词、偏旁阅读偏好
+      // 恢复拼音、分词、偏旁、大字排版、聚焦尺与朗读倍速偏好
       const savedPinyin = storageGet('starread_pinyin');
       const savedSegment = storageGet('starread_segment');
       const savedRadical = storageGet('starread_radical');
+      const savedAudioRate = storageGet('starread_audio_rate');
+      const savedLargeMode = storageGet('starread_large_mode');
+      const savedRuler = storageGet('starread_ruler_v2');
       applyPinyinUIImmediate(savedPinyin !== 'false');
       applySegmentUIState(savedSegment === '0' ? 0 : 1);
       applyRadicalUIState(savedRadical === 'true');
+      applySpeedUIState(savedAudioRate === '0.7' ? 0.7 : 1);
+      applyLargeModeUIState(savedLargeMode === 'true');
+      applyReadingRulerUIState(savedRuler !== 'false');
 
       // 欢迎主屏初始化
       showWelcomeView();
       fetchDailyQuote(false);
 
-      // 句级点击播放事件委托
+      // 句级点击切换焦点 / 悬停聚焦 / 同步播放事件委托
       const rv = document.getElementById('reading-view');
       if (rv) {
+        rv.addEventListener('pointerover', (e) => {
+          if (e.pointerType === 'touch') return;
+          const unit = e.target && typeof e.target.closest === 'function'
+            ? e.target.closest('.sentence-unit[data-focus-group]')
+            : null;
+          if (!unit) {
+            clearHoverFocus(false);
+            return;
+          }
+          const groupId = Number(unit.dataset.focusGroup);
+          if (!Number.isNaN(groupId)) {
+            setHoverFocusGroup(groupId);
+          }
+        });
+        rv.addEventListener('pointerout', (e) => {
+          if (e.pointerType === 'touch') return;
+          const nextUnit = e.relatedTarget && typeof e.relatedTarget.closest === 'function'
+            ? e.relatedTarget.closest('.sentence-unit[data-focus-group]')
+            : null;
+          if (!nextUnit) {
+            clearHoverFocus(false);
+          }
+        });
+        rv.addEventListener('pointerleave', () => {
+          clearHoverFocus(true);
+        });
         rv.addEventListener('click', (e) => {
-          if (!rv.classList.contains('has-story-audio')) return;
           const unit = e.target && typeof e.target.closest === 'function'
             ? e.target.closest('.sentence-unit[data-sentence-index]')
             : null;
           if (!unit) return;
           const idx = Number(unit.dataset.sentenceIndex);
-          if (!Number.isNaN(idx)) {
-            playSingleSentence(idx);
+          const rawGroup = unit.dataset.focusGroup;
+          const groupId = rawGroup !== undefined ? Number(rawGroup) : sentenceToFocusGroupMap.get(idx);
+          if (Number.isNaN(idx)) return;
+          if (isReadingRulerActive && groupId !== undefined && !Number.isNaN(groupId)) {
+            setFocusedGroup(groupId, false);
+          }
+          if (rv.classList.contains('has-story-audio')) {
+            if (groupId !== undefined && !Number.isNaN(groupId)) {
+              playFocusGroupAudio(groupId, idx);
+            } else {
+              playSingleSentence(idx);
+            }
           }
         });
       }
@@ -4320,6 +5581,11 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          const assistSheet = document.getElementById('mobile-assist-sheet');
+          if (assistSheet && assistSheet.classList.contains('is-open')) {
+            closeMobileAssistSheet();
+            return;
+          }
           const searchWrap = document.getElementById('inline-search-wrap');
           if (searchWrap && searchWrap.classList.contains('is-open')) {
             closeSearchModal();
@@ -4333,8 +5599,151 @@
           if (audioPlayMode !== 'idle') {
             stopStoryAudio(false);
           }
+          return;
+        }
+        if (isReadingRulerActive && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+          const rv = document.getElementById('reading-view');
+          const lib = document.getElementById('library-modal');
+          const activeTag = document.activeElement ? document.activeElement.tagName : '';
+          if (rv && !rv.classList.contains('hidden') && (!lib || lib.classList.contains('hidden')) &&
+              activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+            e.preventDefault();
+            stepFocusSentence(e.key === 'ArrowDown' ? 1 : -1);
+          }
         }
       });
+    }
+
+    // =========================================================================
+    // 11. 手机端专注底栏、辅读抽屉同步与原生安卓桥接
+    // =========================================================================
+    let isMobileAssistOpen = false;
+
+    function openMobileAssistSheet() {
+      const sheet = document.getElementById('mobile-assist-sheet');
+      const backdrop = document.getElementById('mobile-assist-backdrop');
+      const btn = document.getElementById('m-assist-btn');
+      isMobileAssistOpen = true;
+      if (backdrop) backdrop.classList.remove('hidden');
+      if (sheet) {
+        sheet.classList.add('is-open');
+        sheet.setAttribute('aria-hidden', 'false');
+      }
+      if (btn) {
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    }
+
+    function closeMobileAssistSheet() {
+      const sheet = document.getElementById('mobile-assist-sheet');
+      const backdrop = document.getElementById('mobile-assist-backdrop');
+      const btn = document.getElementById('m-assist-btn');
+      isMobileAssistOpen = false;
+      if (sheet) {
+        sheet.classList.remove('is-open');
+        sheet.setAttribute('aria-hidden', 'true');
+      }
+      if (backdrop) backdrop.classList.add('hidden');
+      if (btn) {
+        btn.classList.remove('is-active');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function toggleMobileAssistSheet() {
+      if (isMobileAssistOpen) {
+        closeMobileAssistSheet();
+      } else {
+        openMobileAssistSheet();
+      }
+    }
+
+    function syncMobileUIState() {
+      if (typeof document === 'undefined') return;
+      const syncPill = (id, active) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('is-active', !!active);
+        el.setAttribute('aria-pressed', active ? 'true' : 'false');
+      };
+      syncPill('m-pinyin-btn', typeof isPinyinVisible !== 'undefined' ? isPinyinVisible : true);
+      syncPill('m-segment-btn', typeof segmentLevel !== 'undefined' ? segmentLevel === 1 : true);
+      syncPill('m-radical-btn', typeof isRadicalActive !== 'undefined' ? isRadicalActive : false);
+      syncPill('m-ruler-btn', typeof isReadingRulerActive !== 'undefined' ? isReadingRulerActive : true);
+      syncPill('m-typo-btn', typeof isLargeMode !== 'undefined' ? isLargeMode : false);
+      syncPill('m-theme-btn', typeof isCurrentDark !== 'undefined' ? isCurrentDark : false);
+
+      const mThemeIcon = document.getElementById('m-theme-icon');
+      const mThemeLbl = document.getElementById('m-theme-label');
+      if (mThemeIcon && typeof isCurrentDark !== 'undefined') {
+        mThemeIcon.innerHTML = isCurrentDark
+          ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
+          : '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+      }
+      if (mThemeLbl && typeof isCurrentDark !== 'undefined') {
+        mThemeLbl.textContent = isCurrentDark ? '日间模式' : '夜读模式';
+      }
+
+      const focusGroup = document.getElementById('m-focus-nav-group');
+      if (focusGroup && typeof isReadingRulerActive !== 'undefined') {
+        focusGroup.classList.toggle('hidden', !isReadingRulerActive);
+      }
+
+      const rv = document.getElementById('reading-view');
+      const hasAudio = !!(rv && rv.classList.contains('has-story-audio'));
+      const mAudioWrap = document.getElementById('m-read-aloud-wrap');
+      const mAudioBtn = document.getElementById('m-read-aloud-btn');
+      const mAudioLbl = document.getElementById('m-read-aloud-label');
+      const mAudioIcon = document.getElementById('m-read-aloud-icon');
+      const mSpeedBtn = document.getElementById('m-speed-toggle-btn');
+      const isPlaying = typeof audioPlayMode !== 'undefined' && audioPlayMode !== 'idle';
+      const isSlow = typeof audioPlaybackRate !== 'undefined' && audioPlaybackRate === 0.7;
+
+      if (mAudioWrap) {
+        mAudioWrap.classList.toggle('hidden', !hasAudio);
+        mAudioWrap.classList.toggle('is-playing', isPlaying);
+      }
+      if (mAudioBtn) {
+        mAudioBtn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+        mAudioBtn.title = isPlaying ? '停止朗读' : '从头朗读全文';
+      }
+      if (mAudioLbl) mAudioLbl.textContent = isPlaying ? '停止' : '朗读';
+      if (mAudioIcon) {
+        mAudioIcon.innerHTML = isPlaying
+          ? '<rect x="6" y="6" width="12" height="12" rx="2.2" fill="currentColor"></rect>'
+          : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>';
+      }
+      if (mSpeedBtn) {
+        mSpeedBtn.classList.toggle('is-on', isSlow);
+        mSpeedBtn.setAttribute('aria-pressed', isSlow ? 'true' : 'false');
+      }
+    }
+
+    if (typeof window !== 'undefined') {
+      window.__smileReadHandleBack = function () {
+        const assistSheet = document.getElementById('mobile-assist-sheet');
+        if (assistSheet && assistSheet.classList.contains('is-open')) {
+          closeMobileAssistSheet();
+          return true;
+        }
+        const searchWrap = document.getElementById('inline-search-wrap');
+        if (searchWrap && searchWrap.classList.contains('is-open')) {
+          closeSearchModal();
+          return true;
+        }
+        const libModal = document.getElementById('library-modal');
+        if (libModal && !libModal.classList.contains('hidden')) {
+          closeLibraryModal();
+          return true;
+        }
+        const rv = document.getElementById('reading-view');
+        if (rv && !rv.classList.contains('hidden')) {
+          showWelcomeView();
+          return true;
+        }
+        return false;
+      };
     }
   </script>
 </body>
