@@ -1457,6 +1457,7 @@
     #reading-view.focus-ruler-active #story-title-label .sentence-unit:not(.focus-sentence-current),
     #reading-view.focus-ruler-active #story-author-label:not(.focus-sentence-current) {
       opacity: 0.26;
+      -webkit-filter: blur(1.8px);
       filter: blur(1.8px);
     }
     #reading-view.focus-ruler-active .scroll-dot-divider,
@@ -1465,12 +1466,14 @@
     }
     #reading-view.focus-ruler-active .sentence-unit.focus-sentence-current {
       opacity: 1 !important;
+      -webkit-filter: none !important;
       filter: none !important;
     }
     #reading-view.focus-ruler-active #story-content .sentence-unit.focus-sentence-hovered:not(.focus-sentence-current),
     #reading-view.focus-ruler-active #story-title-label .sentence-unit.focus-sentence-hovered:not(.focus-sentence-current),
     #reading-view.focus-ruler-active #story-author-label.focus-sentence-hovered:not(.focus-sentence-current) {
       opacity: 0.65;
+      -webkit-filter: blur(0.35px);
       filter: blur(0.35px);
     }
 
@@ -1479,6 +1482,7 @@
     #reading-view.focus-hover-active:not(.focus-ruler-active) #story-title-label .sentence-unit:not(.focus-sentence-hovered),
     #reading-view.focus-hover-active:not(.focus-ruler-active) #story-author-label:not(.focus-sentence-hovered) {
       opacity: 0.26;
+      -webkit-filter: blur(1.8px);
       filter: blur(1.8px);
     }
     #reading-view.focus-hover-active:not(.focus-ruler-active) .scroll-dot-divider,
@@ -1487,27 +1491,16 @@
     }
     #reading-view.focus-hover-active:not(.focus-ruler-active) .sentence-unit.focus-sentence-hovered {
       opacity: 1 !important;
+      -webkit-filter: none !important;
       filter: none !important;
     }
 
-    /* 移动端/触屏 GPU 合成优化：关闭全篇 blur 栅格化，仅用轻量 opacity 过渡消除点句卡顿 */
+    /* 移动端/触屏 GPU 合成优化：保留与桌面一致的 blur(1.8px) 虚化，仅对 opacity 做过渡，避免 filter 逐帧动画重栅格化造成点句卡顿 */
     @media (max-width: 1023px), (hover: none), (pointer: coarse) {
       #reading-view #story-content .sentence-unit,
       #reading-view #story-title-label .sentence-unit,
       #reading-view #story-author-label {
-        transition: opacity 0.12s ease !important;
-      }
-      #reading-view.focus-ruler-active #story-content .sentence-unit:not(.focus-sentence-current),
-      #reading-view.focus-ruler-active #story-title-label .sentence-unit:not(.focus-sentence-current),
-      #reading-view.focus-ruler-active #story-author-label:not(.focus-sentence-current) {
-        opacity: 0.22;
-        filter: none !important;
-      }
-      #reading-view.focus-hover-active:not(.focus-ruler-active) #story-content .sentence-unit:not(.focus-sentence-hovered),
-      #reading-view.focus-hover-active:not(.focus-ruler-active) #story-title-label .sentence-unit:not(.focus-sentence-hovered),
-      #reading-view.focus-hover-active:not(.focus-ruler-active) #story-author-label:not(.focus-sentence-hovered) {
-        opacity: 0.22;
-        filter: none !important;
+        transition: opacity 0.1s ease !important;
       }
     }
 
