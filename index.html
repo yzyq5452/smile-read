@@ -161,16 +161,13 @@
       pointer-events: none !important;
     }
 
-    /* 隐藏拼音终态：动画结束后单帧收起占位，使句级悬停/朗读底框贴合汉字 */
+    /* 隐藏拼音终态：保留行高占位，切换拼音时页面绝不上下跳动 */
     .hide-pinyin .pinyin-top,
     .hide-pinyin #story-title-label .pinyin-top,
     #story-title-label.hide-pinyin .pinyin-top {
-      height: 0 !important;
-      max-height: 0 !important;
       opacity: 0 !important;
-      margin-bottom: 0 !important;
       visibility: hidden !important;
-      transform: translateY(5px) scale(0.92) !important;
+      transform: translateY(4px) scale(0.94) !important;
       pointer-events: none !important;
     }
 
@@ -204,6 +201,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      width: 1em;
+      min-width: 1em;
       height: 1.12em;
       position: relative;
     }
@@ -317,9 +316,7 @@
       pointer-events: none;
     }
     .hide-pinyin .punct-unit .pinyin-spacer {
-      height: 0 !important;
-      max-height: 0 !important;
-      margin-bottom: 0 !important;
+      visibility: hidden !important;
       pointer-events: none !important;
     }
     .punct-glyph {
@@ -2799,7 +2796,11 @@
       const kickOff = () => {
         ensureReadingDataReady();
         ensureOpenCCReady();
-        if (isRadicalActive) {
+        const loc = (typeof window !== 'undefined' && window.location) ? window.location : null;
+        const host = loc ? loc.hostname : '';
+        const proto = loc ? loc.protocol : '';
+        const isBundledLocal = proto === 'file:' || host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === 'appassets.androidplatform.net' || host === '';
+        if (isRadicalActive || isBundledLocal) {
           ensureStrokesDataReady().then((ok) => {
             if (ok && isRadicalActive) upgradeStoryGlyphsToStrokes();
           });
@@ -4885,8 +4886,6 @@
         ensureStrokesDataReady().then((ok) => {
           if (ok && isRadicalActive) {
             upgradeStoryGlyphsToStrokes();
-          } else if (!ok && isRadicalActive) {
-            showReaderToast('偏旁笔画库加载失败，请检查网络', { duration: 3000 });
           }
         });
       } else if (isRadicalActive) {
@@ -4896,11 +4895,7 @@
     }
 
     function toggleRadicalHighlight() {
-      const nextActive = !isRadicalActive;
-      if (nextActive && (typeof window === 'undefined' || !window.STARREAD_STROKES)) {
-        showReaderToast('正在加载偏旁笔画库…', { duration: 2200 });
-      }
-      applyRadicalUIState(nextActive);
+      applyRadicalUIState(!isRadicalActive);
       storageSet('starread_radical', isRadicalActive ? 'true' : 'false');
     }
 
@@ -5058,61 +5053,8 @@
     function togglePinyinDisplay() {
       isPinyinVisible = !isPinyinVisible;
       storageSet('starread_pinyin', isPinyinVisible ? 'true' : 'false');
-      const content = document.getElementById('story-content');
-      const titleLabel = document.getElementById('story-title-label');
-      const btn = document.getElementById('pinyin-toggle-btn');
-
       cancelPinyinAnim();
-
-      if (isPinyinVisible) {
-        if (content) {
-          content.classList.add('pinyin-anim-hidden');
-          content.classList.remove('hide-pinyin');
-        }
-        if (titleLabel) {
-          titleLabel.classList.add('pinyin-anim-hidden');
-          titleLabel.classList.remove('hide-pinyin');
-        }
-        if (content) void content.offsetWidth;
-        let revealed = false;
-        const reveal = () => {
-          if (revealed) return;
-          revealed = true;
-          cancelPinyinAnim();
-          if (!isPinyinVisible) return;
-          if (content) content.classList.remove('pinyin-anim-hidden');
-          if (titleLabel) titleLabel.classList.remove('pinyin-anim-hidden');
-        };
-        if (typeof requestAnimationFrame === 'function') {
-          pinyinRafId = requestAnimationFrame(() => {
-            pinyinRafId = requestAnimationFrame(reveal);
-          });
-          pinyinAnimTimer = setTimeout(reveal, 50);
-        } else {
-          reveal();
-        }
-      } else {
-        if (content) content.classList.add('pinyin-anim-hidden');
-        if (titleLabel) titleLabel.classList.add('pinyin-anim-hidden');
-        pinyinAnimTimer = setTimeout(() => {
-          pinyinAnimTimer = null;
-          if (isPinyinVisible) return;
-          if (content) {
-            content.classList.add('hide-pinyin');
-            content.classList.remove('pinyin-anim-hidden');
-          }
-          if (titleLabel) {
-            titleLabel.classList.add('hide-pinyin');
-            titleLabel.classList.remove('pinyin-anim-hidden');
-          }
-        }, 230);
-      }
-
-      if (btn) {
-        btn.classList.toggle('is-active', isPinyinVisible);
-        btn.setAttribute('aria-pressed', isPinyinVisible ? 'true' : 'false');
-      }
-      syncMobileUIState();
+      applyPinyinUIImmediate(isPinyinVisible);
     }
 
     // =========================================================================
