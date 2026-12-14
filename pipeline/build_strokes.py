@@ -2,12 +2,14 @@
 """
 pipeline/build_strokes.py
 
-Rebuilds `starread_data/strokes.js` from MakeMeAHanzi (`dictionary.txt` + `graphics.txt`),
-covering all characters in `corpus.js`, `segments.js`, `quotes.js`, plus GB2312 Level 1 & 2,
-with recursive IDS radical stroke matching and verified manual overrides.
+Rebuilds `starread_data/strokes_core.js` and `starread_data/strokes_ext.js` from
+MakeMeAHanzi (`dictionary.txt` + `graphics.txt`), covering all characters in
+`corpus.js`, `segments.js`, and `quotes.js`, ranked by corpus frequency, with
+recursive IDS radical stroke matching, lossless relative SVG path compaction,
+and precomputed vertical centering offset `y`.
 
 Usage:
-  py -3.12 pipeline/build_strokes.py
+  py -3 pipeline/build_strokes.py
 """
 from __future__ import annotations
 
@@ -27,7 +29,9 @@ GRAPHICS_CACHE = CACHE_DIR / "graphics.txt"
 CORPUS_JS_PATH = ROOT_DIR / "starread_data" / "corpus.js"
 SEGMENTS_JS_PATH = ROOT_DIR / "starread_data" / "segments.js"
 QUOTES_JS_PATH = ROOT_DIR / "starread_data" / "quotes.js"
-STROKES_JS_PATH = ROOT_DIR / "starread_data" / "strokes.js"
+STROKES_CORE_JS_PATH = ROOT_DIR / "starread_data" / "strokes_core.js"
+STROKES_EXT_JS_PATH = ROOT_DIR / "starread_data" / "strokes_ext.js"
+CORE_CHAR_LIMIT = 2400
 
 DICT_URL = "https://raw.githubusercontent.com/skishore/makemeahanzi/master/dictionary.txt"
 GRAPHICS_URL = "https://raw.githubusercontent.com/skishore/makemeahanzi/master/graphics.txt"
@@ -180,29 +184,35 @@ def load_js_json(path: Path):
     return json.loads(s)
 
 
-def collect_target_chars() -> tuple[set[str], set[str]]:
+def collect_target_chars() -> tuple[set[str], set[str], collections.Counter[str]]:
     corpus_chars: set[str] = set()
+    freq: collections.Counter[str] = collections.Counter()
 
-    def add_text(t: str | None) -> None:
+    def add_text(t: str | None, count_freq: bool = False) -> None:
         if not t:
             return
         for ch in t:
             if "\u4e00" <= ch <= "\u9fa5":
-                corpus_chars.add(ch)
+                if count_freq:
+                    freq[ch] += 1
+                    corpus_chars.add(ch)
+                else:
+                    corpus_chars.add(ch)
 
     if CORPUS_JS_PATH.exists():
         for st in load_js_json(CORPUS_JS_PATH):
-            add_text(st.get("t"))
-            add_text(st.get("x"))
+            add_text(st.get("t"), count_freq=True)
+            add_text(st.get("x"), count_freq=True)
 
     if SEGMENTS_JS_PATH.exists():
         for seg in load_js_json(SEGMENTS_JS_PATH).values():
             title = seg.get("title") or {}
-            add_text("".join(title.get("words") or []))
+            add_text("".join(title.get("words") or []), count_freq=True)
             for p in seg.get("paragraphs") or []:
                 for s in p.get("sentences") or []:
-                    add_text("".join(s.get("words") or []))
+                    add_text("".join(s.get("words") or []), count_freq=True)
 
+    quote_chars: set[str] = set()
     if QUOTES_JS_PATH.exists():
         quotes = load_js_json(QUOTES_JS_PATH)
         if isinstance(quotes, list):
@@ -210,19 +220,11 @@ def collect_target_chars() -> tuple[set[str], set[str]]:
                 if isinstance(q, dict):
                     for v in q.values():
                         if isinstance(v, str):
-                            add_text(v)
+                            for ch in v:
+                                if "\u4e00" <= ch <= "\u9fa5":
+                                    quote_chars.add(ch)
 
-    gb_chars: set[str] = set()
-    for b1 in range(0xB0, 0xF8):
-        for b2 in range(0xA1, 0xFF):
-            try:
-                ch = bytes([b1, b2]).decode("gb2312")
-                if "\u4e00" <= ch <= "\u9fa5":
-                    gb_chars.add(ch)
-            except UnicodeDecodeError:
-                pass
-
-    return corpus_chars, corpus_chars | gb_chars
+    return corpus_chars, corpus_chars | quote_chars, freq
 
 
 def parse_ids(s: str):
@@ -309,42 +311,210 @@ def resolve_radical_indices(
     return []
 
 
-_PATH_TOK_RE = re.compile(r"[MLQCZ]|-?\d+(?:\.\d+)?")
+_PATH_TOK_RE = re.compile(r"[MLQCZmlhvqc]|-?\d+(?:\.\d+)?")
 _NUM_RE = re.compile(r"-?\d+(?:\.\d+)?")
+_ABS_ARITY = {"M": 2, "L": 2, "Q": 4, "C": 6, "Z": 0}
+_ALL_ARITY = {"M": 2, "L": 2, "Q": 4, "C": 6, "m": 2, "l": 2, "h": 1, "v": 1, "q": 4, "c": 6, "Z": 0}
 
 
-def compact_svg_path(raw_path: str) -> str:
+def _fmt_num(val: float) -> str:
+    if abs(val - round(val)) < 1e-6:
+        return str(int(round(val)))
+    return f"{val:.2f}".rstrip("0").rstrip(".")
+
+
+def _fmt_num_list(nums: list[float]) -> str:
+    parts: list[str] = []
+    for idx, n in enumerate(nums):
+        s = _fmt_num(n)
+        if idx > 0 and not s.startswith("-"):
+            parts.append(" " + s)
+        else:
+            parts.append(s)
+    return "".join(parts)
+
+
+def _replay_to_abs_coords(path: str) -> list[tuple[str, list[float]]]:
+    """Replay an SVG path (M/L/Q/C/Z/m/l/h/v/q/c) into absolute (cmd, coords) pairs."""
+    tokens = _PATH_TOK_RE.findall(path)
+    out: list[tuple[str, list[float]]] = []
+    i = 0
+    cx = cy = 0.0
+    sx = sy = 0.0
+    cur_cmd: str | None = None
+
+    while i < len(tokens):
+        if tokens[i] in _ALL_ARITY:
+            cur_cmd = tokens[i]
+            i += 1
+        if cur_cmd is None:
+            raise ValueError(f"Unexpected token stream in SVG path: {path}")
+        if cur_cmd == "Z":
+            out.append(("Z", []))
+            cx, cy = sx, sy
+            cur_cmd = None
+            continue
+
+        arity = _ALL_ARITY[cur_cmd]
+        args = [float(tokens[i + k]) for k in range(arity)]
+        i += arity
+
+        if cur_cmd == "M":
+            cx, cy = args[0], args[1]
+            sx, sy = cx, cy
+            out.append(("M", [cx, cy]))
+            cur_cmd = "L"
+        elif cur_cmd == "m":
+            cx += args[0]
+            cy += args[1]
+            sx, sy = cx, cy
+            out.append(("M", [cx, cy]))
+            cur_cmd = "l"
+        elif cur_cmd == "L":
+            cx, cy = args[0], args[1]
+            out.append(("L", [cx, cy]))
+        elif cur_cmd == "l":
+            cx += args[0]
+            cy += args[1]
+            out.append(("L", [cx, cy]))
+        elif cur_cmd == "h":
+            cx += args[0]
+            out.append(("L", [cx, cy]))
+        elif cur_cmd == "v":
+            cy += args[0]
+            out.append(("L", [cx, cy]))
+        elif cur_cmd == "Q":
+            out.append(("Q", args))
+            cx, cy = args[2], args[3]
+        elif cur_cmd == "q":
+            x1, y1 = cx + args[0], cy + args[1]
+            x, y = cx + args[2], cy + args[3]
+            out.append(("Q", [x1, y1, x, y]))
+            cx, cy = x, y
+        elif cur_cmd == "C":
+            out.append(("C", args))
+            cx, cy = args[4], args[5]
+        elif cur_cmd == "c":
+            x1, y1 = cx + args[0], cy + args[1]
+            x2, y2 = cx + args[2], cy + args[3]
+            x, y = cx + args[4], cy + args[5]
+            out.append(("C", [x1, y1, x2, y2, x, y]))
+            cx, cy = x, y
+    return out
+
+
+def compact_svg_path(raw_path: str) -> tuple[str, float, float]:
+    """Losslessly convert raw MakeMeAHanzi path to compact relative SVG commands and return (path, minY, maxY)."""
     tokens = _PATH_TOK_RE.findall(raw_path)
     out: list[str] = []
-    last_cmd: str | None = None
     i = 0
-    while i < len(tokens):
-        tok = tokens[i]
-        if tok in "MLQCZ":
-            cmd = tok
-            i += 1
-            if cmd == "Z":
-                out.append("Z")
-                last_cmd = "Z"
-                continue
-            n_args = 2 if cmd in "ML" else (4 if cmd == "Q" else 6)
-            args = tokens[i : i + n_args]
-            i += n_args
-            if cmd == last_cmd and cmd in "LQC":
-                if args and not args[0].startswith("-"):
-                    out.append(" " + " ".join(args))
-                else:
-                    out.append(" ".join(args))
-            else:
-                out.append(cmd + " ".join(args))
-                last_cmd = cmd
+    cx = cy = 0.0
+    sx = sy = 0.0
+    cur_cmd: str | None = None
+    last_out_cmd: str | None = None
+    min_y = float("inf")
+    max_y = float("-inf")
+
+    def track_y(coords: list[float]) -> None:
+        nonlocal min_y, max_y
+        for idx in range(1, len(coords), 2):
+            y = coords[idx]
+            if y < min_y:
+                min_y = y
+            if y > max_y:
+                max_y = y
+
+    def emit(cmd: str, nums: list[float]) -> None:
+        nonlocal last_out_cmd
+        if cmd == last_out_cmd and cmd != "M":
+            s = _fmt_num_list(nums)
+            out.append((" " + s) if (s and not s.startswith("-")) else s)
         else:
+            out.append(cmd + _fmt_num_list(nums))
+            last_out_cmd = cmd
+
+    while i < len(tokens):
+        if tokens[i] in _ABS_ARITY:
+            cur_cmd = tokens[i]
             i += 1
-    res = "".join(out).replace(" -", "-")
-    # Lossless invariant check for index.html minY/maxY numeric parser
-    if _NUM_RE.findall(res) != _NUM_RE.findall(raw_path):
-        raise ValueError(f"Path compaction changed numeric tokens:\n  raw: {raw_path}\n  new: {res}")
-    return res
+        if cur_cmd is None:
+            raise ValueError(f"Missing SVG command in raw path: {raw_path}")
+        if cur_cmd == "Z":
+            out.append("Z")
+            cx, cy = sx, sy
+            last_out_cmd = "Z"
+            cur_cmd = None
+            continue
+
+        arity = _ABS_ARITY[cur_cmd]
+        args = [float(tokens[i + k]) for k in range(arity)]
+        i += arity
+        track_y(args)
+
+        if cur_cmd == "M":
+            x, y = args[0], args[1]
+            if last_out_cmd is None:
+                emit("M", [x, y])
+            else:
+                emit("m", [x - cx, y - cy])
+            cx, cy = x, y
+            sx, sy = x, y
+            cur_cmd = "L"
+        elif cur_cmd == "L":
+            x, y = args[0], args[1]
+            dx, dy = x - cx, y - cy
+            if dx == 0 and dy == 0:
+                pass
+            elif dx == 0:
+                emit("v", [dy])
+            elif dy == 0:
+                emit("h", [dx])
+            else:
+                emit("l", [dx, dy])
+            cx, cy = x, y
+        elif cur_cmd == "Q":
+            x1, y1, x, y = args
+            emit("q", [x1 - cx, y1 - cy, x - cx, y - cy])
+            cx, cy = x, y
+        elif cur_cmd == "C":
+            x1, y1, x2, y2, x, y = args
+            emit("c", [x1 - cx, y1 - cy, x2 - cx, y2 - cy, x - cx, y - cy])
+            cx, cy = x, y
+
+    res = "".join(out)
+
+    # Strict round-trip numeric equality check (ignoring zero-length L no-ops)
+    raw_ops = [
+        (cmd, coords)
+        for cmd, coords in _replay_to_abs_coords(raw_path)
+    ]
+    new_ops = _replay_to_abs_coords(res)
+    filtered_raw: list[tuple[str, list[float]]] = []
+    px = py = 0.0
+    psx = psy = 0.0
+    for cmd, coords in raw_ops:
+        if cmd == "Z":
+            filtered_raw.append((cmd, coords))
+            px, py = psx, psy
+        elif cmd == "M":
+            filtered_raw.append((cmd, coords))
+            px, py = coords[0], coords[1]
+            psx, psy = px, py
+        elif cmd == "L":
+            if abs(coords[0] - px) > 1e-6 or abs(coords[1] - py) > 1e-6:
+                filtered_raw.append((cmd, coords))
+            px, py = coords[0], coords[1]
+        else:
+            filtered_raw.append((cmd, coords))
+            px, py = coords[-2], coords[-1]
+
+    if len(filtered_raw) != len(new_ops):
+        raise ValueError(f"Round-trip op count mismatch:\n  raw: {raw_path}\n  new: {res}")
+    for (rc, ra), (nc, na) in zip(filtered_raw, new_ops):
+        if rc != nc or len(ra) != len(na) or any(abs(a - b) > 1e-5 for a, b in zip(ra, na)):
+            raise ValueError(f"Round-trip coord mismatch:\n  raw: {raw_path}\n  new: {res}")
+
+    return res, min_y, max_y
 
 
 def atomic_write_text(path: Path, text: str) -> None:
@@ -365,7 +535,7 @@ def build_strokes() -> None:
                 d = json.loads(line)
                 mmah_dict[d["character"]] = d
 
-    corpus_chars, target_chars = collect_target_chars()
+    corpus_chars, target_chars, char_freq = collect_target_chars()
 
     mmah_strokes: dict[str, list[str]] = {}
     with GRAPHICS_CACHE.open("r", encoding="utf-8") as f:
@@ -379,12 +549,27 @@ def build_strokes() -> None:
     out_map: dict[str, dict] = {}
     stats = collections.Counter()
 
-    for ch in sorted(target_chars):
+    ranked_chars = sorted(
+        target_chars,
+        key=lambda c: (-char_freq.get(c, 0), ord(c)),
+    )
+
+    for ch in ranked_chars:
         raw_strokes = mmah_strokes.get(ch)
         if not raw_strokes:
             stats["missing_graphics"] += 1
             continue
-        comp_strokes = [compact_svg_path(p) for p in raw_strokes]
+        comp_strokes: list[str] = []
+        char_min_y = float("inf")
+        char_max_y = float("-inf")
+        for p in raw_strokes:
+            cp, p_min_y, p_max_y = compact_svg_path(p)
+            comp_strokes.append(cp)
+            if p_min_y < char_min_y:
+                char_min_y = p_min_y
+            if p_max_y > char_max_y:
+                char_max_y = p_max_y
+
         r = resolve_radical_indices(ch, mmah_dict)
 
         # Strict schema & range checks
@@ -397,7 +582,17 @@ def build_strokes() -> None:
         if len(r) >= len(comp_strokes):
             raise ValueError(f"All strokes marked as radical for {ch}: {r}")
 
-        out_map[ch] = {"s": comp_strokes, "r": r}
+        if char_min_y < float("inf") and char_max_y > float("-inf"):
+            ty = round(max(-980.0, min(-820.0, -(512.0 + (char_min_y + char_max_y) / 2.0))), 1)
+        else:
+            ty = -900.0
+        ty_val: int | float = int(ty) if ty == int(ty) else ty
+
+        entry: dict = {"s": comp_strokes, "y": ty_val}
+        if r:
+            entry["r"] = r
+        out_map[ch] = entry
+
         if ch in SINGLE_COMPONENT_CHARS:
             stats["single"] += 1
         elif r:
@@ -405,16 +600,40 @@ def build_strokes() -> None:
         else:
             stats["compound_empty_r"] += 1
 
-    js_text = "window.STARREAD_STROKES = " + json.dumps(out_map, ensure_ascii=False, separators=(",", ":")) + ";\n"
-    atomic_write_text(STROKES_JS_PATH, js_text)
+    ordered_keys = list(out_map.keys())
+    core_keys = ordered_keys[:CORE_CHAR_LIMIT]
+    ext_keys = ordered_keys[CORE_CHAR_LIMIT:]
+    core_map = {k: out_map[k] for k in core_keys}
+    ext_map = {k: out_map[k] for k in ext_keys}
+
+    core_js = (
+        "window.STARREAD_STROKES=Object.assign(window.STARREAD_STROKES||{},"
+        + json.dumps(core_map, ensure_ascii=False, separators=(",", ":"))
+        + ");window.STARREAD_STROKES_CORE_LOADED=true;\n"
+    )
+    ext_js = (
+        "window.STARREAD_STROKES=Object.assign(window.STARREAD_STROKES||{},"
+        + json.dumps(ext_map, ensure_ascii=False, separators=(",", ":"))
+        + ");window.STARREAD_STROKES_EXT_LOADED=true;\n"
+    )
+    atomic_write_text(STROKES_CORE_JS_PATH, core_js)
+    atomic_write_text(STROKES_EXT_JS_PATH, ext_js)
 
     corpus_in = sum(1 for ch in corpus_chars if ch in out_map)
     corpus_non_single = [ch for ch in corpus_chars if ch not in SINGLE_COMPONENT_CHARS]
     corpus_non_single_with_r = sum(1 for ch in corpus_non_single if out_map.get(ch, {}).get("r"))
     corpus_missing = sorted(ch for ch in corpus_chars if ch not in out_map)
 
-    size_mb = STROKES_JS_PATH.stat().st_size / (1024 * 1024)
-    print(f"[BUILD] Wrote {STROKES_JS_PATH} ({len(out_map)} chars, {size_mb:.2f} MB)")
+    total_occ = sum(char_freq.values()) or 1
+    core_occ = sum(char_freq.get(ch, 0) for ch in core_keys)
+    core_mb = STROKES_CORE_JS_PATH.stat().st_size / (1024 * 1024)
+    ext_mb = STROKES_EXT_JS_PATH.stat().st_size / (1024 * 1024)
+
+    print(
+        f"[BUILD] Wrote {STROKES_CORE_JS_PATH.name} ({len(core_map)} chars, {core_mb:.2f} MB, "
+        f"{core_occ / total_occ * 100:.2f}% freq) + {STROKES_EXT_JS_PATH.name} "
+        f"({len(ext_map)} chars, {ext_mb:.2f} MB) | Total={len(out_map)} chars ({core_mb + ext_mb:.2f} MB)"
+    )
     print(f"[STATS] single={stats['single']}, has_radical={stats['has_radical']}, compound_empty_r={stats['compound_empty_r']}, missing_graphics={stats['missing_graphics']}")
     print(f"[CORPUS] chars={corpus_in}/{len(corpus_chars)} ({corpus_in/len(corpus_chars)*100:.2f}%), non-single with r={corpus_non_single_with_r}/{len(corpus_non_single)}")
     print(f"[CORPUS] missing ({len(corpus_missing)}): {''.join(corpus_missing)}")

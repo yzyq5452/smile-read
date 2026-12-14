@@ -34,7 +34,7 @@ SmileRead turns reading into a calm, paper-like, multi-sensory experience — ru
 | **Top-Aligned Ruby Pinyin** | Phonological decoding | Standard tone-marked Pinyin rendered above every character via [`pinyin-pro`](starread_data/pinyin-pro.js) with context-aware polyphone correction, toggleable anytime. |
 | **Semantic Word Segmentation Spacing** | Visual crowding & phrase parsing | Subtle micro-spacing between multi-character words across **all 643 pre-segmented texts** ([`segments.js`](starread_data/segments.js)), toggleable with smooth FLIP transition. |
 | **Sentence-Level Focus Reading Ruler (聚焦尺)** | ADHD line-skipping & distraction | Softly blurs non-focused sentences while keeping the active sentence crisp (defaults to Title on open); supports two-step click (1st click focuses, 2nd click reads aloud), desktop hover preview & arrow keys, and a direct mobile dock toggle. |
-| **Compound Radical Highlighting** | Character structure recognition | Vector stroke and radical decomposition ([`strokes.js`](starread_data/strokes.js), lazy-loaded only when Radical Highlight is enabled) highlighting semantic radicals in warm vermilion (`#C83E2B` / `#F27461`). |
+| **Compound Radical Highlighting** | Character structure recognition | Vector stroke and radical decomposition ([`strokes_core.js`](starread_data/strokes_core.js) + [`strokes_ext.js`](starread_data/strokes_ext.js), lossless relative SVG paths preloaded in parallel in idle time with CDN fallback) highlighting semantic radicals in warm vermilion (`#C83E2B` / `#F27461`). |
 | **Full 643-Story Synced Audio + Slow Mode** | Multi-sensory reinforcement | **643 / 643 stories (40.3 hours)** with sentence-level timestamps ([`audio_manifest.js`](starread_data/audio_manifest.js)), multi-mirror fallback, full-article read-aloud, two-step sentence playback, and expandable **慢速 (0.7x)** toggle. |
 | **Large Font Mode & Paper Light/Dark Themes** | Visual ergonomics | One-tap large-type magnification, warm cream paper (`#F7F4ED`), and soft charcoal dark mode (`#171716`), with all preferences persisted across Web and Android. |
 | **Mobile-First Bottom Dock & Native Android App** | Phone portrait & landscape comfort | Dedicated mobile bottom bar (`书库` / `朗读+慢速` / `聚焦尺` / `辅读`), compact 4-item assist drawer (`拼音` / `分词` / `偏旁` / `放大`), phone landscape adaptation, draggable library scrollbar, and a lightweight Kotlin WebView Android wrapper ([`android/`](android/)). |
@@ -66,12 +66,14 @@ cd smile-read
 ```text
 smile-read/
 ├── index.html                   # Single-file responsive reader (Desktop Rail + Mobile Dock/Sheet)
+├── sw.js                        # Persistent Service Worker cache for covers, strokes & fonts
 ├── 启动微笑伴读.bat              # Windows one-click launcher
 ├── starread_data/
 │   ├── config.js                # Remote audioBaseUrl configuration (decoupled EdgeOne audio host)
 │   ├── corpus.js                # 643 curated texts (Grades 1–9)
 │   ├── segments.js              # Pre-computed word segmentation data (643/643 verified)
-│   ├── strokes.js               # Vector strokes & radical decomposition data
+│   ├── strokes_core.js          # Core 2,400 high-frequency vector strokes & radicals (~98.2% text coverage)
+│   ├── strokes_ext.js           # Extended 1,972 vector strokes & radicals (100% corpus coverage)
 │   ├── quotes.js                # Welcome page classic literary quotes
 │   ├── audio_manifest.js        # Sentence-level timestamps & duration manifest (643/643)
 │   ├── pinyin-pro.js            # Client-side Pinyin annotation engine

@@ -38,7 +38,7 @@
 
 - 在本地双击 [`index.html`](index.html) 或 [`启动微笑伴读.bat`](启动微笑伴读.bat) 时，仍会自动读取本地 `./starread_data/audio/`。
 - 在线上网页或安卓 APK 中打开时，会按 `audioBaseUrls` 顺序拉取对应篇目的 `.mp3` 播放（安卓端还会在后台把已听过的音频自动缓存到手机本地）。
-- **免自定义域名静态主站建议**：除 GitHub Pages 外，可将 `yzyq5452/smile-read` 直接接入 **Netlify**（`*.netlify.app`，空 Build command、Publish directory 设为 `.`）作为国内免翻墙免费主站入口；**偏旁笔画库 `strokes.js`（13.21 MB）已改为仅在开启「偏旁」高亮时按需懒加载**，打开课文首屏无需等待其下载。
+- **免自定义域名静态主站建议**：除 GitHub Pages 外，可将 `yzyq5452/smile-read` 直接接入 **Netlify**（`*.netlify.app`，空 Build command、Publish directory 设为 `.`）作为国内免翻墙免费主站入口；**偏旁笔画库已无损压缩并均衡拆分为 [`strokes_core.js`](starread_data/strokes_core.js)（约 3.05 MB，覆盖 98.2% 高频字）与 [`strokes_ext.js`](starread_data/strokes_ext.js)（约 2.99 MB，补齐全部生僻字）**，空闲时并行静默预载并支持多节点容错；书库封面采用同源优先单图加载、滚动前瞻预取与 Service Worker（[`sw.js`](sw.js)）持久化缓存。
 - **关于已同步上传的 EdgeOne 音频项目 `smile-read-audio`（项目 ID：`makers-ajfioayam6pg`）**：全部 643 篇录音也已完整上传至该 EdgeOne 项目；如果你以后购买了自定义域名并在 EdgeOne 控制台绑定到该项目，只需把自定义域名加到 [`starread_data/config.js`](starread_data/config.js) 的 `audioBaseUrls` 首位即可一键切换。
 
 ---

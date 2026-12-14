@@ -12,11 +12,17 @@ window.STARREAD_CONFIG = {
     'https://hk.gh-proxy.com/https://raw.githubusercontent.com/yzyq5452/smile-read-audio/main',
     'https://yzyq5452.github.io/smile-read-audio',
   ],
-  // 书库封面图 CDN 镜像列表（仅线上网页端生效；本地与安卓 APK 直接走内置本地封面）
+  // 书库封面图 CDN 镜像列表（仅线上网页端生效；优先同源直连，失败自动顺延 CDN；本地与安卓 APK 直接走内置本地封面）
   coverBaseUrls: [
+    './starread_data/covers',
     'https://cdn.jsdmirror.com/gh/yzyq5452/smile-read@main/starread_data/covers',
     'https://fastly.jsdelivr.net/gh/yzyq5452/smile-read@main/starread_data/covers',
-    './starread_data/covers',
+  ],
+  // 偏旁笔画等按需数据脚本镜像列表（优先同源，失败自动顺延 CDN）
+  dataBaseUrls: [
+    './starread_data',
+    'https://cdn.jsdmirror.com/gh/yzyq5452/smile-read@main/starread_data',
+    'https://fastly.jsdelivr.net/gh/yzyq5452/smile-read@main/starread_data',
   ],
   // 兼容旧版配置字段（保留作为最终兜底）
   audioBaseUrl: 'https://yzyq5452.github.io/smile-read-audio',

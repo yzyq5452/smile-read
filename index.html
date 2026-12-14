@@ -24,6 +24,8 @@
       }
     } catch (e) {}
   </script>
+  <link rel="dns-prefetch" href="https://cdn.jsdmirror.com">
+  <link rel="dns-prefetch" href="https://fastly.jsdelivr.net">
   <link rel="stylesheet" href="./starread_data/vendor/tailwind.css">
   <link rel="preload" href="./starread_data/vendor/smile-kaiti.woff2?v=20261128" as="font" type="font/woff2" crossorigin>
   <script src="./starread_data/quotes.js" defer onerror="console.log('名句库加载兜底')"></script>
@@ -1310,6 +1312,14 @@
       color: var(--accent);
       font-weight: 600;
     }
+    @keyframes radicalLoadingPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.48; }
+    }
+    .rail-btn.is-loading .rail-orb,
+    .m-sheet-pill.is-loading {
+      animation: radicalLoadingPulse 1.1s ease-in-out infinite;
+    }
     .rail-dot-sep {
       width: 3px;
       height: 3px;
@@ -2078,6 +2088,25 @@
       color: var(--glyph-color);
       padding: 12px;
     }
+    @keyframes coverSoftPulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.72; }
+    }
+    .lib-card-cover:not(.is-cover-ready)::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(155deg, var(--surface-subtle), transparent 65%);
+      animation: coverSoftPulse 1.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .lib-cover-img {
+      opacity: 0;
+      transition: opacity 0.16s ease-out;
+    }
+    .lib-cover-img.is-loaded {
+      opacity: 1;
+    }
 
     /* 书库列表滚动条：移除导致 scrollHeight 抖动的 content-visibility，桌面可拖拽 + 触屏右侧滑块 */
     #library-list-wrap {
@@ -2703,11 +2732,15 @@
     const loadedScriptPromises = new Map();
     let readingDataLoaded = false;
     let readingDataPromise = null;
-    let strokesDataLoaded = false;
-    let strokesDataPromise = null;
+    let strokesCoreLoaded = false;
+    let strokesCorePromise = null;
+    let strokesExtLoaded = false;
+    let strokesExtPromise = null;
     let openccPromise = null;
     let openccConverter = null;
     let renderStorySeq = 0;
+
+    const STROKES_ASSET_VERSION = '20261214';
 
     function loadScriptOnce(src) {
       if (loadedScriptPromises.has(src)) return loadedScriptPromises.get(src);
@@ -2725,6 +2758,83 @@
       });
       loadedScriptPromises.set(src, p);
       return p;
+    }
+
+    function resolveDataScriptCandidates(filename, version) {
+      const cleanName = String(filename || '').replace(/^\/+/, '');
+      if (!cleanName) return [];
+      const loc = (typeof window !== 'undefined' && window.location) ? window.location : null;
+      const protocol = loc ? loc.protocol : '';
+      const hostname = loc ? loc.hostname : '';
+      if (protocol === 'file:' || hostname === 'appassets.androidplatform.net') {
+        return [`./starread_data/${cleanName}`];
+      }
+      const verSuffix = version ? `?v=${encodeURIComponent(version)}` : '';
+      const cfg = (typeof window !== 'undefined' && window.STARREAD_CONFIG && typeof window.STARREAD_CONFIG === 'object')
+        ? window.STARREAD_CONFIG
+        : null;
+      const isLocal = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1' || hostname === '';
+      if (isLocal && !(cfg && cfg.preferRemoteOnLocal)) {
+        return [`./starread_data/${cleanName}${verSuffix}`];
+      }
+      const urls = [`./starread_data/${cleanName}${verSuffix}`];
+      if (cfg && Array.isArray(cfg.dataBaseUrls)) {
+        for (let i = 0; i < cfg.dataBaseUrls.length; i++) {
+          const base = String(cfg.dataBaseUrls[i] || '').trim().replace(/\/+$/, '');
+          if (!base) continue;
+          const u = `${base}/${cleanName}${verSuffix}`;
+          if (!urls.includes(u)) urls.push(u);
+        }
+      }
+      return urls;
+    }
+
+    async function loadScriptWithFallback(urls, verifyFn, timeoutMs = 8000) {
+      if (typeof verifyFn === 'function' && verifyFn()) return true;
+      if (typeof document === 'undefined' || !document.head) return false;
+      const list = Array.isArray(urls) ? urls.filter(Boolean) : [];
+      for (let i = 0; i < list.length; i++) {
+        const src = list[i];
+        const ok = await new Promise((resolve) => {
+          let settled = false;
+          let timer = null;
+          const s = document.createElement('script');
+          const finish = (success) => {
+            if (settled) return;
+            settled = true;
+            if (timer) {
+              clearTimeout(timer);
+              timer = null;
+            }
+            s.onload = null;
+            s.onerror = null;
+            if (!success && s.parentNode) {
+              try { s.parentNode.removeChild(s); } catch (_) {}
+            }
+            resolve(success);
+          };
+          s.src = src;
+          s.async = false;
+          s.onload = () => {
+            const passed = typeof verifyFn === 'function' ? !!verifyFn() : true;
+            finish(passed);
+          };
+          s.onerror = () => finish(false);
+          timer = setTimeout(() => finish(false), timeoutMs);
+          document.head.appendChild(s);
+        });
+        if (ok) return true;
+      }
+      return !!(typeof verifyFn === 'function' && verifyFn());
+    }
+
+    function syncRadicalLoadingIndicator() {
+      if (typeof document === 'undefined') return;
+      const isLoading = !!(typeof isRadicalActive !== 'undefined' && isRadicalActive && !strokesCoreLoaded);
+      const desktopBtn = document.getElementById('radical-btn');
+      const mobileBtn = document.getElementById('m-radical-btn');
+      if (desktopBtn) desktopBtn.classList.toggle('is-loading', isLoading);
+      if (mobileBtn) mobileBtn.classList.toggle('is-loading', isLoading);
     }
 
     function ensureReadingDataReady() {
@@ -2745,23 +2855,62 @@
       return readingDataPromise;
     }
 
-    function ensureStrokesDataReady() {
-      if (strokesDataLoaded) return Promise.resolve(true);
-      if (typeof window !== 'undefined' && window.STARREAD_STROKES) {
-        strokesDataLoaded = true;
+    function ensureStrokesCoreReady() {
+      if (strokesCoreLoaded) return Promise.resolve(true);
+      if (typeof window !== 'undefined' && window.STARREAD_STROKES_CORE_LOADED) {
+        strokesCoreLoaded = true;
+        syncRadicalLoadingIndicator();
         return Promise.resolve(true);
       }
-      if (!strokesDataPromise) {
-        strokesDataPromise = loadScriptOnce('./starread_data/strokes.js?v=20261125').then(() => {
-          strokesDataLoaded = !!(typeof window !== 'undefined' && window.STARREAD_STROKES);
-          if (!strokesDataLoaded) {
-            strokesDataPromise = null;
-            loadedScriptPromises.delete('./starread_data/strokes.js?v=20261125');
+      if (!strokesCorePromise) {
+        const candidates = resolveDataScriptCandidates('strokes_core.js', STROKES_ASSET_VERSION);
+        strokesCorePromise = loadScriptWithFallback(
+          candidates,
+          () => !!(typeof window !== 'undefined' && window.STARREAD_STROKES_CORE_LOADED),
+          8000
+        ).then((ok) => {
+          strokesCoreLoaded = !!ok;
+          if (!strokesCoreLoaded) {
+            strokesCorePromise = null;
+          } else if (typeof isRadicalActive !== 'undefined' && isRadicalActive) {
+            upgradeStoryGlyphsToStrokes();
           }
-          return strokesDataLoaded;
+          syncRadicalLoadingIndicator();
+          return strokesCoreLoaded;
         });
       }
-      return strokesDataPromise;
+      return strokesCorePromise;
+    }
+
+    function ensureStrokesExtReady() {
+      if (strokesExtLoaded) return Promise.resolve(true);
+      if (typeof window !== 'undefined' && window.STARREAD_STROKES_EXT_LOADED) {
+        strokesExtLoaded = true;
+        return Promise.resolve(true);
+      }
+      if (!strokesExtPromise) {
+        const candidates = resolveDataScriptCandidates('strokes_ext.js', STROKES_ASSET_VERSION);
+        strokesExtPromise = loadScriptWithFallback(
+          candidates,
+          () => !!(typeof window !== 'undefined' && window.STARREAD_STROKES_EXT_LOADED),
+          10000
+        ).then((ok) => {
+          strokesExtLoaded = !!ok;
+          if (!strokesExtLoaded) {
+            strokesExtPromise = null;
+          } else if (typeof isRadicalActive !== 'undefined' && isRadicalActive) {
+            upgradeStoryGlyphsToStrokes();
+          }
+          return strokesExtLoaded;
+        });
+      }
+      return strokesExtPromise;
+    }
+
+    function ensureStrokesDataReady() {
+      const coreP = ensureStrokesCoreReady();
+      const extP = ensureStrokesExtReady();
+      return Promise.all([coreP, extP]).then(([coreOk, extOk]) => !!(coreOk || extOk));
     }
 
     function ensureOpenCCReady() {
@@ -2787,18 +2936,32 @@
 
     function scheduleIdlePreload() {
       const kickOff = () => {
-        ensureReadingDataReady();
+        const readingP = ensureReadingDataReady();
         ensureOpenCCReady();
-        const loc = (typeof window !== 'undefined' && window.location) ? window.location : null;
-        const host = loc ? loc.hostname : '';
-        const proto = loc ? loc.protocol : '';
-        const isBundledLocal = proto === 'file:' || host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === 'appassets.androidplatform.net' || host === '';
-        if (isRadicalActive || isBundledLocal) {
-          ensureStrokesDataReady().then((ok) => {
+        prewarmActiveCovers();
+
+        const conn = (typeof navigator !== 'undefined' && navigator.connection) ? navigator.connection : null;
+        const saveData = !!(conn && conn.saveData);
+        const effType = conn && typeof conn.effectiveType === 'string' ? conn.effectiveType : '';
+        const isSlowNet = saveData || effType === 'slow-2g' || effType === '2g';
+
+        Promise.resolve(readingP).then(() => {
+          const coreP = ensureStrokesCoreReady().then((ok) => {
             if (ok && isRadicalActive) upgradeStoryGlyphsToStrokes();
+            return ok;
           });
-        }
-        prewarmFirstScreenCovers();
+          const extP = isSlowNet
+            ? Promise.resolve(false)
+            : ensureStrokesExtReady().then((extOk) => {
+                if (extOk && isRadicalActive) upgradeStoryGlyphsToStrokes();
+                return extOk;
+              });
+          if (!isSlowNet) {
+            Promise.all([coreP, extP]).then(() => {
+              prewarmAllCoversGently();
+            });
+          }
+        });
       };
       if (typeof requestIdleCallback === 'function') {
         requestIdleCallback(kickOff, { timeout: 600 });
@@ -2807,26 +2970,150 @@
       }
     }
 
-    let coversPrewarmed = false;
-    function prewarmFirstScreenCovers() {
-      if (coversPrewarmed || typeof Image === 'undefined') return;
-      coversPrewarmed = true;
+    const preloadedCoverUrls = new Set();
+    let activeCoversPrewarmed = false;
+    let gentleCoversPrewarmStarted = false;
+
+    function isCoverPrewarmSupported() {
+      if (typeof Image === 'undefined' || typeof window === 'undefined' || !window.location) return false;
+      const protocol = window.location.protocol || '';
+      const hostname = window.location.hostname || '';
+      return protocol !== 'file:' && hostname !== 'appassets.androidplatform.net';
+    }
+
+    function prewarmCoverUrls(urls, concurrency = 6) {
+      if (!isCoverPrewarmSupported() || !Array.isArray(urls) || urls.length === 0) {
+        return Promise.resolve();
+      }
+      const queue = [];
+      for (let i = 0; i < urls.length; i++) {
+        const u = urls[i];
+        if (!u || u.startsWith('<svg') || preloadedCoverUrls.has(u)) continue;
+        preloadedCoverUrls.add(u);
+        queue.push(u);
+      }
+      if (queue.length === 0) return Promise.resolve();
+
+      let cursor = 0;
+      const workerCount = Math.min(Math.max(1, concurrency), queue.length);
+      const workers = [];
+      for (let w = 0; w < workerCount; w++) {
+        workers.push((async () => {
+          while (cursor < queue.length) {
+            const url = queue[cursor++];
+            await new Promise((resolve) => {
+              let settled = false;
+              const img = new Image();
+              img.decoding = 'async';
+              const timer = setTimeout(() => {
+                if (settled) return;
+                settled = true;
+                img.onload = null;
+                img.onerror = null;
+                resolve();
+              }, 8000);
+              img.onload = () => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                if (typeof img.decode === 'function') {
+                  img.decode().then(resolve, resolve);
+                } else {
+                  resolve();
+                }
+              };
+              img.onerror = () => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                preloadedCoverUrls.delete(url);
+                resolve();
+              };
+              img.src = url;
+            });
+          }
+        })());
+      }
+      return Promise.all(workers);
+    }
+
+    function getStoriesForFilter(grade, volume) {
       const corpus = getFullCorpus();
-      if (!corpus || corpus.length === 0) return;
-      let count = 0;
-      for (let i = 0; i < corpus.length && count < 12; i++) {
+      if (!corpus || corpus.length === 0) return [];
+      const out = [];
+      for (let i = 0; i < corpus.length; i++) {
         const s = corpus[i];
         if (!s || !s.cover || typeof s.cover !== 'string') continue;
-        if (currentLibraryGrade && currentLibraryGrade !== 'all' && s.g !== currentLibraryGrade) continue;
-        if (currentLibraryVolume && currentLibraryVolume !== 'all' && !(s.v || '').includes(currentLibraryVolume)) continue;
+        if (grade && grade !== 'all' && s.g !== grade) continue;
+        if (volume && volume !== 'all' && !(s.v || '').includes(volume)) continue;
+        out.push(s);
+      }
+      return out;
+    }
+
+    function extractPrimaryCoverUrls(stories, limit = 24) {
+      const urls = [];
+      const max = Math.min(limit, stories.length);
+      for (let i = 0; i < max; i++) {
+        const s = stories[i];
+        if (!s || !s.cover || typeof s.cover !== 'string') continue;
         const candidates = resolveCoverCandidates(s.cover.trim());
         if (candidates.length > 0 && !candidates[0].startsWith('<svg')) {
-          const img = new Image();
-          img.decoding = 'async';
-          img.src = candidates[0];
-          count++;
+          urls.push(candidates[0]);
         }
       }
+      return urls;
+    }
+
+    function prewarmLibraryCoversFor(grade, volume, limit = 24, concurrency = 6) {
+      if (!isCoverPrewarmSupported()) return Promise.resolve();
+      const stories = getStoriesForFilter(grade, volume);
+      return prewarmCoverUrls(extractPrimaryCoverUrls(stories, limit), concurrency);
+    }
+
+    function prewarmActiveCovers() {
+      if (activeCoversPrewarmed) return;
+      activeCoversPrewarmed = true;
+      prewarmLibraryCoversFor(currentLibraryGrade, currentLibraryVolume, 24, 6);
+    }
+
+    function prewarmAllCoversGently() {
+      if (gentleCoversPrewarmStarted || !isCoverPrewarmSupported()) return;
+      gentleCoversPrewarmStarted = true;
+      const corpus = getFullCorpus();
+      if (!corpus || corpus.length === 0) return;
+
+      const prioritized = [];
+      const grades = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9'];
+      // First warm top 20 of each grade so switching any grade feels instant, then the rest
+      for (let round = 0; round < 2; round++) {
+        for (let gIdx = 0; gIdx < grades.length; gIdx++) {
+          const gStories = getStoriesForFilter(grades[gIdx], 'all');
+          const slice = round === 0 ? gStories.slice(0, 20) : gStories.slice(20);
+          const urls = extractPrimaryCoverUrls(slice, slice.length);
+          for (let k = 0; k < urls.length; k++) {
+            if (!preloadedCoverUrls.has(urls[k])) prioritized.push(urls[k]);
+          }
+        }
+      }
+      if (prioritized.length === 0) return;
+
+      let cursor = 0;
+      const stepChunk = () => {
+        if (cursor >= prioritized.length) return;
+        if (typeof audioPlayMode !== 'undefined' && audioPlayMode !== 'idle') {
+          setTimeout(stepChunk, 600);
+          return;
+        }
+        const chunk = prioritized.slice(cursor, cursor + 15);
+        cursor += chunk.length;
+        prewarmCoverUrls(chunk, 3).then(() => {
+          if (cursor < prioritized.length) {
+            setTimeout(stepChunk, 120);
+          }
+        });
+      };
+      setTimeout(stepChunk, 250);
     }
 
     // =========================================================================
@@ -3364,40 +3651,42 @@
     ]);
 
     let glyphDefsInnerEl = null;
-    function ensureStrokeSymbolId(ch) {
+    function ensureStrokeSymbolId(ch, defsTarget) {
       if (!ch) return null;
       if (strokeSymbolCache.has(ch)) return strokeSymbolCache.get(ch);
       const strokesMap = typeof window !== 'undefined' ? window.STARREAD_STROKES : null;
       if (!strokesMap) return null;
       const strokeData = strokesMap[ch];
       if (!strokeData || !Array.isArray(strokeData.s) || strokeData.s.length === 0) {
-        strokeSymbolCache.set(ch, null);
         return null;
       }
-      if (!glyphDefsInnerEl) {
-        glyphDefsInnerEl = document.getElementById('starread-glyph-defs-inner');
-      }
-      if (!glyphDefsInnerEl) return null;
+      const targetContainer = defsTarget || glyphDefsInnerEl || (glyphDefsInnerEl = document.getElementById('starread-glyph-defs-inner'));
+      if (!targetContainer) return null;
 
       const isSingle = SINGLE_COMPONENT_CHARS.has(ch);
       const radSet = (!isSingle && Array.isArray(strokeData.r) && strokeData.r.length > 0 && strokeData.r.length < strokeData.s.length)
         ? new Set(strokeData.r)
         : null;
 
-      let minY = Infinity;
-      let maxY = -Infinity;
-      for (let k = 0; k < strokeData.s.length; k++) {
-        const nums = String(strokeData.s[k]).match(/-?\d+(?:\.\d+)?/g);
-        if (!nums) continue;
-        for (let i = 1; i < nums.length; i += 2) {
-          const y = parseFloat(nums[i]);
-          if (y < minY) minY = y;
-          if (y > maxY) maxY = y;
+      let translateY;
+      if (typeof strokeData.y === 'number' && isFinite(strokeData.y)) {
+        translateY = strokeData.y;
+      } else {
+        let minY = Infinity;
+        let maxY = -Infinity;
+        for (let k = 0; k < strokeData.s.length; k++) {
+          const nums = String(strokeData.s[k]).match(/-?\d+(?:\.\d+)?/g);
+          if (!nums) continue;
+          for (let i = 1; i < nums.length; i += 2) {
+            const y = parseFloat(nums[i]);
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
         }
+        translateY = (isFinite(minY) && isFinite(maxY))
+          ? Math.max(-980, Math.min(-820, -(512 + (minY + maxY) / 2)))
+          : -900;
       }
-      const translateY = (isFinite(minY) && isFinite(maxY))
-        ? Math.max(-980, Math.min(-820, -(512 + (minY + maxY) / 2)))
-        : -900;
 
       const symbolId = 'sg-' + ch.codePointAt(0).toString(16);
       const g = document.createElementNS(SVG_NS, 'g');
@@ -3411,7 +3700,7 @@
         g.appendChild(path);
       }
 
-      glyphDefsInnerEl.appendChild(g);
+      targetContainer.appendChild(g);
       strokeSymbolCache.set(ch, symbolId);
       return symbolId;
     }
@@ -3539,18 +3828,25 @@
 
     function upgradeStoryGlyphsToStrokes() {
       if (typeof document === 'undefined' || !window.STARREAD_STROKES) return;
+      if (!glyphDefsInnerEl) {
+        glyphDefsInnerEl = document.getElementById('starread-glyph-defs-inner');
+      }
+      const defsFrag = glyphDefsInnerEl ? document.createDocumentFragment() : null;
       const glyphs = document.querySelectorAll('#story-title-label .hanzi-glyph[data-char], #story-content .hanzi-glyph[data-char]');
       for (let i = 0; i < glyphs.length; i++) {
         const hzSpan = glyphs[i];
         if (hzSpan.querySelector('.stroke-glyph')) continue;
         const ch = hzSpan.dataset.char;
-        const symbolId = ensureStrokeSymbolId(ch);
+        const symbolId = ensureStrokeSymbolId(ch, defsFrag);
         if (!symbolId) continue;
         const svgUse = createStrokeUseSvg(symbolId);
         if (!svgUse) continue;
         hzSpan.setAttribute('aria-label', ch);
         hzSpan.textContent = '';
         hzSpan.appendChild(svgUse);
+      }
+      if (glyphDefsInnerEl && defsFrag && defsFrag.hasChildNodes()) {
+        glyphDefsInnerEl.appendChild(defsFrag);
       }
     }
 
@@ -4031,6 +4327,9 @@
       container.appendChild(storyFragment);
 
       syncAudioUIForStory(story);
+      if (isRadicalActive && (!strokesCoreLoaded || !strokesExtLoaded)) {
+        ensureStrokesDataReady();
+      }
 
       if (titleLabel) titleLabel.classList.remove('pinyin-anim-hidden');
       container.classList.remove('pinyin-anim-hidden');
@@ -4810,6 +5109,14 @@
       return urls;
     }
 
+    function handleCoverImgLoad(img) {
+      if (!img) return;
+      img.classList.add('is-loaded');
+      if (img.parentElement) img.parentElement.classList.add('is-cover-ready');
+      const src = img.currentSrc || img.src;
+      if (src) preloadedCoverUrls.add(src);
+    }
+
     function handleCoverImgError(img) {
       if (!img) return;
       const rawList = img.getAttribute('data-cover-urls') || '';
@@ -4821,7 +5128,39 @@
         return;
       }
       img.style.display = 'none';
+      if (img.parentElement) img.parentElement.classList.add('is-cover-ready');
       if (img.nextElementSibling) img.nextElementSibling.classList.remove('hidden');
+    }
+
+    let libraryCoverObserver = null;
+    function getLibraryCoverObserver() {
+      if (libraryCoverObserver || typeof IntersectionObserver === 'undefined') return libraryCoverObserver;
+      const listEl = document.getElementById('library-list');
+      if (!listEl) return null;
+      libraryCoverObserver = new IntersectionObserver((entries) => {
+        for (let i = 0; i < entries.length; i++) {
+          const entry = entries[i];
+          if (!entry.isIntersecting) continue;
+          const img = entry.target;
+          if (img && img.getAttribute('data-prefetch-eager') === '1') {
+            img.removeAttribute('data-prefetch-eager');
+            try { img.loading = 'eager'; } catch (_) {}
+          }
+          libraryCoverObserver.unobserve(img);
+        }
+      }, {
+        root: listEl,
+        rootMargin: '800px 0px',
+      });
+      return libraryCoverObserver;
+    }
+
+    function observeCardCoverIfNeeded(card) {
+      if (!card) return;
+      const img = card.querySelector('img.lib-cover-img[data-prefetch-eager="1"]');
+      if (!img) return;
+      const obs = getLibraryCoverObserver();
+      if (obs) obs.observe(img);
     }
 
     function getBookCoverHtml(story, cardIndex = 999) {
@@ -4832,10 +5171,11 @@
         if (cov.startsWith('<svg')) return cov;
         const candidates = resolveCoverCandidates(cov);
         const primaryUrl = candidates[0] || cov;
-        const isFirstScreen = cardIndex < 16;
-        const loadAttr = isFirstScreen ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+        const loadAttr = cardIndex < 15
+          ? 'loading="eager" fetchpriority="high"'
+          : (cardIndex < 30 ? 'loading="eager"' : 'loading="lazy" data-prefetch-eager="1"');
         const urlsAttr = escapeHtml(candidates.join('|'));
-        return `<img src="${escapeHtml(primaryUrl)}" data-cover-urls="${urlsAttr}" data-fallback-idx="0" alt="${safeTitle}" width="240" height="320" ${loadAttr} decoding="async" onerror="handleCoverImgError(this)" class="w-full h-full object-cover rounded-xl select-none" /><div class="lib-cover-fallback hidden w-full h-full flex items-center justify-center text-center font-kaiti text-sm">${safeTitle}</div>`;
+        return `<img src="${escapeHtml(primaryUrl)}" data-cover-urls="${urlsAttr}" data-fallback-idx="0" alt="${safeTitle}" width="240" height="320" ${loadAttr} decoding="async" onload="handleCoverImgLoad(this)" onerror="handleCoverImgError(this)" class="lib-cover-img w-full h-full object-cover rounded-xl select-none" /><div class="lib-cover-fallback hidden w-full h-full flex items-center justify-center text-center font-kaiti text-sm">${safeTitle}</div>`;
       }
       return `<div class="lib-cover-fallback w-full h-full flex items-center justify-center text-center font-kaiti text-sm">${safeTitle}</div>`;
     }
@@ -4853,6 +5193,13 @@
         <h4 class="mt-2 text-xs sm:text-sm font-medium text-center leading-normal pt-0.5 line-clamp-1 w-full px-1" style="color: var(--glyph-color);">${escapeHtml(cardTitle)}</h4>
         <p class="text-[11px] text-center truncate w-full px-1 mt-0.5 leading-normal line-clamp-1" style="color: var(--muted-ink);">${escapeHtml(cardAuthor || s.v || '统编教材')}</p>
       `;
+      const img = card.querySelector('img.lib-cover-img');
+      if (img && img.complete && img.naturalWidth > 0) {
+        handleCoverImgLoad(img);
+      } else if (!img) {
+        const coverBox = card.querySelector('.lib-card-cover');
+        if (coverBox) coverBox.classList.add('is-cover-ready');
+      }
       return card;
     }
 
@@ -4903,16 +5250,29 @@
         return;
       }
 
+      if (libraryCoverObserver) {
+        libraryCoverObserver.disconnect();
+      }
+      if (isCoverPrewarmSupported()) {
+        prewarmCoverUrls(extractPrimaryCoverUrls(filtered, 30), 6);
+      }
+
       const INITIAL_BATCH = 40;
       const NEXT_BATCH = 80;
       const firstEnd = Math.min(INITIAL_BATCH, filtered.length);
       const fragment = document.createDocumentFragment();
+      const cardsToObserve = [];
       for (let i = 0; i < firstEnd; i++) {
-        fragment.appendChild(createLibraryCardNode(filtered[i], i));
+        const card = createLibraryCardNode(filtered[i], i);
+        fragment.appendChild(card);
+        if (i >= 30) cardsToObserve.push(card);
       }
       list.innerHTML = '';
       list.scrollTop = 0;
       list.appendChild(fragment);
+      for (let i = 0; i < cardsToObserve.length; i++) {
+        observeCardCoverIfNeeded(cardsToObserve[i]);
+      }
       scheduleLibraryTouchScrollbarSync();
 
       if (firstEnd >= filtered.length) {
@@ -4924,10 +5284,16 @@
           if (token !== libraryRenderToken) return;
           const end = Math.min(cursor + NEXT_BATCH, filtered.length);
           const batchFrag = document.createDocumentFragment();
+          const batchObserve = [];
           for (let i = cursor; i < end; i++) {
-            batchFrag.appendChild(createLibraryCardNode(filtered[i], i));
+            const card = createLibraryCardNode(filtered[i], i);
+            batchFrag.appendChild(card);
+            if (i >= 30) batchObserve.push(card);
           }
           list.appendChild(batchFrag);
+          for (let i = 0; i < batchObserve.length; i++) {
+            observeCardCoverIfNeeded(batchObserve[i]);
+          }
           cursor = end;
           scheduleLibraryTouchScrollbarSync();
           if (cursor < filtered.length) {
@@ -4964,14 +5330,19 @@
         btn.classList.toggle('is-active', isRadicalActive);
         btn.setAttribute('aria-pressed', isRadicalActive ? 'true' : 'false');
       }
-      if (isRadicalActive && (typeof window === 'undefined' || !window.STARREAD_STROKES)) {
-        ensureStrokesDataReady().then((ok) => {
-          if (ok && isRadicalActive) {
-            upgradeStoryGlyphsToStrokes();
-          }
-        });
-      } else if (isRadicalActive) {
-        upgradeStoryGlyphsToStrokes();
+      syncRadicalLoadingIndicator();
+      if (isRadicalActive) {
+        if (typeof window !== 'undefined' && window.STARREAD_STROKES) {
+          upgradeStoryGlyphsToStrokes();
+        }
+        if (!strokesCoreLoaded || !strokesExtLoaded) {
+          ensureStrokesDataReady().then((ok) => {
+            syncRadicalLoadingIndicator();
+            if (ok && isRadicalActive) {
+              upgradeStoryGlyphsToStrokes();
+            }
+          });
+        }
       }
       syncMobileUIState();
     }
@@ -5464,9 +5835,16 @@
       return all;
     }
 
-    let currentQuoteIndex = 0;
+    let currentQuoteIndex = -1;
+    let lastQuoteKey = '';
+    let currentRenderedQuoteKey = '';
     let lastQuoteWasCompact = (typeof window !== 'undefined' && window.innerWidth < 640);
     let quoteFadeTimer = null;
+
+    function normalizeQuoteKey(q) {
+      const raw = (typeof q === 'string') ? q : (q && typeof q.hitokoto === 'string' ? q.hitokoto : '');
+      return raw.trim().replace(/^[“"']+|[”"']+$/g, '');
+    }
 
     function renderQuote(text, author, source) {
       const textEl = document.getElementById('daily-quote-text');
@@ -5479,6 +5857,7 @@
       }
 
       const cleanText = raw.replace(/^[“"']+|[”"']+$/g, '');
+      currentRenderedQuoteKey = cleanText;
       textEl.textContent = `“${cleanText}”`;
 
       let sourceBody = '';
@@ -5505,16 +5884,32 @@
       lastQuoteWasCompact = (typeof window !== 'undefined' && window.innerWidth < 640);
       const quotes = getQuotesPool();
       if (currentQuoteIndex >= quotes.length) currentQuoteIndex = -1;
-      let nextIndex = currentQuoteIndex;
+
+      let pool = quotes;
       if (quotes.length > 1) {
-        do {
-          nextIndex = Math.floor(Math.random() * quotes.length);
-        } while (nextIndex === currentQuoteIndex);
-      } else {
-        nextIndex = 0;
+        const excludeSet = new Set();
+        if (lastQuoteKey) excludeSet.add(lastQuoteKey);
+        if (currentRenderedQuoteKey && quotes.length > 2) excludeSet.add(currentRenderedQuoteKey);
+        const filtered = quotes.filter(q => {
+          const k = normalizeQuoteKey(q);
+          return k && !excludeSet.has(k);
+        });
+        if (filtered.length > 0) {
+          pool = filtered;
+        } else if (lastQuoteKey) {
+          const fallbackFiltered = quotes.filter(q => normalizeQuoteKey(q) !== lastQuoteKey);
+          if (fallbackFiltered.length > 0) pool = fallbackFiltered;
+        }
       }
-      currentQuoteIndex = nextIndex;
-      const item = quotes[currentQuoteIndex] || FALLBACK_QUOTE;
+
+      const item = pool[Math.floor(Math.random() * pool.length)] || FALLBACK_QUOTE;
+      const idx = quotes.indexOf(item);
+      currentQuoteIndex = idx >= 0 ? idx : 0;
+      const pickedKey = normalizeQuoteKey(item);
+      if (pickedKey) {
+        lastQuoteKey = pickedKey;
+        storageSet('starread_last_quote', pickedKey);
+      }
 
       if (!animate) {
         renderQuote(item.hitokoto, item.from_who, item.from);
@@ -6273,6 +6668,7 @@
       applyReadingRulerUIState(savedRuler !== 'false');
 
       // 欢迎主屏初始化
+      lastQuoteKey = storageGet('starread_last_quote') || '';
       showWelcomeView();
       fetchDailyQuote(false);
 
@@ -6334,7 +6730,48 @@
 
       initLibraryTouchScrollbar();
 
-      // 空闲时后台静默预载分词与拼音（不预载 13MB strokes.js，仅在开启偏旁高亮时按需加载）
+      const libGradeFilter = document.getElementById('library-grade-filter');
+      if (libGradeFilter) {
+        const prefetchGradeCovers = (e) => {
+          const pill = e.target && typeof e.target.closest === 'function'
+            ? e.target.closest('.grade-pill[data-grade]')
+            : null;
+          if (!pill) return;
+          const grade = pill.getAttribute('data-grade');
+          if (grade) {
+            prewarmLibraryCoversFor(grade, currentLibraryVolume, 24, 6);
+          }
+        };
+        libGradeFilter.addEventListener('pointerenter', prefetchGradeCovers, true);
+        libGradeFilter.addEventListener('focusin', prefetchGradeCovers);
+      }
+
+      const libVolFilter = document.getElementById('library-vol-filter');
+      if (libVolFilter) {
+        const prefetchVolCovers = (e) => {
+          const pill = e.target && typeof e.target.closest === 'function'
+            ? e.target.closest('.vol-pill[data-vol]')
+            : null;
+          if (!pill) return;
+          const vol = pill.getAttribute('data-vol');
+          if (vol) {
+            prewarmLibraryCoversFor(currentLibraryGrade, vol, 24, 6);
+          }
+        };
+        libVolFilter.addEventListener('pointerenter', prefetchVolCovers, true);
+        libVolFilter.addEventListener('focusin', prefetchVolCovers);
+      }
+
+      // 注册持久化 Service Worker（加速线上书库封面与偏旁笔画二次打开）
+      if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && typeof window !== 'undefined' && window.location) {
+        const proto = window.location.protocol;
+        const host = window.location.hostname;
+        if ((proto === 'https:' || host === 'localhost' || host === '127.0.0.1') && host !== 'appassets.androidplatform.net') {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      }
+
+      // 空闲时后台并行静默预载分词、拼音、偏旁笔画库及书库封面
       scheduleIdlePreload();
     });
 
@@ -6439,6 +6876,7 @@
       syncPill('m-pinyin-btn', typeof isPinyinVisible !== 'undefined' ? isPinyinVisible : true);
       syncPill('m-segment-btn', typeof segmentLevel !== 'undefined' ? segmentLevel === 1 : true);
       syncPill('m-radical-btn', typeof isRadicalActive !== 'undefined' ? isRadicalActive : false);
+      syncRadicalLoadingIndicator();
       syncPill('m-ruler-btn', typeof isReadingRulerActive !== 'undefined' ? isReadingRulerActive : true);
       syncPill('m-typo-btn', typeof isLargeMode !== 'undefined' ? isLargeMode : false);
 
