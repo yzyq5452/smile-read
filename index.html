@@ -5019,13 +5019,14 @@
     // =========================================================================
     const SLOW_AUDIO_RATE = 0.75;
     const NATIVE_FALLBACK_SLOW_RATE = 0.8;
-    const SONIC_LATENCY_COMP_SEC = 0.055;
+    const SONIC_LATENCY_COMP_SEC = 0.085;
 
     class SonicTimeStretchCore {
-      constructor(sampleRate, primeThreshold = 512) {
+      constructor(sampleRate, primeThreshold = 2560) {
         this.sr = Math.max(8000, Number(sampleRate) || 48000);
         this.rate = 0.75;
-        this.primeThreshold = Math.max(128, Number(primeThreshold) || 512);
+        this.active = true;
+        this.primeThreshold = Math.max(128, Number(primeThreshold) || 2560);
         this.minPeriod = Math.max(16, Math.floor(this.sr / 400));
         this.maxPeriod = Math.max(this.minPeriod + 16, Math.floor(this.sr / 65));
         this.skip = Math.max(1, Math.floor(this.sr / 4000));
@@ -5036,18 +5037,25 @@
         this.resampReadPos = 1.0;
         this.sonicInBuf = new Float32Array(16384);
         this.sonicInLen = 0;
-        this.sonicOutBuf = new Float32Array(16384);
+        this.sonicOutBuf = new Float32Array(24576);
         this.sonicOutLen = 0;
         this.dsBuf = new Float32Array(this.maxP * 2 + 8);
         this.cmndfBuf = new Float32Array(this.maxP + 2);
         this.advanceErr = 0;
+        this.stretchDebt = 0;
         this.prevDownP = 0;
         this.primed = false;
+        this.lastOutSample = 0;
+        this.fadeInTotal = 192;
+        this.fadeInLeft = 0;
       }
 
-      reset(rate) {
+      reset(rate, active) {
         if (rate !== undefined && Number.isFinite(Number(rate))) {
           this.rate = Number(rate);
+        }
+        if (active !== undefined) {
+          this.active = !!active;
         }
         this.resampBuf.fill(0);
         this.resampWritePos = 1;
@@ -5055,8 +5063,11 @@
         this.sonicInLen = 0;
         this.sonicOutLen = 0;
         this.advanceErr = 0;
+        this.stretchDebt = 0;
         this.prevDownP = 0;
         this.primed = false;
+        this.lastOutSample = 0;
+        this.fadeInLeft = 0;
       }
 
       ensureResampCapacity(extra) {
@@ -5102,7 +5113,7 @@
         for (let i = 0; i < maxP; i++) absSum += Math.abs(dsBuf[i]);
         if (absSum / maxP < 1e-4) {
           this.prevDownP = 0;
-          return Math.floor(this.sr * 0.010);
+          return { period: Math.max(16, Math.floor(this.sr * 0.005)), voiced: false };
         }
 
         const cmndf = this.cmndfBuf;
@@ -5138,7 +5149,7 @@
 
         if (chosenCmndf > 0.55) {
           this.prevDownP = 0;
-          return Math.floor(this.sr * 0.008);
+          return { period: Math.max(16, Math.floor(this.sr * 0.006)), voiced: false };
         }
 
         if (this.prevDownP > 0 && Math.abs(chosenDownP - this.prevDownP) > 2) {
@@ -5176,17 +5187,10 @@
         }
 
         this.prevDownP = Math.max(minP, Math.min(maxP, Math.round(bestFineP / skip)));
-        return bestFineP;
+        return { period: bestFineP, voiced: chosenCmndf <= 0.45 };
       }
 
-      insertPitchPeriod(P) {
-        const rate = this.rate;
-        const idealAdvance = P * (rate / (1 - rate)) + this.advanceErr;
-        let advance = Math.round(idealAdvance);
-        if (advance < P) advance = P;
-        if (advance > this.sonicInLen) advance = this.sonicInLen;
-        this.advanceErr = idealAdvance - advance;
-
+      insertPitchPeriod(P, advance, voiced) {
         const neededOut = advance + P;
         this.ensureSonicOutCapacity(neededOut);
 
@@ -5195,10 +5199,18 @@
         let outPos = this.sonicOutLen;
 
         for (let i = 0; i < P; i++) outBuf[outPos++] = inBuf[i];
-        const invP = Math.PI / P;
-        for (let i = 0; i < P; i++) {
-          const w = 0.5 * (1 - Math.cos(invP * i));
-          outBuf[outPos++] = inBuf[P + i] * (1 - w) + inBuf[i] * w;
+        if (voiced) {
+          const invP = Math.PI / P;
+          for (let i = 0; i < P; i++) {
+            const w = 0.5 * (1 - Math.cos(invP * i));
+            outBuf[outPos++] = inBuf[P + i] * (1 - w) + inBuf[i] * w;
+          }
+        } else {
+          const halfPiOverP = (0.5 * Math.PI) / P;
+          for (let i = 0; i < P; i++) {
+            const theta = halfPiOverP * i;
+            outBuf[outPos++] = inBuf[P + i] * Math.cos(theta) + inBuf[i] * Math.sin(theta);
+          }
         }
         for (let i = P; i < advance; i++) outBuf[outPos++] = inBuf[i];
         this.sonicOutLen = outPos;
@@ -5212,6 +5224,10 @@
       }
 
       processBlock(inputMono, outputMono, frameCount) {
+        if (!this.active) {
+          outputMono.fill(0, 0, frameCount);
+          return;
+        }
         const rate = this.rate;
         if (rate >= 0.99 || rate <= 0.25) {
           if (inputMono) {
@@ -5263,14 +5279,51 @@
           }
         }
 
-        const maxAdvance = Math.ceil(this.maxPeriod * (rate / (1 - rate))) + 4;
-        const minInputNeeded = Math.max(2 * this.maxPeriod + 4, maxAdvance + 4);
-        while (this.sonicInLen >= minInputNeeded) {
-          const P = this.findPitchPeriod();
-          this.insertPitchPeriod(P);
+        const minDetectNeeded = 2 * this.maxPeriod + 4;
+        const maxDebt = Math.floor(this.sr * 0.030);
+        const ratio = rate / (1 - rate);
+        const invRatio = (1 - rate) / rate;
+
+        while (this.sonicInLen >= minDetectNeeded) {
+          const { period: P, voiced } = this.findPitchPeriod();
+          let e1 = 0;
+          let e2 = 0;
+          const nSteps = Math.max(1, P >> 1);
+          for (let i = 0; i < P; i += 2) {
+            const a = this.sonicInBuf[i];
+            const b = this.sonicInBuf[P + i];
+            e1 += a * a;
+            e2 += b * b;
+          }
+          const rms1 = Math.sqrt(e1 / nSteps);
+          const rms2 = Math.sqrt(e2 / nSteps);
+          const isTransient = (rms1 > 0.008 || rms2 > 0.008) && (rms2 > rms1 * 2.1 || rms1 > rms2 * 2.1);
+
+          if (isTransient && this.sonicOutLen >= this.primeThreshold + P && this.stretchDebt < maxDebt) {
+            this.ensureSonicOutCapacity(P);
+            this.sonicOutBuf.set(this.sonicInBuf.subarray(0, P), this.sonicOutLen);
+            this.sonicOutLen += P;
+            this.sonicInBuf.copyWithin(0, P, this.sonicInLen);
+            this.sonicInLen -= P;
+            this.stretchDebt += P * invRatio;
+            continue;
+          }
+
+          const baseIdeal = P * ratio + this.advanceErr;
+          let targetIdeal = baseIdeal;
+          if (voiced && this.stretchDebt > 0 && baseIdeal > P) {
+            const maxRed = Math.min(baseIdeal - P, P * 0.8);
+            const red = Math.min(maxRed, this.stretchDebt * ratio);
+            targetIdeal -= red;
+            this.stretchDebt = Math.max(0, this.stretchDebt - red * invRatio);
+          }
+          const advance = Math.max(P, Math.round(targetIdeal));
+          if (this.sonicInLen < Math.max(2 * P, advance)) break;
+          this.advanceErr = targetIdeal - advance;
+          this.insertPitchPeriod(P, advance, voiced);
         }
 
-        const maxQueue = Math.max(this.primeThreshold * 2, Math.floor(this.sr * 0.25));
+        const maxQueue = Math.max(this.primeThreshold * 3, Math.floor(this.sr * 0.35));
         if (this.sonicOutLen > maxQueue) {
           const drop = this.sonicOutLen - maxQueue;
           this.sonicOutBuf.copyWithin(0, drop, this.sonicOutLen);
@@ -5278,21 +5331,51 @@
         }
 
         if (!this.primed) {
-          if (this.sonicOutLen >= this.primeThreshold) this.primed = true;
+          if (this.sonicOutLen >= this.primeThreshold) {
+            this.primed = true;
+            this.fadeInLeft = this.fadeInTotal;
+          }
         }
 
         if (this.primed && this.sonicOutLen > 0) {
           const take = Math.min(frameCount, this.sonicOutLen);
           outputMono.set(this.sonicOutBuf.subarray(0, take));
-          if (take < frameCount) outputMono.fill(0, take, frameCount);
+          if (this.fadeInLeft > 0) {
+            const fadeTotal = this.fadeInTotal;
+            for (let i = 0; i < take && this.fadeInLeft > 0; i++) {
+              const pos = fadeTotal - this.fadeInLeft;
+              const gain = 0.5 * (1 - Math.cos((Math.PI * pos) / fadeTotal));
+              outputMono[i] *= gain;
+              this.fadeInLeft--;
+            }
+          }
+          this.lastOutSample = outputMono[take - 1];
+          if (take < frameCount) {
+            let s = this.lastOutSample;
+            for (let i = take; i < frameCount; i++) {
+              s *= 0.85;
+              outputMono[i] = s;
+            }
+            this.lastOutSample = s;
+            this.fadeInLeft = 64;
+          }
           if (take < this.sonicOutLen) {
             this.sonicOutBuf.copyWithin(0, take, this.sonicOutLen);
             this.sonicOutLen -= take;
           } else {
             this.sonicOutLen = 0;
           }
+        } else if (this.primed) {
+          let s = this.lastOutSample;
+          for (let i = 0; i < frameCount; i++) {
+            s *= 0.85;
+            outputMono[i] = s;
+          }
+          this.lastOutSample = s;
+          this.fadeInLeft = 64;
         } else {
           outputMono.fill(0, 0, frameCount);
+          this.lastOutSample = 0;
         }
       }
     }
@@ -5308,6 +5391,8 @@
     let sonicAudioCtx = null;
     let slowMediaSource = null;
     let sonicNode = null;
+    let sonicDryGainNode = null;
+    let sonicWetGainNode = null;
     let sonicGainNode = null;
     let sonicScriptCore = null;
     let sonicGraphReady = false;
@@ -5349,7 +5434,7 @@
     }
 
     function getActiveAudioEl() {
-      return isUsingSonicSlowAudio() ? slowAudioEl : storyAudioEl;
+      return canUseSonicSlowEngine() ? slowAudioEl : storyAudioEl;
     }
 
     function clearAudioLoadTimeout() {
@@ -5359,15 +5444,49 @@
       }
     }
 
-    function resetSonicProcessor(rate) {
+    function resetSonicProcessor(rate, active) {
       const targetRate = Number.isFinite(Number(rate)) ? Number(rate) : SLOW_AUDIO_RATE;
+      const targetActive = active !== undefined ? !!active : isUsingSonicSlowAudio();
       if (sonicScriptCore) {
-        sonicScriptCore.reset(targetRate);
+        sonicScriptCore.reset(targetRate, targetActive);
       } else if (sonicNode && sonicNode.port) {
         try {
-          sonicNode.port.postMessage({ type: 'reset', rate: targetRate });
+          sonicNode.port.postMessage({ type: 'reset', rate: targetRate, active: targetActive });
         } catch (_) {}
       }
+    }
+
+    function setSonicActive(active) {
+      const targetActive = !!active;
+      if (sonicScriptCore) {
+        sonicScriptCore.active = targetActive;
+      } else if (sonicNode && sonicNode.port) {
+        try {
+          sonicNode.port.postMessage({ type: 'setActive', active: targetActive });
+        } catch (_) {}
+      }
+    }
+
+    function syncSonicBranchGains(immediate = false) {
+      if (!sonicAudioCtx || !sonicDryGainNode || !sonicWetGainNode) return;
+      const slow = isUsingSonicSlowAudio();
+      const dryTarget = slow ? 0 : 1;
+      const wetTarget = slow ? 1 : 0;
+      try {
+        const now = sonicAudioCtx.currentTime;
+        sonicDryGainNode.gain.cancelScheduledValues(now);
+        sonicWetGainNode.gain.cancelScheduledValues(now);
+        if (immediate) {
+          sonicDryGainNode.gain.setValueAtTime(dryTarget, now);
+          sonicWetGainNode.gain.setValueAtTime(wetTarget, now);
+        } else if (slow) {
+          sonicDryGainNode.gain.setTargetAtTime(0, now, 0.003);
+          sonicWetGainNode.gain.setTargetAtTime(1, now + 0.015, 0.006);
+        } else {
+          sonicWetGainNode.gain.setTargetAtTime(0, now, 0.003);
+          sonicDryGainNode.gain.setTargetAtTime(1, now + 0.010, 0.005);
+        }
+      } catch (_) {}
     }
 
     function rampSonicGain(targetGain, timeConst) {
@@ -5384,14 +5503,15 @@
 class SmileReadSonicProcessor extends AudioWorkletProcessor {
   constructor() {
     super();
-    this.core = new SonicTimeStretchCore(sampleRate, 512);
+    this.core = new SonicTimeStretchCore(sampleRate, 2560);
     this.monoIn = new Float32Array(256);
     this.monoOut = new Float32Array(256);
     this.port.onmessage = (e) => {
       const msg = e && e.data;
       if (!msg) return;
-      if (msg.type === 'reset') this.core.reset(msg.rate);
+      if (msg.type === 'reset') this.core.reset(msg.rate, msg.active);
       else if (msg.type === 'rate') this.core.rate = Number(msg.rate) || 0.75;
+      else if (msg.type === 'setActive') this.core.active = !!msg.active;
     };
   }
   process(inputs, outputs) {
@@ -5446,6 +5566,17 @@ registerProcessor('smileread-sonic-processor', SmileReadSonicProcessor);`;
           sonicGainNode.gain.value = 1;
           sonicGainNode.connect(sonicAudioCtx.destination);
         }
+        if (!sonicDryGainNode) {
+          sonicDryGainNode = sonicAudioCtx.createGain();
+          sonicDryGainNode.gain.value = isUsingSonicSlowAudio() ? 0 : 1;
+          slowMediaSource.connect(sonicDryGainNode);
+          sonicDryGainNode.connect(sonicGainNode);
+        }
+        if (!sonicWetGainNode) {
+          sonicWetGainNode = sonicAudioCtx.createGain();
+          sonicWetGainNode.gain.value = isUsingSonicSlowAudio() ? 1 : 0;
+          sonicWetGainNode.connect(sonicGainNode);
+        }
       } catch (err) {
         console.warn('Sonic 音频图初始化失败，回退原生慢放:', err);
         sonicSlowDisabled = true;
@@ -5462,17 +5593,18 @@ registerProcessor('smileread-sonic-processor', SmileReadSonicProcessor);`;
         }
         const bufSize = 2048;
         const spNode = sonicAudioCtx.createScriptProcessor(bufSize, 1, 1);
-        const core = new SonicTimeStretchCore(sonicAudioCtx.sampleRate, 2560);
+        const core = new SonicTimeStretchCore(sonicAudioCtx.sampleRate, 3584);
         spNode.onaudioprocess = (evt) => {
           const inCh = evt.inputBuffer.getChannelData(0);
           const outCh = evt.outputBuffer.getChannelData(0);
           core.processBlock(inCh, outCh, outCh.length);
         };
         slowMediaSource.connect(spNode);
-        spNode.connect(sonicGainNode);
+        spNode.connect(sonicWetGainNode);
         sonicScriptCore = core;
         sonicNode = spNode;
         sonicGraphReady = true;
+        resetSonicProcessor(SLOW_AUDIO_RATE, isUsingSonicSlowAudio());
         return true;
       };
 
@@ -5489,9 +5621,10 @@ registerProcessor('smileread-sonic-processor', SmileReadSonicProcessor);`;
                 outputChannelCount: [2]
               });
               slowMediaSource.connect(workletNode);
-              workletNode.connect(sonicGainNode);
+              workletNode.connect(sonicWetGainNode);
               sonicNode = workletNode;
               sonicGraphReady = true;
+              resetSonicProcessor(SLOW_AUDIO_RATE, isUsingSonicSlowAudio());
               return true;
             })
             .catch((err) => {
@@ -5525,8 +5658,9 @@ registerProcessor('smileread-sonic-processor', SmileReadSonicProcessor);`;
       }
       if (slowAudioEl) {
         try {
-          slowAudioEl.playbackRate = SLOW_AUDIO_RATE;
-          slowAudioEl.defaultPlaybackRate = SLOW_AUDIO_RATE;
+          const unifiedRate = slow ? SLOW_AUDIO_RATE : 1;
+          slowAudioEl.playbackRate = unifiedRate;
+          slowAudioEl.defaultPlaybackRate = unifiedRate;
           if ('preservesPitch' in slowAudioEl) slowAudioEl.preservesPitch = false;
           if ('mozPreservesPitch' in slowAudioEl) slowAudioEl.mozPreservesPitch = false;
           if ('webkitPreservesPitch' in slowAudioEl) slowAudioEl.webkitPreservesPitch = false;
@@ -5562,7 +5696,26 @@ registerProcessor('smileread-sonic-processor', SmileReadSonicProcessor);`;
 
       const nextEl = getActiveAudioEl();
       if (audioPlayMode !== 'idle' && prevEl && nextEl) {
-        if (prevEl !== nextEl) {
+        if (prevEl === nextEl && canUseSonicSlowEngine()) {
+          const gp = ensureSonicAudioGraph();
+          const applySwitch = () => {
+            if (audioPlayMode === 'idle') return;
+            applyAudioPlaybackRateToEl();
+            if (isUsingSonicSlowAudio()) {
+              resetSonicProcessor(SLOW_AUDIO_RATE, true);
+            } else {
+              setSonicActive(false);
+            }
+            syncSonicBranchGains(false);
+          };
+          if (sonicGraphReady) {
+            applySwitch();
+          } else {
+            gp.then((ok) => {
+              if (ok) applySwitch();
+            });
+          }
+        } else if (prevEl !== nextEl) {
           isSwitchingAudioSpeed = true;
           try { prevEl.pause(); } catch (_) {}
           isSwitchingAudioSpeed = false;
@@ -5578,8 +5731,6 @@ registerProcessor('smileread-sonic-processor', SmileReadSonicProcessor);`;
               startAudioRafLoop();
             });
           }
-        } else if (isUsingSonicSlowAudio()) {
-          resetSonicProcessor(SLOW_AUDIO_RATE);
         }
       }
     }
@@ -5690,8 +5841,8 @@ registerProcessor('smileread-sonic-processor', SmileReadSonicProcessor);`;
         if (pendingSeekContext && pendingSeekContext.token === audioSeekToken && audioPlayMode !== 'idle') seekAndPlayStoryAudio(pendingSeekContext.target, pendingSeekContext.onStarted);
         return true;
       }
-      if (isUsingSonicSlowAudio() && storyAudioEl && activeAudioSrcList.length > 0) {
-        console.warn('Sonic 慢放通道 CORS/加载受限，自动回退原生慢放:', reason);
+      if (canUseSonicSlowEngine() && storyAudioEl && activeAudioSrcList.length > 0) {
+        console.warn('Sonic 统一音频通道 CORS/加载受限，自动回退原生通道:', reason);
         sonicSlowDisabled = true;
         activeAudioSrcIndex = 0;
         audioLoadFailed = false;
@@ -5783,7 +5934,7 @@ registerProcessor('smileread-sonic-processor', SmileReadSonicProcessor);`;
         try { slowAudioEl.pause(); } catch (_) {}
       }
       rampSonicGain(0, 0.004);
-      if (sonicGraphReady) resetSonicProcessor(SLOW_AUDIO_RATE);
+      if (sonicGraphReady) resetSonicProcessor(SLOW_AUDIO_RATE, false);
       setActiveReadingSentence(-1, false);
       updateReadAloudButtonUI(false);
 
@@ -5833,10 +5984,11 @@ registerProcessor('smileread-sonic-processor', SmileReadSonicProcessor);`;
     }
 
     function seekAndPlayStoryAudio(startSec, onStarted) {
-      const useSonic = isUsingSonicSlowAudio();
+      const useUnifiedGraph = canUseSonicSlowEngine();
+      const useSonicSlow = isUsingSonicSlowAudio();
       const activeEl = getActiveAudioEl();
       if (!activeEl) return;
-      const graphPromise = useSonic ? ensureSonicAudioGraph() : null;
+      const graphPromise = useUnifiedGraph ? ensureSonicAudioGraph() : null;
 
       if (audioLoadFailed && activeAudioSrcList.length > 0) {
         activeAudioSrcIndex = 0;
@@ -5888,9 +6040,10 @@ registerProcessor('smileread-sonic-processor', SmileReadSonicProcessor);`;
           awaitingAudioSeek = false;
         }
         applyAudioPlaybackRateToEl();
-        if (isUsingSonicSlowAudio()) {
-          resetSonicProcessor(SLOW_AUDIO_RATE);
-          rampSonicGain(1, 0.008);
+        if (canUseSonicSlowEngine()) {
+          syncSonicBranchGains(true);
+          resetSonicProcessor(SLOW_AUDIO_RATE, isUsingSonicSlowAudio());
+          rampSonicGain(1, 0.006);
         }
         const playPromise = activeEl.play();
         if (playPromise && typeof playPromise.then === 'function') {
@@ -5920,7 +6073,7 @@ registerProcessor('smileread-sonic-processor', SmileReadSonicProcessor);`;
 
       const beginPlay = () => {
         if (token !== audioSeekToken || audioPlayMode === 'idle') return;
-        if (useSonic && !sonicGraphReady && graphPromise) {
+        if (useSonicSlow && !sonicGraphReady && graphPromise) {
           graphPromise.then((ok) => {
             if (token !== audioSeekToken || audioPlayMode === 'idle') return;
             if (!ok) {
@@ -6146,7 +6299,6 @@ registerProcessor('smileread-sonic-processor', SmileReadSonicProcessor);`;
           }
         }
         awaitingAudioSeek = false;
-        if (el === slowAudioEl && isUsingSonicSlowAudio()) resetSonicProcessor(SLOW_AUDIO_RATE);
       });
       el.addEventListener('pause', () => {
         if (isSwitchingAudioSpeed || el !== getActiveAudioEl()) return;
