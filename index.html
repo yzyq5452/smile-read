@@ -457,6 +457,8 @@
     }
 
     .quiet-topbar {
+      position: relative;
+      z-index: 45;
       width: 100%;
       max-width: 1120px;
       margin-left: auto;
@@ -725,6 +727,16 @@
     #search-results-list > div { border-radius: 12px; transition: background-color 0.16s ease; }
     #search-results-list > div:hover,
     #search-results-list > div.is-kbd-active { background-color: var(--surface-subtle); }
+    @media (max-width: 639px) {
+      .inline-search-wrap { position: static; }
+      #search-dropdown.inline-search-dropdown {
+        left: max(16px, env(safe-area-inset-left));
+        right: max(16px, env(safe-area-inset-right));
+        width: auto;
+        top: calc(100% + 10px);
+        max-height: min(50dvh, 360px);
+      }
+    }
 
     .welcome-actions-row {
       display: flex;
@@ -823,7 +835,7 @@
       font-size: 13px;
       color: var(--muted-ink);
       position: relative;
-      z-index: 30;
+      z-index: 45;
     }
     .reading-crumb-left {
       display: flex;
@@ -3833,6 +3845,14 @@
         const frag = document.createDocumentFragment();
         results.forEach(s => {
           const { title: cleanTitle, author: cleanAuthor } = extractTitleAndAuthor(s);
+          const snippetText = (s.x || '')
+            .replace(/([^A-Za-z0-9\n])[ \t\r\f\v]+/g, '$1')
+            .replace(/[ \t\r\f\v]+([^A-Za-z0-9\n])/g, '$1')
+            .replace(/[ \t\r\f\v]+/g, ' ')
+            .replace(/([。！？；：，、…])\n+/g, '$1')
+            .replace(/\n+/g, ' ')
+            .trim();
+          const snippet = snippetText.length > 26 ? `${snippetText.slice(0, 26)}...` : snippetText;
           const item = document.createElement('div');
           item.className = 'p-2.5 rounded-xl cursor-pointer transition-all flex items-center justify-between';
           item.onclick = () => {
@@ -3840,9 +3860,9 @@
             closeSearchModal();
           };
           item.innerHTML = `
-            <div class="pr-2">
-              <div class="text-sm font-medium" style="color: var(--glyph-color);">${escapeHtml(cleanTitle)}</div>
-              <div class="text-xs mt-0.5 line-clamp-1" style="color: var(--muted-ink);">${escapeHtml(cleanAuthor || '微笑伴读精选')} · ${escapeHtml((s.x || '').slice(0, 26).replace(/\n/g, ' '))}...</div>
+            <div class="pr-2 min-w-0 flex-1">
+              <div class="text-sm font-medium truncate" style="color: var(--glyph-color);">${escapeHtml(cleanTitle)}</div>
+              <div class="text-xs mt-0.5 line-clamp-1" style="color: var(--muted-ink);">${escapeHtml(cleanAuthor || '微笑伴读精选')} · ${escapeHtml(snippet)}</div>
             </div>
             <span class="text-[11px] px-2.5 py-0.5 rounded-full font-medium shrink-0" style="background: var(--accent-soft); color: var(--accent);">阅读</span>
           `;
@@ -4995,10 +5015,306 @@
     }
 
     // =========================================================================
-    // 9. 本地高质量配音播放器（多镜像容错 + 精准 seek 校验 + 整篇/逐句双步点击朗读）
+    // 9. 本地高质量配音播放器（多镜像容错 + 精准 seek 校验 + Sonic TD-PSOLA 无颤音慢放）
     // =========================================================================
+    const SLOW_AUDIO_RATE = 0.75;
+    const NATIVE_FALLBACK_SLOW_RATE = 0.8;
+    const SONIC_LATENCY_COMP_SEC = 0.055;
+
+    class SonicTimeStretchCore {
+      constructor(sampleRate, primeThreshold = 512) {
+        this.sr = Math.max(8000, Number(sampleRate) || 48000);
+        this.rate = 0.75;
+        this.primeThreshold = Math.max(128, Number(primeThreshold) || 512);
+        this.minPeriod = Math.max(16, Math.floor(this.sr / 400));
+        this.maxPeriod = Math.max(this.minPeriod + 16, Math.floor(this.sr / 65));
+        this.skip = Math.max(1, Math.floor(this.sr / 4000));
+        this.minP = Math.max(4, Math.floor(this.minPeriod / this.skip));
+        this.maxP = Math.floor(this.maxPeriod / this.skip);
+        this.resampBuf = new Float32Array(8192);
+        this.resampWritePos = 1;
+        this.resampReadPos = 1.0;
+        this.sonicInBuf = new Float32Array(16384);
+        this.sonicInLen = 0;
+        this.sonicOutBuf = new Float32Array(16384);
+        this.sonicOutLen = 0;
+        this.dsBuf = new Float32Array(this.maxP * 2 + 8);
+        this.cmndfBuf = new Float32Array(this.maxP + 2);
+        this.advanceErr = 0;
+        this.prevDownP = 0;
+        this.primed = false;
+      }
+
+      reset(rate) {
+        if (rate !== undefined && Number.isFinite(Number(rate))) {
+          this.rate = Number(rate);
+        }
+        this.resampBuf.fill(0);
+        this.resampWritePos = 1;
+        this.resampReadPos = 1.0;
+        this.sonicInLen = 0;
+        this.sonicOutLen = 0;
+        this.advanceErr = 0;
+        this.prevDownP = 0;
+        this.primed = false;
+      }
+
+      ensureResampCapacity(extra) {
+        if (this.resampWritePos + extra <= this.resampBuf.length) return;
+        const nextCap = Math.max(this.resampBuf.length * 2, this.resampWritePos + extra);
+        const next = new Float32Array(nextCap);
+        next.set(this.resampBuf.subarray(0, this.resampWritePos));
+        this.resampBuf = next;
+      }
+
+      ensureSonicInCapacity(extra) {
+        if (this.sonicInLen + extra <= this.sonicInBuf.length) return;
+        const nextCap = Math.max(this.sonicInBuf.length * 2, this.sonicInLen + extra);
+        const next = new Float32Array(nextCap);
+        next.set(this.sonicInBuf.subarray(0, this.sonicInLen));
+        this.sonicInBuf = next;
+      }
+
+      ensureSonicOutCapacity(extra) {
+        if (this.sonicOutLen + extra <= this.sonicOutBuf.length) return;
+        const nextCap = Math.max(this.sonicOutBuf.length * 2, this.sonicOutLen + extra);
+        const next = new Float32Array(nextCap);
+        next.set(this.sonicOutBuf.subarray(0, this.sonicOutLen));
+        this.sonicOutBuf = next;
+      }
+
+      findPitchPeriod() {
+        const skip = this.skip;
+        const maxP = this.maxP;
+        const minP = this.minP;
+        const dsCount = maxP * 2;
+        const inBuf = this.sonicInBuf;
+        const dsBuf = this.dsBuf;
+
+        for (let k = 0; k < dsCount; k++) {
+          let sum = 0;
+          const base = k * skip;
+          for (let j = 0; j < skip; j++) sum += inBuf[base + j];
+          dsBuf[k] = sum / skip;
+        }
+
+        let absSum = 0;
+        for (let i = 0; i < maxP; i++) absSum += Math.abs(dsBuf[i]);
+        if (absSum / maxP < 1e-4) {
+          this.prevDownP = 0;
+          return Math.floor(this.sr * 0.010);
+        }
+
+        const cmndf = this.cmndfBuf;
+        let runningSum = 0;
+        let bestGlobalP = minP;
+        let bestGlobalVal = Infinity;
+
+        for (let p = 1; p <= maxP; p++) {
+          let diffSum = 0;
+          for (let i = 0; i < maxP; i++) {
+            const d = dsBuf[i] - dsBuf[i + p];
+            diffSum += d * d;
+          }
+          runningSum += diffSum;
+          const val = runningSum > 0 ? (diffSum * p) / runningSum : 1.0;
+          cmndf[p] = val;
+          if (p >= minP && val < bestGlobalVal) {
+            bestGlobalVal = val;
+            bestGlobalP = p;
+          }
+        }
+
+        let chosenDownP = bestGlobalP;
+        let chosenCmndf = bestGlobalVal;
+        for (let p = minP; p <= maxP; p++) {
+          if (cmndf[p] < 0.22) {
+            while (p + 1 <= maxP && cmndf[p + 1] < cmndf[p]) p++;
+            chosenDownP = p;
+            chosenCmndf = cmndf[p];
+            break;
+          }
+        }
+
+        if (chosenCmndf > 0.55) {
+          this.prevDownP = 0;
+          return Math.floor(this.sr * 0.008);
+        }
+
+        if (this.prevDownP > 0 && Math.abs(chosenDownP - this.prevDownP) > 2) {
+          const cLo = Math.max(minP, this.prevDownP - 1);
+          const cHi = Math.min(maxP, this.prevDownP + 1);
+          let localBestP = chosenDownP;
+          let localBestVal = Infinity;
+          for (let p = cLo; p <= cHi; p++) {
+            if (cmndf[p] < localBestVal) {
+              localBestVal = cmndf[p];
+              localBestP = p;
+            }
+          }
+          if (localBestVal <= 0.28 && localBestVal <= chosenCmndf * 1.15) {
+            chosenDownP = localBestP;
+            chosenCmndf = localBestVal;
+          }
+        }
+
+        const loFine = Math.max(this.minPeriod, chosenDownP * skip - skip);
+        const hiFine = Math.min(this.maxPeriod, chosenDownP * skip + skip);
+        const wFull = Math.max(16, Math.min(this.maxPeriod, Math.floor(this.sr * 0.012), this.sonicInLen - hiFine - 1));
+        let bestFineP = chosenDownP * skip;
+        let bestFineErr = Infinity;
+        for (let p = loFine; p <= hiFine; p++) {
+          let err = 0;
+          for (let i = 0; i < wFull; i += 2) {
+            const d = inBuf[i] - inBuf[i + p];
+            err += d * d;
+          }
+          if (err < bestFineErr) {
+            bestFineErr = err;
+            bestFineP = p;
+          }
+        }
+
+        this.prevDownP = Math.max(minP, Math.min(maxP, Math.round(bestFineP / skip)));
+        return bestFineP;
+      }
+
+      insertPitchPeriod(P) {
+        const rate = this.rate;
+        const idealAdvance = P * (rate / (1 - rate)) + this.advanceErr;
+        let advance = Math.round(idealAdvance);
+        if (advance < P) advance = P;
+        if (advance > this.sonicInLen) advance = this.sonicInLen;
+        this.advanceErr = idealAdvance - advance;
+
+        const neededOut = advance + P;
+        this.ensureSonicOutCapacity(neededOut);
+
+        const inBuf = this.sonicInBuf;
+        const outBuf = this.sonicOutBuf;
+        let outPos = this.sonicOutLen;
+
+        for (let i = 0; i < P; i++) outBuf[outPos++] = inBuf[i];
+        const invP = Math.PI / P;
+        for (let i = 0; i < P; i++) {
+          const w = 0.5 * (1 - Math.cos(invP * i));
+          outBuf[outPos++] = inBuf[P + i] * (1 - w) + inBuf[i] * w;
+        }
+        for (let i = P; i < advance; i++) outBuf[outPos++] = inBuf[i];
+        this.sonicOutLen = outPos;
+
+        if (advance < this.sonicInLen) {
+          inBuf.copyWithin(0, advance, this.sonicInLen);
+          this.sonicInLen -= advance;
+        } else {
+          this.sonicInLen = 0;
+        }
+      }
+
+      processBlock(inputMono, outputMono, frameCount) {
+        const rate = this.rate;
+        if (rate >= 0.99 || rate <= 0.25) {
+          if (inputMono) {
+            const n = Math.min(frameCount, inputMono.length);
+            outputMono.set(inputMono.subarray(0, n));
+            if (n < frameCount) outputMono.fill(0, n);
+          } else {
+            outputMono.fill(0, 0, frameCount);
+          }
+          return;
+        }
+
+        if (inputMono && inputMono.length > 0) {
+          const inLen = inputMono.length;
+          this.ensureResampCapacity(inLen);
+          this.resampBuf.set(inputMono, this.resampWritePos);
+          this.resampWritePos += inLen;
+
+          const step = 1.0 / rate;
+          const maxOutResamp = Math.ceil(inLen * rate) + 8;
+          this.ensureSonicInCapacity(maxOutResamp);
+
+          const rBuf = this.resampBuf;
+          const sIn = this.sonicInBuf;
+          while (this.resampReadPos + 2 < this.resampWritePos) {
+            const idx = Math.floor(this.resampReadPos);
+            const t = this.resampReadPos - idx;
+            const y0 = rBuf[idx - 1];
+            const y1 = rBuf[idx];
+            const y2 = rBuf[idx + 1];
+            const y3 = rBuf[idx + 2];
+            const t2 = t * t;
+            const t3 = t2 * t;
+            sIn[this.sonicInLen++] = 0.5 * (
+              2 * y1 +
+              (-y0 + y2) * t +
+              (2 * y0 - 5 * y1 + 4 * y2 - y3) * t2 +
+              (-y0 + 3 * y1 - 3 * y2 + y3) * t3
+            );
+            this.resampReadPos += step;
+          }
+
+          const keepFrom = Math.max(0, Math.floor(this.resampReadPos) - 1);
+          if (keepFrom > 0) {
+            const rem = this.resampWritePos - keepFrom;
+            rBuf.copyWithin(0, keepFrom, this.resampWritePos);
+            this.resampWritePos = rem;
+            this.resampReadPos -= keepFrom;
+          }
+        }
+
+        const maxAdvance = Math.ceil(this.maxPeriod * (rate / (1 - rate))) + 4;
+        const minInputNeeded = Math.max(2 * this.maxPeriod + 4, maxAdvance + 4);
+        while (this.sonicInLen >= minInputNeeded) {
+          const P = this.findPitchPeriod();
+          this.insertPitchPeriod(P);
+        }
+
+        const maxQueue = Math.max(this.primeThreshold * 2, Math.floor(this.sr * 0.25));
+        if (this.sonicOutLen > maxQueue) {
+          const drop = this.sonicOutLen - maxQueue;
+          this.sonicOutBuf.copyWithin(0, drop, this.sonicOutLen);
+          this.sonicOutLen = maxQueue;
+        }
+
+        if (!this.primed) {
+          if (this.sonicOutLen >= this.primeThreshold) this.primed = true;
+        }
+
+        if (this.primed && this.sonicOutLen > 0) {
+          const take = Math.min(frameCount, this.sonicOutLen);
+          outputMono.set(this.sonicOutBuf.subarray(0, take));
+          if (take < frameCount) outputMono.fill(0, take, frameCount);
+          if (take < this.sonicOutLen) {
+            this.sonicOutBuf.copyWithin(0, take, this.sonicOutLen);
+            this.sonicOutLen -= take;
+          } else {
+            this.sonicOutLen = 0;
+          }
+        } else {
+          outputMono.fill(0, 0, frameCount);
+        }
+      }
+    }
+
     const storyAudioEl = (typeof Audio !== 'undefined') ? new Audio() : null;
     if (storyAudioEl) storyAudioEl.preload = 'metadata';
+    const slowAudioEl = (typeof Audio !== 'undefined') ? new Audio() : null;
+    if (slowAudioEl) {
+      slowAudioEl.preload = 'metadata';
+      slowAudioEl.crossOrigin = 'anonymous';
+    }
+
+    let sonicAudioCtx = null;
+    let slowMediaSource = null;
+    let sonicNode = null;
+    let sonicGainNode = null;
+    let sonicScriptCore = null;
+    let sonicGraphReady = false;
+    let sonicGraphPromise = null;
+    let sonicSlowDisabled = false;
+    let isSwitchingAudioSpeed = false;
+
     let audioPlayMode = 'idle'; // 'idle' | 'full' | 'sentence'
     let activeAudioSentenceIndex = -1;
     let activeAudioGroupId = -1;
@@ -5008,7 +5324,7 @@
     let awaitingAudioSeek = false;
     let pendingSeekStart = 0;
     let isAudioPlayingActive = false;
-    let audioPlaybackRate = 1; // 0.7 = 慢速, 1 = 正常
+    let audioPlaybackRate = 1; // SLOW_AUDIO_RATE (0.75) = 慢速, 1 = 正常
     let rulerWasOffBeforeFullRead = false;
     let activeAudioStoryId = '';
     let activeAudioSrcList = [];
@@ -5017,6 +5333,25 @@
     let audioLoadTimeoutId = null;
     let pendingSeekContext = null;
 
+    function isSlowSpeedActive() {
+      return audioPlaybackRate < 0.99;
+    }
+
+    function canUseSonicSlowEngine() {
+      if (typeof window === 'undefined' || !slowAudioEl || sonicSlowDisabled) return false;
+      const proto = window.location ? window.location.protocol : '';
+      if (proto === 'file:') return false;
+      return !!(window.AudioContext || window.webkitAudioContext);
+    }
+
+    function isUsingSonicSlowAudio() {
+      return isSlowSpeedActive() && canUseSonicSlowEngine();
+    }
+
+    function getActiveAudioEl() {
+      return isUsingSonicSlowAudio() ? slowAudioEl : storyAudioEl;
+    }
+
     function clearAudioLoadTimeout() {
       if (audioLoadTimeoutId) {
         clearTimeout(audioLoadTimeoutId);
@@ -5024,21 +5359,186 @@
       }
     }
 
-    function applyAudioPlaybackRateToEl() {
-      if (!storyAudioEl) return;
+    function resetSonicProcessor(rate) {
+      const targetRate = Number.isFinite(Number(rate)) ? Number(rate) : SLOW_AUDIO_RATE;
+      if (sonicScriptCore) {
+        sonicScriptCore.reset(targetRate);
+      } else if (sonicNode && sonicNode.port) {
+        try {
+          sonicNode.port.postMessage({ type: 'reset', rate: targetRate });
+        } catch (_) {}
+      }
+    }
+
+    function rampSonicGain(targetGain, timeConst) {
+      if (!sonicGainNode || !sonicAudioCtx) return;
       try {
-        storyAudioEl.playbackRate = audioPlaybackRate;
-        storyAudioEl.defaultPlaybackRate = audioPlaybackRate;
-        if ('preservesPitch' in storyAudioEl) storyAudioEl.preservesPitch = true;
-        if ('mozPreservesPitch' in storyAudioEl) storyAudioEl.mozPreservesPitch = true;
-        if ('webkitPreservesPitch' in storyAudioEl) storyAudioEl.webkitPreservesPitch = true;
+        const now = sonicAudioCtx.currentTime;
+        sonicGainNode.gain.cancelScheduledValues(now);
+        sonicGainNode.gain.setTargetAtTime(targetGain, now, timeConst);
       } catch (_) {}
     }
 
+    function buildSonicWorkletBlobUrl() {
+      const source = `${SonicTimeStretchCore.toString()}
+class SmileReadSonicProcessor extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.core = new SonicTimeStretchCore(sampleRate, 512);
+    this.monoIn = new Float32Array(256);
+    this.monoOut = new Float32Array(256);
+    this.port.onmessage = (e) => {
+      const msg = e && e.data;
+      if (!msg) return;
+      if (msg.type === 'reset') this.core.reset(msg.rate);
+      else if (msg.type === 'rate') this.core.rate = Number(msg.rate) || 0.75;
+    };
+  }
+  process(inputs, outputs) {
+    const output = outputs[0];
+    if (!output || output.length === 0) return true;
+    const frameCount = output[0].length;
+    if (this.monoIn.length < frameCount) this.monoIn = new Float32Array(frameCount);
+    if (this.monoOut.length < frameCount) this.monoOut = new Float32Array(frameCount);
+
+    const input = inputs[0];
+    let inMono = null;
+    if (input && input.length > 0 && input[0] && input[0].length > 0) {
+      if (input.length === 1) {
+        inMono = input[0];
+      } else {
+        const c0 = input[0];
+        const c1 = input[1];
+        const n = Math.min(frameCount, c0.length, c1.length);
+        for (let i = 0; i < n; i++) this.monoIn[i] = 0.5 * (c0[i] + c1[i]);
+        inMono = this.monoIn.subarray(0, n);
+      }
+    }
+
+    const outSub = this.monoOut.subarray(0, frameCount);
+    this.core.processBlock(inMono, outSub, frameCount);
+    for (let ch = 0; ch < output.length; ch++) {
+      output[ch].set(outSub);
+    }
+    return true;
+  }
+}
+registerProcessor('smileread-sonic-processor', SmileReadSonicProcessor);`;
+      const blob = new Blob([source], { type: 'application/javascript' });
+      return URL.createObjectURL(blob);
+    }
+
+    function ensureSonicAudioGraph() {
+      if (!canUseSonicSlowEngine()) return Promise.resolve(false);
+      try {
+        if (!sonicAudioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          sonicAudioCtx = new Ctx();
+        }
+        if (sonicAudioCtx.state === 'suspended') {
+          sonicAudioCtx.resume().catch(() => {});
+        }
+        if (!slowMediaSource) {
+          slowMediaSource = sonicAudioCtx.createMediaElementSource(slowAudioEl);
+        }
+        if (!sonicGainNode) {
+          sonicGainNode = sonicAudioCtx.createGain();
+          sonicGainNode.gain.value = 1;
+          sonicGainNode.connect(sonicAudioCtx.destination);
+        }
+      } catch (err) {
+        console.warn('Sonic 音频图初始化失败，回退原生慢放:', err);
+        sonicSlowDisabled = true;
+        return Promise.resolve(false);
+      }
+
+      if (sonicGraphReady && sonicNode) return Promise.resolve(true);
+      if (sonicGraphPromise) return sonicGraphPromise;
+
+      const setupFallbackScriptProcessor = () => {
+        if (typeof sonicAudioCtx.createScriptProcessor !== 'function') {
+          sonicSlowDisabled = true;
+          return false;
+        }
+        const bufSize = 2048;
+        const spNode = sonicAudioCtx.createScriptProcessor(bufSize, 1, 1);
+        const core = new SonicTimeStretchCore(sonicAudioCtx.sampleRate, 2560);
+        spNode.onaudioprocess = (evt) => {
+          const inCh = evt.inputBuffer.getChannelData(0);
+          const outCh = evt.outputBuffer.getChannelData(0);
+          core.processBlock(inCh, outCh, outCh.length);
+        };
+        slowMediaSource.connect(spNode);
+        spNode.connect(sonicGainNode);
+        sonicScriptCore = core;
+        sonicNode = spNode;
+        sonicGraphReady = true;
+        return true;
+      };
+
+      if (sonicAudioCtx.audioWorklet && typeof URL !== 'undefined' && typeof Blob !== 'undefined') {
+        let blobUrl = '';
+        try {
+          blobUrl = buildSonicWorkletBlobUrl();
+          sonicGraphPromise = sonicAudioCtx.audioWorklet.addModule(blobUrl)
+            .then(() => {
+              try { URL.revokeObjectURL(blobUrl); } catch (_) {}
+              const workletNode = new AudioWorkletNode(sonicAudioCtx, 'smileread-sonic-processor', {
+                numberOfInputs: 1,
+                numberOfOutputs: 1,
+                outputChannelCount: [2]
+              });
+              slowMediaSource.connect(workletNode);
+              workletNode.connect(sonicGainNode);
+              sonicNode = workletNode;
+              sonicGraphReady = true;
+              return true;
+            })
+            .catch((err) => {
+              try { if (blobUrl) URL.revokeObjectURL(blobUrl); } catch (_) {}
+              console.warn('AudioWorklet 加载失败，改用 ScriptProcessor:', err);
+              return setupFallbackScriptProcessor();
+            });
+          return sonicGraphPromise;
+        } catch (err) {
+          try { if (blobUrl) URL.revokeObjectURL(blobUrl); } catch (_) {}
+          console.warn('AudioWorklet 初始化异常，改用 ScriptProcessor:', err);
+        }
+      }
+
+      const ok = setupFallbackScriptProcessor();
+      sonicGraphPromise = Promise.resolve(ok);
+      return sonicGraphPromise;
+    }
+
+    function applyAudioPlaybackRateToEl() {
+      const slow = isSlowSpeedActive();
+      if (storyAudioEl) {
+        try {
+          const nativeRate = slow ? NATIVE_FALLBACK_SLOW_RATE : 1;
+          storyAudioEl.playbackRate = nativeRate;
+          storyAudioEl.defaultPlaybackRate = nativeRate;
+          if ('preservesPitch' in storyAudioEl) storyAudioEl.preservesPitch = true;
+          if ('mozPreservesPitch' in storyAudioEl) storyAudioEl.mozPreservesPitch = true;
+          if ('webkitPreservesPitch' in storyAudioEl) storyAudioEl.webkitPreservesPitch = true;
+        } catch (_) {}
+      }
+      if (slowAudioEl) {
+        try {
+          slowAudioEl.playbackRate = SLOW_AUDIO_RATE;
+          slowAudioEl.defaultPlaybackRate = SLOW_AUDIO_RATE;
+          if ('preservesPitch' in slowAudioEl) slowAudioEl.preservesPitch = false;
+          if ('mozPreservesPitch' in slowAudioEl) slowAudioEl.mozPreservesPitch = false;
+          if ('webkitPreservesPitch' in slowAudioEl) slowAudioEl.webkitPreservesPitch = false;
+        } catch (_) {}
+      }
+    }
+
     function applySpeedUIState(rate) {
-      audioPlaybackRate = Number(rate) === 0.7 ? 0.7 : 1;
+      const numRate = Number(rate);
+      audioPlaybackRate = (Number.isFinite(numRate) && numRate > 0 && numRate < 0.99) ? SLOW_AUDIO_RATE : 1;
       const speedBtn = $id('speed-toggle-btn');
-      const isSlow = audioPlaybackRate === 0.7;
+      const isSlow = isSlowSpeedActive();
       if (speedBtn) {
         speedBtn.classList.toggle('is-on', isSlow);
         speedBtn.setAttribute('aria-pressed', isSlow ? 'true' : 'false');
@@ -5049,12 +5549,43 @@
     }
 
     function setAudioPlaybackRate(rate) {
+      const prevEl = getActiveAudioEl();
+      const wasPlaying = audioPlayMode !== 'idle' && isAudioPlayingActive;
+      const resumeTime = (wasPlaying && prevEl) ? (prevEl.currentTime || 0) : 0;
+      const prevMode = audioPlayMode;
+      const prevGroupId = activeAudioGroupId;
+      const prevSentenceStopAt = sentenceStopAt;
+      const prevRulerFlag = rulerWasOffBeforeFullRead;
+
       applySpeedUIState(rate);
       storageSet('starread_audio_rate', String(audioPlaybackRate));
+
+      const nextEl = getActiveAudioEl();
+      if (audioPlayMode !== 'idle' && prevEl && nextEl) {
+        if (prevEl !== nextEl) {
+          isSwitchingAudioSpeed = true;
+          try { prevEl.pause(); } catch (_) {}
+          isSwitchingAudioSpeed = false;
+          rampSonicGain(0, 0.004);
+          if (wasPlaying) {
+            const currentSrc = activeAudioSrcList[activeAudioSrcIndex];
+            if (currentSrc && activeAudioStoryId) ensureAudioElLoaded(nextEl, activeAudioStoryId, currentSrc);
+            audioPlayMode = prevMode;
+            activeAudioGroupId = prevGroupId;
+            sentenceStopAt = prevSentenceStopAt;
+            rulerWasOffBeforeFullRead = prevRulerFlag;
+            seekAndPlayStoryAudio(resumeTime, () => {
+              startAudioRafLoop();
+            });
+          }
+        } else if (isUsingSonicSlowAudio()) {
+          resetSonicProcessor(SLOW_AUDIO_RATE);
+        }
+      }
     }
 
     function toggleAudioSlowSpeed() {
-      setAudioPlaybackRate(audioPlaybackRate === 0.7 ? 1 : 0.7);
+      setAudioPlaybackRate(isSlowSpeedActive() ? 1 : SLOW_AUDIO_RATE);
     }
 
     function resolveStoryAudioSrcList(rawSrc) {
@@ -5137,16 +5668,35 @@
       return false;
     }
 
+    function ensureAudioElLoaded(el, storyId, src) {
+      if (!el || !src) return;
+      if (el.dataset.storyId === storyId && el.dataset.loadedSrc === src && !audioLoadFailed) return;
+      el.dataset.storyId = storyId;
+      el.dataset.loadedSrc = src;
+      el.preload = 'auto';
+      el.src = src;
+      try { el.load(); } catch (_) {}
+    }
+
     function tryNextAudioMirror(reason) {
       clearAudioLoadTimeout();
-      if (!storyAudioEl) return false;
+      const activeEl = getActiveAudioEl();
+      if (!activeEl) return false;
       if (activeAudioSrcIndex + 1 < activeAudioSrcList.length) {
         activeAudioSrcIndex++;
         audioLoadFailed = false;
         const nextSrc = activeAudioSrcList[activeAudioSrcIndex];
-        storyAudioEl.src = nextSrc;
-        storyAudioEl.preload = 'auto';
-        try { storyAudioEl.load(); } catch (_) {}
+        ensureAudioElLoaded(activeEl, activeAudioStoryId, nextSrc);
+        if (pendingSeekContext && pendingSeekContext.token === audioSeekToken && audioPlayMode !== 'idle') seekAndPlayStoryAudio(pendingSeekContext.target, pendingSeekContext.onStarted);
+        return true;
+      }
+      if (isUsingSonicSlowAudio() && storyAudioEl && activeAudioSrcList.length > 0) {
+        console.warn('Sonic 慢放通道 CORS/加载受限，自动回退原生慢放:', reason);
+        sonicSlowDisabled = true;
+        activeAudioSrcIndex = 0;
+        audioLoadFailed = false;
+        applyAudioPlaybackRateToEl();
+        ensureAudioElLoaded(storyAudioEl, activeAudioStoryId, activeAudioSrcList[0]);
         if (pendingSeekContext && pendingSeekContext.token === audioSeekToken && audioPlayMode !== 'idle') seekAndPlayStoryAudio(pendingSeekContext.target, pendingSeekContext.onStarted);
         return true;
       }
@@ -5229,6 +5779,11 @@
       if (storyAudioEl) {
         try { storyAudioEl.pause(); } catch (_) {}
       }
+      if (slowAudioEl) {
+        try { slowAudioEl.pause(); } catch (_) {}
+      }
+      rampSonicGain(0, 0.004);
+      if (sonicGraphReady) resetSonicProcessor(SLOW_AUDIO_RATE);
       setActiveReadingSentence(-1, false);
       updateReadAloudButtonUI(false);
 
@@ -5260,27 +5815,36 @@
       if (rv) rv.classList.add('has-story-audio');
       if (wrap) wrap.classList.remove('hidden');
       updateReadAloudButtonUI(false);
-      if (storyAudioEl && (activeAudioStoryId !== story.id || storyAudioEl.dataset.storyId !== story.id || audioLoadFailed)) {
+      const activeEl = getActiveAudioEl();
+      if (activeEl && (activeAudioStoryId !== story.id || activeEl.dataset.storyId !== story.id || audioLoadFailed)) {
         activeAudioStoryId = story.id;
         activeAudioSrcList = info.srcs.slice();
         activeAudioSrcIndex = 0;
         audioLoadFailed = false;
-        storyAudioEl.dataset.storyId = story.id;
-        storyAudioEl.preload = 'auto';
-        storyAudioEl.src = activeAudioSrcList[0];
-        try { storyAudioEl.load(); } catch (_) {}
+        ensureAudioElLoaded(activeEl, story.id, activeAudioSrcList[0]);
+      } else if (activeAudioStoryId !== story.id) {
+        activeAudioStoryId = story.id;
+        activeAudioSrcList = info.srcs.slice();
+        activeAudioSrcIndex = 0;
+        audioLoadFailed = false;
       }
       applyAudioPlaybackRateToEl();
       syncMobileUIState();
     }
 
     function seekAndPlayStoryAudio(startSec, onStarted) {
-      if (!storyAudioEl) return;
+      const useSonic = isUsingSonicSlowAudio();
+      const activeEl = getActiveAudioEl();
+      if (!activeEl) return;
+      const graphPromise = useSonic ? ensureSonicAudioGraph() : null;
+
       if (audioLoadFailed && activeAudioSrcList.length > 0) {
         activeAudioSrcIndex = 0;
         audioLoadFailed = false;
-        storyAudioEl.src = activeAudioSrcList[0];
-        try { storyAudioEl.load(); } catch (_) {}
+      }
+      if (activeAudioSrcList.length > 0 && activeAudioStoryId) {
+        const curSrc = activeAudioSrcList[activeAudioSrcIndex] || activeAudioSrcList[0];
+        ensureAudioElLoaded(activeEl, activeAudioStoryId, curSrc);
       }
 
       const token = ++audioSeekToken;
@@ -5289,41 +5853,46 @@
       awaitingAudioSeek = target > 0.025;
       isAudioPlayingActive = false;
       pendingSeekContext = { token, target, onStarted, retriedSnap: false };
-      storyAudioEl.preload = 'auto';
+      activeEl.preload = 'auto';
       clearAudioLoadTimeout();
 
       const verifyAndReseekOnce = () => {
         if (token !== audioSeekToken || audioPlayMode === 'idle') return;
-        const actual = storyAudioEl.currentTime || 0;
+        const actual = activeEl.currentTime || 0;
         if (target > 0.35 && Math.abs(actual - target) > 0.35 && pendingSeekContext && pendingSeekContext.token === token && !pendingSeekContext.retriedSnap) {
           pendingSeekContext.retriedSnap = true;
           awaitingAudioSeek = true;
           const doReseek = () => {
             if (token !== audioSeekToken || audioPlayMode === 'idle') return;
             try {
-              storyAudioEl.currentTime = target;
+              activeEl.currentTime = target;
+              if (isUsingSonicSlowAudio()) resetSonicProcessor(SLOW_AUDIO_RATE);
             } catch (_) {
               awaitingAudioSeek = false;
             }
           };
-          if (storyAudioEl.readyState >= 2) doReseek(); else {
-            storyAudioEl.addEventListener('canplay', doReseek, { once: true });
+          if (activeEl.readyState >= 2) doReseek(); else {
+            activeEl.addEventListener('canplay', doReseek, { once: true });
           }
         }
       };
 
-      const beginPlay = () => {
+      const startElementPlay = () => {
         clearAudioLoadTimeout();
         if (token !== audioSeekToken || audioPlayMode === 'idle') return;
         try {
-          if (Math.abs((storyAudioEl.currentTime || 0) - target) > 0.025) storyAudioEl.currentTime = target; else {
+          if (Math.abs((activeEl.currentTime || 0) - target) > 0.025) activeEl.currentTime = target; else {
             awaitingAudioSeek = false;
           }
         } catch (_) {
           awaitingAudioSeek = false;
         }
         applyAudioPlaybackRateToEl();
-        const playPromise = storyAudioEl.play();
+        if (isUsingSonicSlowAudio()) {
+          resetSonicProcessor(SLOW_AUDIO_RATE);
+          rampSonicGain(1, 0.008);
+        }
+        const playPromise = activeEl.play();
         if (playPromise && typeof playPromise.then === 'function') {
           playPromise.then(() => {
             if (token === audioSeekToken && audioPlayMode !== 'idle') {
@@ -5333,6 +5902,10 @@
           }).catch((err) => {
             if (token === audioSeekToken && audioPlayMode !== 'idle') {
               console.warn('音频播放未能启动:', err);
+              if (err && err.name === 'NotAllowedError') {
+                stopStoryAudio(false);
+                return;
+              }
               if (!tryNextAudioMirror(err && err.message ? err.message : 'play-rejected')) {
                 // tryNextAudioMirror already stopped and toasted when mirrors exhausted
               }
@@ -5345,7 +5918,24 @@
         if (typeof onStarted === 'function') onStarted();
       };
 
-      if (isAudioReadyToSeek(storyAudioEl, target)) {
+      const beginPlay = () => {
+        if (token !== audioSeekToken || audioPlayMode === 'idle') return;
+        if (useSonic && !sonicGraphReady && graphPromise) {
+          graphPromise.then((ok) => {
+            if (token !== audioSeekToken || audioPlayMode === 'idle') return;
+            if (!ok) {
+              applyAudioPlaybackRateToEl();
+              seekAndPlayStoryAudio(target, onStarted);
+              return;
+            }
+            startElementPlay();
+          });
+          return;
+        }
+        startElementPlay();
+      };
+
+      if (isAudioReadyToSeek(activeEl, target)) {
         beginPlay();
         return;
       }
@@ -5353,25 +5943,25 @@
       let settled = false;
       const onReady = () => {
         if (settled || token !== audioSeekToken) return;
-        if (!isAudioReadyToSeek(storyAudioEl, target)) return;
+        if (!isAudioReadyToSeek(activeEl, target)) return;
         settled = true;
-        storyAudioEl.removeEventListener('canplay', onReady);
-        storyAudioEl.removeEventListener('loadeddata', onReady);
+        activeEl.removeEventListener('canplay', onReady);
+        activeEl.removeEventListener('loadeddata', onReady);
         beginPlay();
       };
 
-      storyAudioEl.addEventListener('canplay', onReady);
-      storyAudioEl.addEventListener('loadeddata', onReady);
+      activeEl.addEventListener('canplay', onReady);
+      activeEl.addEventListener('loadeddata', onReady);
       audioLoadTimeoutId = setTimeout(() => {
         audioLoadTimeoutId = null;
         if (settled || token !== audioSeekToken || audioPlayMode === 'idle') return;
-        storyAudioEl.removeEventListener('canplay', onReady);
-        storyAudioEl.removeEventListener('loadeddata', onReady);
+        activeEl.removeEventListener('canplay', onReady);
+        activeEl.removeEventListener('loadeddata', onReady);
         tryNextAudioMirror('timeout');
       }, 9000);
 
-      if (storyAudioEl.readyState === 0) {
-        try { storyAudioEl.load(); } catch (_) {}
+      if (activeEl.readyState === 0) {
+        try { activeEl.load(); } catch (_) {}
       }
     }
 
@@ -5398,22 +5988,29 @@
     function startAudioRafLoop() {
       cancelAudioLoop();
       const tick = () => {
-        if (!storyAudioEl || audioPlayMode === 'idle') return;
+        const activeEl = getActiveAudioEl();
+        if (!activeEl || audioPlayMode === 'idle') return;
         const info = getActiveAudioInfoForTick();
         if (!info) {
           stopStoryAudio(true);
           return;
         }
-        const curT = storyAudioEl.currentTime || 0;
-        if (awaitingAudioSeek && !storyAudioEl.seeking && Math.abs(curT - pendingSeekStart) <= 0.35) awaitingAudioSeek = false;
+        const curT = activeEl.currentTime || 0;
+        const usingSonic = isUsingSonicSlowAudio();
+        if (awaitingAudioSeek && !activeEl.seeking && Math.abs(curT - pendingSeekStart) <= 0.35) awaitingAudioSeek = false;
 
         if (audioPlayMode === 'sentence') {
-          if (!awaitingAudioSeek && !storyAudioEl.seeking && curT >= sentenceStopAt - 0.012) {
+          const dur = Number.isFinite(activeEl.duration) ? activeEl.duration : Infinity;
+          const stopThreshold = usingSonic
+            ? Math.min(dur, sentenceStopAt + SONIC_LATENCY_COMP_SEC)
+            : sentenceStopAt - 0.012;
+          if (!awaitingAudioSeek && !activeEl.seeking && curT >= stopThreshold) {
             stopStoryAudio(false);
             return;
           }
         } else if (audioPlayMode === 'full') {
-          const hitIdx = findSentenceIndexForTime(info.s, curT);
+          const syncT = usingSonic ? Math.max(0, curT - SONIC_LATENCY_COMP_SEC) : curT;
+          const hitIdx = findSentenceIndexForTime(info.s, syncT);
           if (hitIdx >= 0) setActiveReadingSentence(hitIdx, true);
         }
         if (typeof requestAnimationFrame === 'function') audioRafId = requestAnimationFrame(tick);
@@ -5423,7 +6020,7 @@
 
     function toggleFullStoryAudio() {
       const info = getStoryAudioInfo(currentStory);
-      if (!info || !storyAudioEl) return;
+      if (!info || !getActiveAudioEl()) return;
       if (audioPlayMode !== 'idle') {
         stopStoryAudio(false);
         return;
@@ -5444,7 +6041,7 @@
 
     function playFocusGroupAudio(groupId, fallbackIdx = -1) {
       const info = getStoryAudioInfo(currentStory);
-      if (!info || !storyAudioEl) return;
+      if (!info || !getActiveAudioEl()) return;
       const range = focusGroupAudioRangeMap.get(Number(groupId));
       const startIdx = range ? range.startIdx : Number(fallbackIdx);
       const endIdx = range ? range.endIdx : Number(fallbackIdx);
@@ -5515,28 +6112,33 @@
       }
     }
 
-    if (storyAudioEl) {
-      storyAudioEl.addEventListener('loadedmetadata', () => {
+    function bindStoryAudioEvents(el) {
+      if (!el) return;
+      el.addEventListener('loadedmetadata', () => {
+        if (el !== getActiveAudioEl()) return;
         applyAudioPlaybackRateToEl();
       });
-      storyAudioEl.addEventListener('play', () => {
+      el.addEventListener('play', () => {
+        if (el !== getActiveAudioEl()) return;
         applyAudioPlaybackRateToEl();
       });
-      storyAudioEl.addEventListener('playing', () => {
+      el.addEventListener('playing', () => {
+        if (el !== getActiveAudioEl()) return;
         if (audioPlayMode === 'sentence' && awaitingAudioSeek && pendingSeekStart > 0.35) {
-          const curT = storyAudioEl.currentTime || 0;
+          const curT = el.currentTime || 0;
           if (Math.abs(curT - pendingSeekStart) > 0.35 && pendingSeekContext && pendingSeekContext.token === audioSeekToken && !pendingSeekContext.retriedSnap) {
             pendingSeekContext.retriedSnap = true;
-            try { storyAudioEl.currentTime = pendingSeekStart; } catch (_) {}
+            try { el.currentTime = pendingSeekStart; } catch (_) {}
           }
         }
       });
-      storyAudioEl.addEventListener('seeked', () => {
-        if (awaitingAudioSeek && pendingSeekStart > 0.35 && Math.abs((storyAudioEl.currentTime || 0) - pendingSeekStart) > 0.35) {
+      el.addEventListener('seeked', () => {
+        if (el !== getActiveAudioEl()) return;
+        if (awaitingAudioSeek && pendingSeekStart > 0.35 && Math.abs((el.currentTime || 0) - pendingSeekStart) > 0.35) {
           if (pendingSeekContext && pendingSeekContext.token === audioSeekToken && !pendingSeekContext.retriedSnap) {
             pendingSeekContext.retriedSnap = true;
             try {
-              storyAudioEl.currentTime = pendingSeekStart;
+              el.currentTime = pendingSeekStart;
             } catch (_) {
               awaitingAudioSeek = false;
             }
@@ -5544,21 +6146,28 @@
           }
         }
         awaitingAudioSeek = false;
+        if (el === slowAudioEl && isUsingSonicSlowAudio()) resetSonicProcessor(SLOW_AUDIO_RATE);
       });
-      storyAudioEl.addEventListener('pause', () => {
-        if (audioPlayMode !== 'idle' && isAudioPlayingActive && !storyAudioEl.seeking && !storyAudioEl.ended) stopStoryAudio(false);
+      el.addEventListener('pause', () => {
+        if (isSwitchingAudioSpeed || el !== getActiveAudioEl()) return;
+        if (audioPlayMode !== 'idle' && isAudioPlayingActive && !el.seeking && !el.ended) stopStoryAudio(false);
       });
-      storyAudioEl.addEventListener('ended', () => {
+      el.addEventListener('ended', () => {
+        if (el !== getActiveAudioEl()) return;
         if (audioPlayMode !== 'idle') {
           const shouldTurnOffRuler = (audioPlayMode === 'full' && rulerWasOffBeforeFullRead);
           stopStoryAudio(false);
           if (shouldTurnOffRuler) applyReadingRulerUIState(false);
         }
       });
-      storyAudioEl.addEventListener('error', () => {
+      el.addEventListener('error', () => {
+        if (el !== getActiveAudioEl()) return;
         tryNextAudioMirror('media-error');
       });
     }
+
+    bindStoryAudioEvents(storyAudioEl);
+    bindStoryAudioEvents(slowAudioEl);
 
     // =========================================================================
     // 10. 启动、事件委托与全局初始化
@@ -5588,7 +6197,8 @@
       applyPinyinUIImmediate(savedPinyin !== 'false');
       applySegmentUIState(savedSegment === '0' ? 0 : 1);
       applyRadicalUIState(savedRadical === 'true');
-      applySpeedUIState(savedAudioRate === '0.7' ? 0.7 : 1);
+      const parsedAudioRate = parseFloat(savedAudioRate);
+      applySpeedUIState(Number.isFinite(parsedAudioRate) && parsedAudioRate > 0 && parsedAudioRate < 0.99 ? SLOW_AUDIO_RATE : 1);
       applyLargeModeUIState(savedLargeMode === 'true');
       applyReadingRulerUIState(savedRuler !== 'false');
 
@@ -5771,7 +6381,7 @@
       const mAudioIcon = $id('m-read-aloud-icon');
       const mSpeedBtn = $id('m-speed-toggle-btn');
       const isPlaying = typeof audioPlayMode !== 'undefined' && audioPlayMode !== 'idle';
-      const isSlow = typeof audioPlaybackRate !== 'undefined' && audioPlaybackRate === 0.7;
+      const isSlow = typeof isSlowSpeedActive === 'function' ? isSlowSpeedActive() : (typeof audioPlaybackRate !== 'undefined' && audioPlaybackRate < 0.99);
 
       if (mAudioWrap) {
         mAudioWrap.classList.toggle('hidden', !hasAudio);

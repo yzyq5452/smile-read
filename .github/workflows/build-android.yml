@@ -77,7 +77,7 @@ jobs:
           body: |
             微笑伴读（SmileRead）轻量安卓版安装包：
             - 内置全部 643 篇课文、拼音、分词、偏旁与封面，支持离线阅读
-            - 手机端专属底部专注栏 + 辅读底抽屉 + 句级聚焦尺 + 0.7x 慢速朗读
+            - 手机端专属底部专注栏 + 辅读底抽屉 + 句级聚焦尺 + Sonic 无颤音慢速朗读
             - 朗读音频在线流式播放并自动缓存至手机本地
           files: release_out/SmileRead-Android.apk
           make_latest: true
